@@ -22,9 +22,9 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci --no-audit --no-fund
         working-directory: site
-      - run: node --test tests/learning.test.mjs
-        working-directory: site
       - run: npm run build
+        working-directory: site
+      - run: node --test tests/*.test.mjs
         working-directory: site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

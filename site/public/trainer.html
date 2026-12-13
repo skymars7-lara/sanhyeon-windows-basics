@@ -1608,7 +1608,7 @@ function setupBoard() {
 function renderProgress() {
   const steps = GAME.stage.steps;
   $('#progress').innerHTML = steps.map((s, i) => `<i class="${s.lv}${i < GAME.si ? ' d' : i === GAME.si ? ' c' : ''}" title="${esc(s.title)}"></i>`).join('');
-  $('#progress-label').textContent = `${GAME.si + 1} / ${steps.length}`;
+  $('#progress-label').textContent = `${Math.min(GAME.si + 1, steps.length)} / ${steps.length}`;
   $('#tb-stamps').textContent = `도장 ${totalStars()} / 15`;
 }
 function startStep() {
@@ -3095,6 +3095,15 @@ if(embeddedParams.get('mode')==='windows')STAGES[0].steps=STAGES[0].steps.filter
 const guideCat=document.createElement('img');guideCat.src='assets/moa.webp';guideCat.alt='태블릿을 든 하얀 페르시안 고양이 모아';guideCat.className='trainer-cat';document.querySelector('#panel').prepend(guideCat);
 const oldRenderButtons=renderButtons;
 renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-hint');if(b)b.textContent='모아의 힌트 보기';};
+</script>
+<link rel="stylesheet" href="lab-core.css">
+<link rel="stylesheet" href="lab-browser.css">
+<link rel="stylesheet" href="lab-services.css">
+<script src="lab-core.js"></script>
+<script src="lab-browser.js"></script>
+<script src="lab-services.js"></script>
+<script src="lab-stages.js"></script>
+<script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>
 </body>
