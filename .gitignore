@@ -1,0 +1,8 @@
+site/node_modules/
+site/dist/
+site/.vite/
+site/qa/
+분석자료/
+기획시안/
+*.log
+*.zip
