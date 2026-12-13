@@ -51,7 +51,7 @@ STAGES.push(
   ]),
   labStage('lab-account','계정·ID·PW 알아보기',[
     labGuide('가입 사이트 찾아가기','Chrome 주소창에 <b>goedu.kr</b>을 입력해 교육용 계정 사이트를 여세요.','navigate',{setup(){LAB.startBrowser('newtab');},target:()=>LAB.webTarget('[data-lab=address]'),on:labAction('navigate',d=>LAB.browserHelpers.host(d.url)==='goedu.kr')}),
-    labGuide('연습 계정 만들기','화면의 <b>연습용 닉네임</b>을 쓰고 가상 서비스 안내를 확인한 뒤 <b>Google Workspace 연습 가입</b>을 누르세요. 실제 계정은 만들지 않아요.','portal-join',{target:()=>LAB.webTarget('[data-lab=join-name]'),learn:'가입은 새 계정을 만드는 일이에요. 실제 학교 계정 가입은 선생님 안내에 따라 해요.'}),
+    labGuide('연습 계정 만들기','<b>ID(아이디)</b>는 나를 구분하는 이름, <b>PW(패스워드)</b>는 비밀암호예요. <b>연습용 닉네임</b>을 쓰고 안내를 확인한 뒤 <b>Google Workspace 연습 가입</b>을 누르세요.','portal-join',{target:()=>LAB.webTarget('[data-lab=join-name]'),learn:'가입은 새 계정을 만드는 일이에요. 실제 학교 계정 가입은 선생님 안내에 따라 해요.'}),
     labGuide('로그인 화면으로 이동','가입 완료 안내의 <b>연습 계정으로 로그인하기</b>를 클릭하세요. 이미 있는 계정으로 들어가는 것이 로그인이에요.','navigate',{target:()=>LAB.webTarget('[data-url="https://accounts.google.com"]'),on:labAction('navigate',d=>LAB.browserHelpers.host(d.url)==='accounts.google.com'),learn:'회원가입과 로그인의 차이를 직접 해 보며 익혔어요. 실제 학교 Google 계정은 @goedu.kr 전체 주소를 확인해요.'})
   ]),
   labStage('lab-login','안전하게 로그인',[
@@ -111,3 +111,4 @@ STAGES[4].steps.push(
   labGuide('보낸편지함 확인','<b>보낸편지함</b>을 눌러 전송한 메일을 확인하세요.','mail-open-sent',{target:()=>LAB.webTarget('[data-mail-sent]')}),
   labGuide('내 계정에서 나오기','Chrome의 <b>계정</b> 메뉴를 열고 <b>로그아웃</b>을 누르세요.','logout',{target:()=>LAB.webTarget('.lab-profile [data-lab=logout]')||LAB.webTarget('[data-lab=account-open]'),learn:'공용 노트북에서의 작업 마무리까지 직접 해냈어요!'})
 );
+
