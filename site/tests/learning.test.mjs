@@ -48,7 +48,7 @@ test('new missions detect actual operations and added stages have working entry 
 test('each unit has a hands-on review and repeated success only awards three stars once',()=>{
   const STAGES=lessons.map(()=>({steps:[]}));
   const stars={};
-  const GAME={done:false};
+  const GAME={done:false,si:0,completed:new Set()};
   const context={
     STAGES,GAME,document:{createElement:()=>stars},$:()=>({prepend(){}}),
     labAction:(action,check=()=>true)=>(type,data)=>type==='lab'&&data.action===action&&check(data),
@@ -64,6 +64,8 @@ test('each unit has a hands-on review and repeated success only awards three sta
   assert.equal(GAME.step.on('lab',{...share,role:'editor'}),false);
   assert.equal(GAME.step.on('lab',{...share,role:'viewer'}),true);
   context.stepComplete();
+  context.stepComplete();
+  GAME.done=false; // revisit the same step with the previous arrow
   context.stepComplete();
   assert.equal(stars.textContent,'★ 3');
 });

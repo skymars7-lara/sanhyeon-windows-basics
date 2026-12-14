@@ -368,7 +368,7 @@ input,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
   <div id="topbar">
     <span class="logo">🖥️ 산현중 윈도우 기본기능 정복하기</span>
     <span class="chip" id="tb-stage">스테이지</span>
-    <div id="progress"></div><span id="progress-label"></span>
+    <button id="prev-step" class="step-arrow" aria-label="이전 단계" title="이전 단계">‹</button><div id="progress"></div><span id="progress-label"></span><button id="next-step" class="step-arrow" aria-label="다음 단계" title="다음 단계">›</button>
     <span class="grow"></span>
     <span class="chip" id="tb-stamps" style="background:var(--green)">도장 0</span>
     <button class="tbtn" data-act="sheet">단축키 모음</button>
@@ -397,6 +397,7 @@ input,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
       <div id="p-success"></div>
       <div id="p-timer" style="display:none"></div>
       <div id="p-text"></div>
+      <figure class="guide-cat"><img src="assets/moa.webp" alt="태블릿을 든 하얀 페르시안 고양이" class="trainer-cat"><figcaption>산현냥이</figcaption></figure>
       <div id="p-keys"></div>
       <div id="hand"></div>
       <div id="p-extra"></div>
@@ -1568,7 +1569,7 @@ function setupBoard() {
 }
 function renderProgress() {
   const steps = GAME.stage.steps;
-  $('#progress').innerHTML = steps.map((s, i) => `<i class="${s.lv}${i < GAME.si ? ' d' : i === GAME.si ? ' c' : ''}" title="${esc(s.title)}"></i>`).join('');
+  $('#progress').innerHTML = steps.map((s, i) => `<i class="${s.lv}${i === GAME.si ? ' c' : GAME.completed?.has(i) ? ' d' : ''}" title="${esc(s.title)}"></i>`).join('');
   $('#progress-label').textContent = `${Math.min(GAME.si + 1, steps.length)} / ${steps.length}`;
   $('#tb-stamps').textContent = `도장 ${totalStars()} / 15`;
 }
@@ -1637,7 +1638,7 @@ function renderButtons() {
   if ((st.lv === 'hint' || st.allowHint) && !GAME.hintShown && (st.hint || st.keys)) b.push('<button class="pbtn hintb" id="b-hint">💡 힌트 보기</button>');
   if (GAME.flags.retry) b.push('<button class="pbtn main" id="b-retry">↻ 다시 도전</button>');
   if (GAME.flags.timeout) b.push('<button class="pbtn" id="b-cont">시간 없이 계속하기</button>');
-  if (GAME.flags.showSkip) b.push(`<button class="pbtn" id="b-skip" style="font-size:13px">${st.os ? '🙋 잘 안 되면: 선생님 확인 후 넘어가기' : '건너뛰기 ▶'}</button>`);
+  if (GAME.flags.showSkip && !st.review) b.push(`<button class="pbtn" id="b-skip" style="font-size:13px">${st.os ? '🙋 잘 안 되면: 선생님 확인 후 넘어가기' : '건너뛰기 ▶'}</button>`);
   $('#p-btns').innerHTML = b.join('');
   const hb = $('#b-hint');
   if (hb) hb.onclick = () => {
@@ -3055,9 +3056,9 @@ confetti=function(){};
 startTimer=function(){clearTimer();};
 for(const stage of STAGES){for(const step of stage.steps){if(step.lv==='real'){delete step.time;step.title=step.title.replace(/실전! \d+초 안에/,'실전! 직접 해 보기').replace(/실전! 2분 안에 정리하기/,'실전! 직접 정리하기').replace(/실전! 보지 않고 치기/,'실전! 정확하게 치기');if(step.typing){step.typing.mode='hint';step.text='정확하게 입력해 보자. 필요하면 화면 키보드와 힌트를 확인해도 괜찮아.';}}}}
 
-const guideCat=document.createElement('img');guideCat.src='assets/moa.webp';guideCat.alt='태블릿을 든 하얀 페르시안 고양이 모아';guideCat.className='trainer-cat';document.querySelector('#panel').prepend(guideCat);
+
 const oldRenderButtons=renderButtons;
-renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-hint');if(b)b.textContent='모아의 힌트 보기';};
+renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-hint');if(b)b.textContent='산현냥이의 힌트 보기';};
 </script>
 <link rel="stylesheet" href="lab-core.css">
 <link rel="stylesheet" href="lab-browser.css">
@@ -3065,12 +3066,12 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <script src="lab-core.js"></script>
 <script src="lab-browser.js"></script>
 <script src="lab-services.js"></script>
-<script src="lab-stages.js?v=map2"></script>
+<script src="lab-stages.js?v=cat3"></script>
 <script>
 </script>
-<link rel="stylesheet" href="coach.css?v=map2">
-<script src="coach.js?v=map2"></script>
-<script src="reviews.js"></script>
+<link rel="stylesheet" href="coach.css?v=cat3">
+<script src="coach.js?v=cat3"></script>
+<script src="reviews.js?v=cat3"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

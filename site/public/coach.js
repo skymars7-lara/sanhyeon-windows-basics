@@ -16,7 +16,7 @@ function handSVG(active={}) {
 
 const devices=document.createElement('dialog');
 devices.className='devices';
-devices.innerHTML='<header><strong>모아의 안내</strong><button data-view="map">화면 지도</button><button data-view="mouse">마우스</button><button data-view="keyboard">키보드</button><button data-view="hands">손가락</button><button aria-label="닫기" id="device-close">✕</button></header><section></section>';
+devices.innerHTML='<header><strong>산현냥이의 안내</strong><button data-view="map">화면 지도</button><button data-view="mouse">마우스</button><button data-view="keyboard">키보드</button><button data-view="hands">손가락</button><button aria-label="닫기" id="device-close">✕</button></header><section></section>';
 document.body.append(devices);
 $('#device-close').onclick=()=>devices.close();
 devices.addEventListener('keydown',e=>e.stopPropagation());
@@ -87,7 +87,7 @@ for(const [id,name] of Object.entries({map:'화면 지도',mouse:'마우스',key
   const b=document.createElement('button');b.textContent=name;b.onclick=()=>deviceView(id);controls.append(b);
 }
 $('#topbar').insertBefore(controls,$('#topbar [data-act=sheet]'));
-$('#panel').firstElementChild.after(Object.assign(document.createElement('strong'),{className:'moa-name',textContent:'모아'}));
+
 const originalButtons=renderButtons;
 renderButtons=function(){
   originalButtons();
@@ -95,7 +95,7 @@ renderButtons=function(){
   if(!step)return;
   $('#p-lvl').textContent=step.review?'복습 문제':step.lv==='guide'?'따라하기':'도전 미션';
   const showInfo=()=>{
-    const modal=gmodal(`<h3>모아의 도움말</h3>${$$('#p-extra>.info').map(n=>n.outerHTML).join('')}<div class="row"><button class="pbtn main" data-m="ok">실습으로 돌아가기</button></div>`);
+    const modal=gmodal(`<h3>산현냥이의 도움말</h3>${$$('#p-extra>.info').map(n=>n.outerHTML).join('')}<div class="row"><button class="pbtn main" data-m="ok">실습으로 돌아가기</button></div>`);
     $('[data-m=ok]',modal).focus();
   };
   const hint=$('#b-hint');

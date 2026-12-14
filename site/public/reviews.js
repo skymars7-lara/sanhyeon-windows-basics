@@ -34,7 +34,7 @@ $('#topbar').prepend(stars);
 let score=0;
 const begin=startStage;
 startStage=function(i){
-  GAME.reviewOnly=false;score=0;stars.textContent='★ 0';
+  GAME.completed=new Set();GAME.reviewOnly=false;score=0;stars.textContent='★ 0';
   begin(i);
 };
 const complete=stepComplete;
@@ -43,9 +43,11 @@ stepComplete=function(){
   complete();
   if(GAME.step.review)$('#review').disabled=true;
   const reward=GAME.step.review?3:1;
-  score+=reward;
+  const earned=GAME.completed.has(GAME.si)?0:reward;
+  GAME.completed.add(GAME.si);
+  score+=earned;
   stars.textContent='★ '+score;
-  $('#p-success .big').textContent=GAME.step.review?'복습 성공!  ★ +3':'미션 성공!  ★ +1';
+  $('#p-success .big').textContent=(GAME.step.review?'복습 성공!':'미션 성공!')+(earned?'  ★ +'+earned:'');
   if(!GAME.step.review&&GAME.stage.steps[GAME.si+1]?.review)$('#b-next').textContent='복습 도전 ★ +3';
   $('#b-next').onclick=()=>{
     if(GAME.step.review&&parent!==window){
@@ -57,8 +59,7 @@ $('#review').onclick=()=>{
   if(WM.modal)return;
   if(GAME.step.review){if(!GAME.done)startStep();return;}
   gmodal('<h3>복습에 도전할까요?</h3><p>지금 실습 화면을 정리하고 새 문제를 열어요. 직접 해결하면 별 3개를 받아요!</p><div class="row"><button class="pbtn" data-m="stay">계속 연습</button><button class="pbtn main" data-m="go">복습 시작</button></div>',{go(){
-    GAME.reviewOnly=true;GAME.si=GAME.stage.steps.length-1;
-    startStep();
+    goToStep(GAME.stage.steps.length-1);
   }});
 };
 const showStep=startStep;
@@ -66,9 +67,140 @@ startStep=function(){
   showStep();
   $('#review').textContent=GAME.step.review?'다시 도전':'복습 문제';
   $('#review').disabled=false;
+  $('#prev-step').disabled=GAME.si===0;
+  $('#next-step').disabled=GAME.si===GAME.stage.steps.length-1;
   if(GAME.reviewOnly){
-    $('#progress').replaceChildren();
-    $('#progress-label').textContent='복습';
     $('#p-count').textContent='별 3개 도전';
   }
 };
+
+$('#prev-step').onclick=()=>goToStep(GAME.si-1);
+$('#next-step').onclick=()=>goToStep(GAME.si+1);
+
+function goToStep(i){
+  if(!GAME.stage.steps[i]||WM.modal)return;
+  if(i===GAME.si+1&&GAME.done){nextStep();return;}
+  GAME.settingUp=true;
+  try{
+    setupBoard();
+    LAB.reset();
+    GAME.stage.init();
+    GAME.si=i;
+    GAME.reviewOnly=!!GAME.stage.steps[i].review;
+    if(i&&!GAME.reviewOnly)prepareStep(GAME.stageIdx,i);
+  }finally{GAME.settingUp=false;}
+  startStep();
+}
+
+// Recreate only the virtual prerequisites. No answers, stars or real accounts carry over.
+function prepareStep(stage,i){
+  const state=LAB.state;
+  const browse=host=>LAB.startBrowser('https://'+host);
+  switch(stage){
+    case 1:{
+      const w=winByFile('prac');
+      if(i===2)w.ta.select();
+      if(i===3||i===7){
+        const text=i===3?w.ta.value:'바나나';
+        if(i===7)w.ta.value=w.ta.value.replace(text,'');
+        w.ta.addEventListener('paste',e=>{
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          w.ta.setRangeText(text,w.ta.selectionStart,w.ta.selectionEnd,'end');
+          setMod(w,true);
+          emit('paste',{win:w,app:w.app,text});
+        },{once:true,capture:true});
+      }
+      break;
+    }
+    case 2:{
+      if(i<5||i>12)break;
+      const dir=mk('docs',{name:'수행평가',folder:true});
+      if(i===5)openExplorer('down');
+      if(i>=7){
+        const copy=mk(dir.id,{name:N('form').name,content:N('form').content});
+        if(i===8)openExplorer(dir.id);
+        if(i===9)openNode(copy.id);
+        if(i>=10)mk(dir.id,{name:'수행평가_완성.hwp',content:copy.content});
+      }
+      break;
+    }
+    case 4:{
+      const dir=mk('docs',{name:'최종과제',folder:true});
+      if(i>=2)N('pres').parent=dir.id;
+      if(i>=3)N('pres').content+='\n끝!';
+      if(i>=4)N('p1').parent='pics';
+      if(i>=5)N('sus').parent='trash';
+      if(i<6)openExplorer(['','down',dir.id,'trash','down','down'][i]);
+      if(i>=7)prepareMail(i-6,'pres');
+      break;
+    }
+    case 5:if(i===2)openExplorer('docs');break;
+    case 6:
+      if(i===3)N('lab-report').content+='나는 컴퓨터를 배운다.';
+      else{
+        openNode('lab-report');
+        if(i===2){
+          const w=winByFile('lab-report');
+          w.ta.value+='나는 컴퓨터를 배운다.';
+          setMod(w,true);
+        }
+      }
+      break;
+    case 7:{
+      const w=i===1?LAB.startBrowser('newtab'):browse('goedu.kr');
+      if(i>=3)LAB.webTarget('[data-lab=tab-new]').click();
+      if(i===4)LAB.navigate(w,'https://google.com');
+      break;
+    }
+    case 8:browse(i===1?'www.google.com/search?q=산현중+도서관':'school.example.invalid/library');break;
+    case 9:state.portalJoined=i===2;browse('goedu.kr');break;
+    case 10:
+      state.signedIn=i<3;
+      browse('accounts.google.com');
+      if(i===2)LAB.webTarget('[data-lab=account-open]').click();
+      break;
+    case 11:
+      LAB.download('산현중_연습과제.txt','산현중 도서관 이용 안내');
+      if(i===2)openExplorer('down');
+      break;
+    case 12:prepareMail(i);break;
+    case 13:prepareMail(i,'lab-report');break;
+    case 14:
+      state.assignmentOpened=true;
+      if(i>=2){
+        const file=LAB.download('과제양식.txt','이름: ');
+        if(i>=3)state.assignmentFile={id:file.id,name:file.name};
+        state.assignmentUploaded=i===4;
+      }
+      browse('classroom.google.com');
+      break;
+    case 15:
+      state.driveFiles=[{id:'lab-report',name:N('lab-report').name}];
+      browse('drive.google.com');
+      if(i===3)LAB.webTarget('[data-drive-share]').click();
+      break;
+    case 16:openWin('settings',{max:true});break;
+  }
+}
+
+function prepareMail(i,file){
+  const state=LAB.state;
+  state.signedIn=true;
+  const sent=i>=(file==='pres'?2:file?4:5);
+  const filled=file?i>=2:i>=4;
+  const mail={
+    recipient:i>=2?'teacher@example.invalid':'',
+    subject:filled||i>=3?'컴퓨터 수업 연습':'',
+    body:filled?'선생님 안녕하세요. 컴퓨터 수업 연습입니다.':'',
+    attachments:file&&(i>=3||sent)?[{id:file,name:N(file).name}]:[]
+  };
+  if(sent){
+    state.lastSent={...mail,id:'mail-1'};
+    state.sent=[state.lastSent];
+  }else{
+    state.mailComposing=true;
+    state.mailDraft=mail;
+  }
+  LAB.startBrowser('https://mail.google.com');
+}

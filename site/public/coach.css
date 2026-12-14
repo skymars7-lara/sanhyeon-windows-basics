@@ -16,14 +16,14 @@
 .lab-start-apps button{display:flex;align-items:center;gap:9px}
 .lab-start-apps svg,.lab-start-apps img{width:22px;flex:none}
 #panel{width:clamp(260px,28vw,354px);min-width:0;gap:10px;padding:16px;background:#f3f5ff;border-left:1px solid #b9c8e5}
-#panel .trainer-cat{width:68px;height:87px;right:12px;top:5px}
-#panel .moa-name{position:absolute;top:14px;left:16px;color:#453486;font:21px var(--round)}
-#panel>div:first-of-type{margin-top:29px;min-height:34px;padding:0}
+
+
+#panel>div:first-of-type{margin:0;min-height:30px;padding:0}
 #panel #p-title{font-size:22px;color:#172648;line-height:1.25}
 #p-text .mcard,#panel #p-success,#panel #p-tip{position:relative;background:white;border:2px solid #95a9e1;box-shadow:0 3px #dfE6fa;border-radius:18px;padding:15px;overflow-wrap:anywhere;line-height:1.6}
-#p-text .mcard:before,#panel #p-success:before{content:"";position:absolute;left:auto;right:24px;top:-10px;bottom:auto;width:16px;height:16px;transform:rotate(45deg);background:white;border:solid #95a9e1;border-width:2px 0 0 2px;border-radius:2px}
+#p-text .mcard:before,#panel #p-success:before{content:"";position:absolute;left:auto;right:calc(50% - 9px);top:auto;bottom:-10px;width:16px;height:16px;transform:rotate(45deg);background:white;border:solid #95a9e1;border-width:0 2px 2px 0;border-radius:2px}
 #panel #p-success,#panel #p-success:before{border-color:#59ba96;background:#edfff6}
-#p-title{padding-right:42px}
+#p-title{padding-right:0}
 #p-btns:empty,#p-extra:empty,#p-keys:empty{display:none}
 #panel .keys{padding:8px;gap:5px}
 #panel .mcard .intro{color:#1e2d48}
@@ -76,11 +76,11 @@
   .lab-web .lab-page p{margin:4px 0}
   .lab-web .lab-page h1,.lab-web .lab-page h2{font-size:18px;margin:4px 0}
 }
-@media(max-width:850px){#progress{display:none}#topbar{gap:6px;padding:0 8px}.tools button,#topbar .tbtn{padding:7px 8px;font-size:13px}#panel{width:236px;padding:12px;gap:8px}#panel #p-title{font-size:19px}#panel .trainer-cat{width:55px;height:72px}#p-text{font-size:15px}#p-text .mcard{padding:11px}.todo{gap:4px}.todo li{padding-left:30px}}
-@media(max-height:600px){#panel{gap:6px;padding:10px}#panel .trainer-cat{height:64px}#p-text .mcard{padding:10px}.ty-head .s:last-child{display:none}.ty-next{min-height:14px}.kb .k{height:min(6cqw + 6px,6vh)!important}}
+@media(max-width:850px){#progress{display:none}#topbar{gap:6px;padding:0 8px}.tools button,#topbar .tbtn{padding:7px 8px;font-size:13px}#panel{width:236px;padding:12px;gap:8px}#panel #p-title{font-size:19px}#p-text{font-size:15px}#p-text .mcard{padding:11px}.todo{gap:4px}.todo li{padding-left:30px}}
+@media(max-height:600px){#panel{gap:6px;padding:10px}#p-text .mcard{padding:10px}.ty-head .s:last-child{display:none}.ty-next{min-height:14px}.kb .k{height:min(6cqw + 6px,6vh)!important}}
 
 
-#panel .moa-name{display:block}
+
 .shortcut-board{position:absolute;bottom:49px;left:0;right:0;container-type:inline-size}
 .shortcut-board .k{cursor:pointer}.k.chosen{background:#74ebc1!important}
 .capture-mask{position:absolute;inset:0 0 48px;overflow:hidden;cursor:crosshair;touch-action:none;text-align:center;padding:12px}
@@ -112,15 +112,33 @@
   position:absolute;pointer-events:none;white-space:nowrap;background:#f8fbff;color:#153253;padding:7px 12px;font:15px/1.35 var(--round);border-radius:10px;text-shadow:none;box-shadow:0 3px 8px #03204a25
 }
 #screen.tour .ditem:after{left:calc(100% + 12px);top:20%;content:"←  파일 아이콘"}
-#screen.tour [data-id=trash]:after{content:"←  여기 한 번 클릭!";background:#ffe17a}
+#screen.tour [data-id=trash]:after{content:"←  휴지통";background:#ffe17a}
 #screen.tour #desk:after{content:"바탕 화면";left:50%;top:58%;transform:translateX(-50%);background:#13488288;color:white}
 #screen.tour .tbi[data-tb=start]:before,#screen.find-folder .tbi[data-tb=explorer]:before{content:"↓  시작 버튼";bottom:calc(100% + 13px);left:0}
 #screen.tour .tb-right:before{content:"작업 표시줄  ↓";bottom:52px;right:0}
-#screen.find-folder .tbi[data-tb=explorer]:before{content:"↓  파일 탐색기 클릭";background:#ffe17a}
+#screen.find-folder .tbi[data-tb=explorer]:before{content:"↓  파일 탐색기";background:#ffe17a}
 #screen .hl{outline:3px solid #ffda50;outline-offset:1px}
 @media(max-width:720px){#progress-label,.devices header strong{display:none}.tools button,#topbar .tbtn{padding:7px 6px}.devices header{justify-content:space-between}.map-preview{font-size:14px}}
 
 
 #panel #p-success .big{font-size:clamp(17px,2.4vw,22px)}
-#screen.tour .ditem.sel[data-id=trash]:after{content:"←  선택 성공!"}
+
 #screen.find-folder .tbi.open[data-tb=explorer]:before{display:none}
+
+#panel .guide-cat{margin:6px auto 0;display:flex;align-items:center;flex-direction:column;flex:1 1 180px;min-height:74px;max-height:clamp(130px,30vh,222px)}
+#panel .trainer-cat{position:static;margin:0;object-fit:contain;min-height:0;flex:1;width:100%;height:0}
+.guide-cat figcaption{background:#43347e;color:white;border-radius:24px;padding:3px 14px;font:16px var(--round)}
+#panel .guide-cat{width:100%}
+#panel .guide-cat img{max-width:190px}
+.step-arrow{flex:none;font:26px/1 Arial;width:32px;height:33px;border-radius:9px;color:#21183f;background:#84eed0;border:0;cursor:pointer}
+.step-arrow:disabled{color:#a69fba;background:#382e52;cursor:default}
+.step-arrow:enabled:hover{background:#c2ffec}
+#topbar #progress-label{display:block;font-size:14px}
+@media(max-width:710px){#topbar{gap:4px}.tools{gap:3px}#topbar .tbtn,.tools button{padding:7px 5px}.step-arrow{width:27px}}
+@media(max-width:540px){#topbar{height:auto;flex-wrap:wrap;padding:5px}.tools{margin-left:auto}#topbar .grow{display:none}}
+
+#topbar #progress{min-width:0;flex-shrink:1}
+#topbar #progress i{min-width:3px}
+#topbar .tools{flex:none}
+#topbar .tbtn{flex:none}
+@media(max-width:1000px){#topbar #progress{display:none}}

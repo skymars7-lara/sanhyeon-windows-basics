@@ -10,4 +10,6 @@ Publish via GitHub Pages as authorized. Preserve Sites compatibility: .openai/ho
 
 Record durable design decisions here. Use Product Design get-context when a visual source is unclear; implement direct user corrections without reopening settled design decisions.
 
-Remove the introductory power unit. Use Moa speech bubbles, interactive device diagrams, highlighted Hangul switch keys and hands-on review tasks for every lesson.
+Remove the introductory power unit. Use 산현냥이 speech bubbles, interactive device diagrams, highlighted Hangul switch keys and hands-on review tasks for every lesson.
+
+Keep the larger 산현냥이 below the speech bubble. Label desktop locations without repeating click instructions. Allow previous and next step navigation with no credit for skipping or repeating a step.
