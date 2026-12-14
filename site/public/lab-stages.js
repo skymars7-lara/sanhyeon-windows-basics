@@ -19,11 +19,6 @@ STAGES[3].steps[0].text='F·J 키의 작은 돌기에 검지를 놓아요.';
 STAGES[3].steps[0].todo=['왼손 검지는 F(ㄹ), 오른손 검지는 J(ㅓ)','화면의 다음 글자를 정확하게 입력'];
 
 STAGES.push(
-  labStage('lab-power','노트북과 첫 만남',[
-    labGuide('화면 속 전원 켜기','가상 노트북의 <b>전원 켜기</b> 버튼을 눌러 바탕 화면을 만나 보세요. 윈도우 비밀번호는 없어요.','power-on',{setup(){LAB.state.powered=false;openWin('power');},target:'[data-lab=power-on]'}),
-    labGuide('시작 메뉴 열기','작업 표시줄의 <b>시작 버튼</b>을 클릭해 보세요. 여기에서 앱과 전원을 찾을 수 있어요.','start-open',{target:startTarget}),
-    labGuide('노트북 종료 연습','<b>시작 메뉴</b>를 다시 열고 <b>전원 → 종료</b>를 눌러 보세요. 이 화면 속 노트북만 종료돼요.','shutdown',{target:()=>document.querySelector('[data-lab=shutdown]')||document.querySelector('[data-lab=power-menu]')||startTarget(),learn:'저장과 로그아웃을 확인한 다음 종료하는 순서를 기억해요.'})
-  ]),
   labStage('lab-screen','윈도우 화면 지도',[
     {lv:'guide',title:'바탕 화면에서 선택하기',text:'바탕 화면의 <b>휴지통</b> 아이콘을 한 번 클릭하세요. 포인터를 움직여 대상 위에 놓고 눌러요.',target:'#dicons [data-id=trash]',on:(t,d)=>t==='select'&&d.ids.includes('trash'),learn:'한 번 클릭은 선택이에요. 아이콘 주변의 표시가 달라졌어요.'},
     {lv:'guide',title:'작업 표시줄에서 앱 열기',text:'아래 <b>작업 표시줄</b>에서 노란 폴더, <b>파일 탐색기</b>를 클릭하세요.',target:'#tb-center [data-tb=explorer]',on:(t,d)=>t==='open-win'&&d.app==='explorer',learn:'작업 표시줄의 아이콘으로 프로그램을 실행했어요.'},

@@ -31,7 +31,7 @@ const LAB = {
       $$('[data-folder]',box).forEach(b=>b.onclick=()=>{current=b.dataset.folder;selected=null;render();});
       $$('[data-file]',box).forEach(b=>{
         const n=N(b.dataset.file);
-        b.onclick=()=>{if(n.type==='folder'){current=n.id;selected=null;}else selected=n.id;render();};
+        b.onclick=()=>{if(n.type==='folder'){current=n.id;selected=null;}else {selected=n.id;$('[data-file]',box).forEach(item=>item.classList.toggle('selected',item===b));$('.lab-picker-name input',box).value=n.name;confirm.disabled=false;return;}render();};
         b.ondblclick=()=>{if(n.type==='file'){selected=n.id;confirm.disabled=false;confirm.click();}};
       });
     };
@@ -56,7 +56,7 @@ const LAB = {
     const apps=[['notepad','메모장'],['explorer','파일 탐색기'],['chrome','Google Chrome'],['settings','설정']];
     const show=()=>{
       const query=$('[data-lab=app-search]',panel).value.trim().toLowerCase();LAB.state.startQuery=query;
-      $('.lab-start-apps',panel).innerHTML=apps.filter(([id,name])=>`${id} ${name}`.toLowerCase().includes(query)).map(([id,name])=>`<button type="button" data-app="${id}">${name}</button>`).join('')||'<p>다른 이름으로 찾아보세요.</p>';
+      $('.lab-start-apps',panel).innerHTML=apps.filter(([id,name])=>`${id} ${name}`.toLowerCase().replaceAll(" ","").includes(query.replaceAll(" ",""))).map(([id,name])=>`<button type="button" data-app="${id}">${TB_ICONS[id]||"⚙"} ${name}</button>`).join('')||'<p>다른 이름으로 찾아보세요.</p>';
       $$('[data-app]',panel).forEach(b=>b.onclick=()=>LAB.launch(b.dataset.app));
     };
     const search=$('[data-lab=app-search]',panel);
@@ -78,7 +78,7 @@ onTaskbarClick=function(app){
   if(app==='chrome'||app==='edge'){
     LAB.closeStart();
     const w=WM.wins.find(w=>w.app==='chrome'&&!w.closed);
-    if(w){if(w.min)restoreWin(w);else focusWin(w);emit('lab',{action:'chrome-open'});return w;}
+    if(w){if(w.min)restoreWin(w);else if(WM.active===w)minWin(w);else focusWin(w);emit('lab',{action:'chrome-open'});return w;}
     return LAB.openChrome();
   }
   return baseTaskbarClick(app);
@@ -112,22 +112,3 @@ LAB.renderSettings=function(w){
 
 const baseStartStage=startStage;
 startStage=function(index){LAB.reset();baseStartStage(index);$('#tb-stage').textContent=GAME.stage.name;};
-
-const baseLabButtons=renderButtons;
-renderButtons=function(){
-  baseLabButtons();
-  const step=GAME.step;
-  const hintButton=$('#b-hint');
-  if(hintButton){const reveal=hintButton.onclick;hintButton.onclick=()=>{reveal();$('#lab-help')?.click();};}
-  if(!step||GAME.done||!(step.keys||step.typing||step.info||(step.hint&&GAME.hintShown)))return;
-  const button=document.createElement('button');button.id='lab-help';button.className='pbtn';button.textContent='손 모양·도움말';
-  button.onclick=()=>{
-    const hand=(step.keys||step.typing)?$('#hand').innerHTML:'';
-    const info=$$('#p-extra>.info').map(n=>n.outerHTML).join('');
-    WM.modal++;
-    const modal=gmodal(`<h3>손 모양·도움말</h3><div class="lab-help-content">${hand?`<div class="lab-help-hand">${hand}</div>`:''}${info||'<p>화면에 표시된 키와 손가락 안내를 따라 천천히 해 보세요.</p>'}</div><div class="row"><button class="pbtn main" data-m="close">실습으로 돌아가기</button></div>`,{close(){WM.modal--;button.focus();}});
-    modal.setAttribute('role','dialog');modal.setAttribute('aria-label','손 모양과 도움말');modal.setAttribute('aria-modal','true');
-    $('[data-m=close]',modal).focus();
-  };
-  $('#p-btns').appendChild(button);
-};

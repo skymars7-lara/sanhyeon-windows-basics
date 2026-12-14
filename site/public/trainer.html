@@ -372,7 +372,7 @@ input,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
     <span class="grow"></span>
     <span class="chip" id="tb-stamps" style="background:var(--green)">도장 0</span>
     <button class="tbtn" data-act="sheet">단축키 모음</button>
-    <button class="tbtn" data-act="map">메뉴로 이동</button>
+    <button class="tbtn" id="review">복습 문제</button>
   </div>
   <div id="main">
     <div id="vwrap">
@@ -472,45 +472,6 @@ function keyboardHTML(opts = {}) {
 }
 
 /* 손 그림 (SVG) : active = {L5:'Ctrl', L3:'C'} */
-function handSVG(active = {}) {
-  const left = [
-    { id: 'L5', x: 14, y: 46, w: 24, h: 50 }, { id: 'L4', x: 42, y: 24, w: 25, h: 72 },
-    { id: 'L3', x: 71, y: 14, w: 25, h: 82 }, { id: 'L2', x: 100, y: 24, w: 25, h: 72 },
-  ];
-  const thumb = { x: 112, y: 70, w: 24, h: 56, rot: 55, cx: 124, cy: 126, tip: [168, 96] };
-  let s = `<svg viewBox="0 -18 360 180" width="100%" style="display:block">`;
-  const fing = (id, x, y, w, hgt, tr = '') => {
-    const on = active[id] !== undefined;
-    return `<rect x="${x}" y="${y}" width="${w}" height="${hgt}" rx="12" ${tr} fill="${on ? FINGER[id].hex : '#F1EBDF'}" stroke="${on ? '#5b4a3a' : '#D8CFBF'}" stroke-width="${on ? 2.2 : 1.4}"/>`;
-  };
-  for (const side of ['L', 'R']) {
-    const mx = x => side === 'L' ? x : 360 - x;
-    const tid = side + '1';
-    const tx = side === 'L' ? thumb.x : 360 - thumb.x - thumb.w;
-    const rot = side === 'L' ? thumb.rot : -thumb.rot;
-    s += fing(tid, tx, thumb.y, thumb.w, thumb.h, `transform="rotate(${rot} ${mx(thumb.cx)} ${thumb.cy})"`);
-    s += `<rect x="${side === 'L' ? 12 : 360 - 128}" y="84" width="116" height="74" rx="26" fill="#F6EFE3" stroke="#D8CFBF" stroke-width="1.4"/>`;
-    for (const f of left) {
-      const id = side + f.id[1];
-      s += fing(id, side === 'L' ? f.x : 360 - f.x - f.w, f.y, f.w, f.h);
-    }
-  }
-  s += `<text x="70" y="140" text-anchor="middle" font-size="13" fill="#9b8f7a" font-family="Jua,sans-serif">왼손</text>`;
-  s += `<text x="290" y="140" text-anchor="middle" font-size="13" fill="#9b8f7a" font-family="Jua,sans-serif">오른손</text>`;
-  // 라벨
-  const pos = {};
-  for (const f of left) { pos['L' + f.id[1]] = [f.x + f.w / 2, f.y]; pos['R' + f.id[1]] = [360 - f.x - f.w / 2, f.y]; }
-  pos.L1 = [thumb.tip[0], thumb.tip[1]]; pos.R1 = [360 - thumb.tip[0], thumb.tip[1]];
-  for (const [id, label] of Object.entries(active)) {
-    if (!label || !pos[id]) continue;
-    const [x, y] = pos[id];
-    const tw = Math.max(26, String(label).length * 8 + 12);
-    s += `<g><rect x="${x - tw / 2}" y="${y - 22}" width="${tw}" height="20" rx="6" fill="#fff" stroke="#5b4a3a" stroke-width="1.5"/>` +
-      `<text x="${x}" y="${y - 8}" text-anchor="middle" font-size="12" font-weight="700" fill="#333" font-family="Segoe UI,Malgun Gothic,sans-serif">${esc(label)}</text></g>`;
-  }
-  return s + '</svg>';
-}
-
 function keysHTML(keys) {
   if (!keys || !keys.length) return '';
   return '<div class="keys">' + keys.map((k, i) =>
@@ -1732,7 +1693,7 @@ function stepComplete() {
   beep('ok');
   const praise = ['잘했어요!', '좋아요!', '완벽해요!', '최고예요!', '바로 그거예요!'][Math.floor(Math.random() * 5)];
   const box = $('#p-success');
-  box.innerHTML = `<div class="big">✔ ${praise}</div><div>${sentenceBreak(st.learn || '')}</div><div class="pbtns" style="margin-top:12px"><button class="pbtn main" id="b-next">다음 단계로 ▶</button></div>`;
+  box.innerHTML = `<div class="big">✔ ${praise}</div><div>${sentenceBreak(st.learn || '')}</div><div class="pbtns" style="margin-top:12px"><button class="pbtn main" id="b-next">${GAME.si===GAME.stage.steps.length-1?"단원 완료":"다음 단계로 ▶"}</button></div>`;
   box.style.display = 'block';
   $('#panel').classList.add('cleared');
   $('#panel').scrollTop = 0;
@@ -1746,8 +1707,8 @@ function nextStep() {
   const next = steps[GAME.si + 1];
   const id = GAME.stage.id;
   PROG.stars[id] = PROG.stars[id] || [false, false, false];
-  if (prev.lv === 'guide' && (!next || next.lv !== 'guide')) awardStar(0);
-  if (prev.lv === 'hint' && (!next || next.lv !== 'hint') && !GAME.hintUsed && !GAME.hintSkip) awardStar(1);
+  if (window.parent===window && prev.lv === 'guide' && (!next || next.lv !== 'guide')) awardStar(0);
+  if (window.parent===window && prev.lv === 'hint' && (!next || next.lv !== 'hint') && !GAME.hintUsed && !GAME.hintSkip) awardStar(1);
   GAME.si++;
   if (GAME.si >= steps.length) { stageClear(); return; }
   startStep();
@@ -1828,6 +1789,7 @@ function comboOf(e) {
 function winOfEl(el) { const we = el && el.closest && el.closest('.win'); return we ? WM.wins.find(w => w.id === we.id) : null; }
 let PASTE_T = null;
 function onKey(e) {
+  if (document.querySelector(".devices[open]")) return;
   if (e.key === 'Alt') KS.alt = Date.now();
   if (e.key === 'Meta' || e.key === 'OS') KS.meta = Date.now();
   if ($('.gmodal')) {
@@ -1839,9 +1801,9 @@ function onKey(e) {
     e.preventDefault();
     if (e.key === 'F5' || e.code === 'KeyR') toast('새로 고침은 막아 두었어요 (진행이 사라지지 않게)');
   }
-  if (GAME.mode === 'typing') return typingKey(e);
+  if (GAME.mode === 'typing' && !GAME.done) return typingKey(e);
   if (GAME.mode === 'quiz') return quizKey(e);
-  if (GAME.mode === 'lang') return langKey(e);
+  if (GAME.mode === 'lang' && !GAME.done) return langKey(e);
   const combo = comboOf(e);
   // 성공 후 Enter = 다음
   if (GAME.done && e.key === 'Enter' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); const b = $('#b-next'); if (b) b.click(); return; }
@@ -1864,7 +1826,7 @@ function onKey(e) {
     if (t.classList.contains('ren') || t.classList.contains('sa-name')) return;
     const w = winOfEl(t);
     if (/^ctrl\+(a|c|v|x|z|y|shift\+z)$/.test(combo)) emit('combo', { combo, app: w && w.app, win: w });
-    if (combo === 'ctrl+z' && w) setTimeout(() => emit('undo-text', { win: w, value: w.ta.value }), 60);
+    if (combo === 'ctrl+z' && w?.ta) setTimeout(() => emit('undo-text', { win: w, value: w.ta.value }), 60);
     return;
   }
   const v = activeView();
@@ -1950,6 +1912,7 @@ function langKey(e) {
   }
 }
 function langSwitched() {
+  if(GAME.done)return;
   const ime = $('#ime');
   ime.textContent = ime.textContent === '가' ? 'A' : '가';
   emit('lang', { mode: ime.textContent });
@@ -3091,7 +3054,7 @@ beep=function(){};
 confetti=function(){};
 startTimer=function(){clearTimer();};
 for(const stage of STAGES){for(const step of stage.steps){if(step.lv==='real'){delete step.time;step.title=step.title.replace(/실전! \d+초 안에/,'실전! 직접 해 보기').replace(/실전! 2분 안에 정리하기/,'실전! 직접 정리하기').replace(/실전! 보지 않고 치기/,'실전! 정확하게 치기');if(step.typing){step.typing.mode='hint';step.text='정확하게 입력해 보자. 필요하면 화면 키보드와 힌트를 확인해도 괜찮아.';}}}}
-if(embeddedParams.get('mode')==='windows')STAGES[0].steps=STAGES[0].steps.filter((s,i)=>[2,3,4,5,9].includes(i));
+
 const guideCat=document.createElement('img');guideCat.src='assets/moa.webp';guideCat.alt='태블릿을 든 하얀 페르시안 고양이 모아';guideCat.className='trainer-cat';document.querySelector('#panel').prepend(guideCat);
 const oldRenderButtons=renderButtons;
 renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-hint');if(b)b.textContent='모아의 힌트 보기';};
@@ -3103,6 +3066,11 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <script src="lab-browser.js"></script>
 <script src="lab-services.js"></script>
 <script src="lab-stages.js"></script>
+<script>
+</script>
+<link rel="stylesheet" href="coach.css">
+<script src="coach.js"></script>
+<script src="reviews.js"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>
