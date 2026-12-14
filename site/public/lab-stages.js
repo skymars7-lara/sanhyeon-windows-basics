@@ -20,8 +20,8 @@ STAGES[3].steps[0].todo=['왼손 검지는 F(ㄹ), 오른손 검지는 J(ㅓ)','
 
 STAGES.push(
   labStage('lab-screen','윈도우 화면 지도',[
-    {lv:'guide',title:'바탕 화면에서 선택하기',text:'바탕 화면의 <b>휴지통</b> 아이콘을 한 번 클릭하세요. 포인터를 움직여 대상 위에 놓고 눌러요.',target:'#dicons [data-id=trash]',on:(t,d)=>t==='select'&&d.ids.includes('trash'),learn:'한 번 클릭은 선택이에요. 아이콘 주변의 표시가 달라졌어요.'},
-    {lv:'guide',title:'작업 표시줄에서 앱 열기',text:'아래 <b>작업 표시줄</b>에서 노란 폴더, <b>파일 탐색기</b>를 클릭하세요.',target:'#tb-center [data-tb=explorer]',on:(t,d)=>t==='open-win'&&d.app==='explorer',learn:'작업 표시줄의 아이콘으로 프로그램을 실행했어요.'},
+    {lv:'guide',title:'바탕 화면에서 선택하기',text:'안녕, 나는 모아야! 파란 공간이 <b>바탕 화면</b>이야. 왼쪽 위 <b>휴지통</b> 그림에 화살표를 올리고 마우스 <b>왼쪽 버튼을 한 번</b> 눌러 봐.',target:'#dicons [data-id=trash]',on:(t,d)=>t==='select'&&d.ids.includes('trash'),learn:'한 번 클릭은 선택이에요. 아이콘 주변의 표시가 달라졌어요.'},
+    {lv:'guide',title:'작업 표시줄에서 앱 열기',text:'맨 아래 긴 줄이 <b>작업 표시줄</b>이야. 파일을 찾으려면 노란 폴더 모양의 <b>파일 탐색기</b>를 한 번 눌러 봐.',target:'#tb-center [data-tb=explorer]',on:(t,d)=>t==='open-win'&&d.app==='explorer',learn:'작업 표시줄의 아이콘으로 프로그램을 실행했어요.'},
     {lv:'guide',title:'숨긴 창 다시 꺼내기',text:'파일 탐색기 창의 <b>최소화</b>를 누르고, 작업 표시줄의 파일 탐색기를 다시 클릭하세요.',target:()=>exWin()?.min?$('#tb-center [data-tb=explorer]'):exWin()?.el.querySelector('[data-cap=min]'),on(t,d,f){if(t==='min'&&d.app==='explorer')f.hidden=true;return f.hidden&&t==='restore'&&d.app==='explorer';},learn:'최소화는 창 닫기가 아니에요. 작업 표시줄에서 다시 꺼냈어요.'},
     labGuide('시작 메뉴에서 메모장 검색','<b>시작</b>을 눌러 검색 칸에 <b>메모장</b>을 입력하고, 검색된 <b>메모장</b>을 클릭해 실행하세요.','app-launch',{on:labAction('app-launch',d=>d.app==='notepad'&&d.query.includes('메모장')),target:()=>document.querySelector('[data-lab=app-search]')||startTarget(),learn:'바탕 화면에 아이콘이 없어도 시작 메뉴에서 앱을 검색할 수 있어요.'})
   ]),
@@ -106,4 +106,3 @@ STAGES[4].steps.push(
   labGuide('보낸편지함 확인','<b>보낸편지함</b>을 눌러 전송한 메일을 확인하세요.','mail-open-sent',{target:()=>LAB.webTarget('[data-mail-sent]')}),
   labGuide('내 계정에서 나오기','Chrome의 <b>계정</b> 메뉴를 열고 <b>로그아웃</b>을 누르세요.','logout',{target:()=>LAB.webTarget('.lab-profile [data-lab=logout]')||LAB.webTarget('[data-lab=account-open]'),learn:'공용 노트북에서의 작업 마무리까지 직접 해냈어요!'})
 );
-

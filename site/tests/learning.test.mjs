@@ -19,7 +19,7 @@ test('trainer loads every extension before starting, with no persistent storage'
   });
   new vm.Script(scripts.join('\n'));
   assert.equal(/localStorage|sessionStorage|indexedDB/.test(scripts.join('\n')),false);
-  assert.ok(html.lastIndexOf('src="lab-stages.js"')<html.lastIndexOf('startStage(selectedStage)'));
+  assert.ok(html.includes('src="lab-stages.js')&&html.indexOf('src="lab-stages.js')<html.lastIndexOf('startStage(selectedStage)'));
   assert.ok(html.includes("type:'trainer-complete'"));
   assert.ok(html.includes("type:'trainer-exit'"));
 });
@@ -66,4 +66,18 @@ test('each unit has a hands-on review and repeated success only awards three sta
   context.stepComplete();
   context.stepComplete();
   assert.equal(stars.textContent,'★ 3');
+});
+
+test('first guide starts on a fresh desktop without any keyboard overlays',()=>{
+  const node={append(){},insertBefore(){},after(){},addEventListener(){},classList:{toggle(){}}};
+  node.firstElementChild=node;
+  const GAME={stage:{id:'lab-screen'},si:0};
+  const context={GAME,STAGES:[{},{steps:[]},{},{steps:[{lang:true}]}],
+    document:{createElement:()=>node,body:node},$$:()=>[],
+    $:s=>s.includes('.language-board')?null:node,renderButtons(){},
+    startStep(){GAME.step={lv:'guide'};}
+  };
+  vm.runInNewContext(read('../public/coach.js'),context);
+  context.startStep();
+  assert.equal(GAME.step.lv,'guide');
 });

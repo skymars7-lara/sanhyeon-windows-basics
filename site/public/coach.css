@@ -7,9 +7,8 @@
 .tools button:hover,#topbar .tbtn:hover,.devices button:hover{background:#564678}
 #topbar #review,.devices button[aria-pressed=true]{background:#76edc4;color:#152344;border-color:#76edc4}
 #vwrap{padding:0}
-#screen{box-shadow:none;border-radius:0;container-type:inline-size;background:linear-gradient(130deg,#154294,#59adfc 55%,#d4ecff)}
+#screen{box-shadow:none;border-radius:0;container-type:inline-size;background:linear-gradient(120deg,#145595,#2779bf 58%,#60a8df)}
 #desk{overflow:hidden}
-#desk:before{content:"";position:absolute;inset:0;background:url('assets/bloom.svg') center/cover no-repeat;pointer-events:none}
 #taskbar{background:#eff6ffe8;backdrop-filter:blur(18px)}
 #taskbar .tbi:hover{background:#ffffffbb}
 .titlebar{background:#e6edf6}
@@ -81,7 +80,6 @@
 @media(max-height:600px){#panel{gap:6px;padding:10px}#panel .trainer-cat{height:64px}#p-text .mcard{padding:10px}.ty-head .s:last-child{display:none}.ty-next{min-height:14px}.kb .k{height:min(6cqw + 6px,6vh)!important}}
 
 
-#desk:before{background-image:linear-gradient(90deg,#0a275878,transparent 29%),url("assets/bloom.svg")}
 #panel .moa-name{display:block}
 .shortcut-board{position:absolute;bottom:49px;left:0;right:0;container-type:inline-size}
 .shortcut-board .k{cursor:pointer}.k.chosen{background:#74ebc1!important}
@@ -100,3 +98,29 @@
   #p-success .big{animation:star-pop .45s ease-out}
   @keyframes star-pop{0%{transform:scale(.75);opacity:0}65%{transform:scale(1.06)}100%{transform:scale(1)}}
 }
+
+.map-preview{border-radius:12px;overflow:hidden;color:white;background:linear-gradient(120deg,#145595,#2779bf 58%,#60a8df)}
+.map-desk{display:grid;grid-template-columns:22% 1fr;align-items:start;padding:24px 12px;min-height:30vh}
+.map-desk svg{display:block;margin:0 auto 6px}
+.map-desk div+div{align-self:center;text-align:left;padding:12px}
+.map-desk b{color:#ffe489}
+.map-bar{display:flex;align-items:center;justify-content:space-around;background:#eff6ff;color:#173553;padding:10px 4px}
+.map-bar span{display:flex;align-items:center;gap:6px}
+.map-bar svg{width:25px;height:25px}
+#screen.tour .ditem{position:relative}
+#screen.tour .ditem:after,#screen.tour #desk:after,#screen.tour .tbi[data-tb=start]:before,#screen.tour .tb-right:before,#screen.find-folder .tbi[data-tb=explorer]:before{
+  position:absolute;pointer-events:none;white-space:nowrap;background:#f8fbff;color:#153253;padding:7px 12px;font:15px/1.35 var(--round);border-radius:10px;text-shadow:none;box-shadow:0 3px 8px #03204a25
+}
+#screen.tour .ditem:after{left:calc(100% + 12px);top:20%;content:"←  파일 아이콘"}
+#screen.tour [data-id=trash]:after{content:"←  여기 한 번 클릭!";background:#ffe17a}
+#screen.tour #desk:after{content:"바탕 화면";left:50%;top:58%;transform:translateX(-50%);background:#13488288;color:white}
+#screen.tour .tbi[data-tb=start]:before,#screen.find-folder .tbi[data-tb=explorer]:before{content:"↓  시작 버튼";bottom:calc(100% + 13px);left:0}
+#screen.tour .tb-right:before{content:"작업 표시줄  ↓";bottom:52px;right:0}
+#screen.find-folder .tbi[data-tb=explorer]:before{content:"↓  파일 탐색기 클릭";background:#ffe17a}
+#screen .hl{outline:3px solid #ffda50;outline-offset:1px}
+@media(max-width:720px){#progress-label,.devices header strong{display:none}.tools button,#topbar .tbtn{padding:7px 6px}.devices header{justify-content:space-between}.map-preview{font-size:14px}}
+
+
+#panel #p-success .big{font-size:clamp(17px,2.4vw,22px)}
+#screen.tour .ditem.sel[data-id=trash]:after{content:"←  선택 성공!"}
+#screen.find-folder .tbi.open[data-tb=explorer]:before{display:none}

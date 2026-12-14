@@ -16,7 +16,7 @@ function handSVG(active={}) {
 
 const devices=document.createElement('dialog');
 devices.className='devices';
-devices.innerHTML='<header><strong>입력 도구</strong><button data-view="mouse">마우스</button><button data-view="keyboard">키보드</button><button data-view="hands">손가락</button><button aria-label="닫기" id="device-close">✕</button></header><section></section>';
+devices.innerHTML='<header><strong>모아의 안내</strong><button data-view="map">화면 지도</button><button data-view="mouse">마우스</button><button data-view="keyboard">키보드</button><button data-view="hands">손가락</button><button aria-label="닫기" id="device-close">✕</button></header><section></section>';
 document.body.append(devices);
 $('#device-close').onclick=()=>devices.close();
 devices.addEventListener('keydown',e=>e.stopPropagation());
@@ -49,7 +49,13 @@ function drawKeyboard(box,codes){
 function deviceView(view){
   const box=$('section',devices), keys=GAME.step.keys||[];
   $$('[data-view]',devices).forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===view));
-  if(view==='keyboard'){
+  if(view==='map'){
+    box.innerHTML=`<div class="map-preview">
+      <div class="map-desk"><div>${nodeIcon({id:'trash',type:'folder'},44)} 휴지통</div>
+      <div><b>바탕 화면</b><br>앱과 파일을 놓는 공간이에요.<br>작은 그림 하나하나를 <b>아이콘</b>이라고 해요.</div></div>
+      <div class="map-bar"><span>${TB_ICONS.start} 시작</span><span>${TB_ICONS.explorer} 파일 탐색기</span><span>가　오전 9:00</span></div>
+    </div><p>맨 아래 긴 줄은 <b>작업 표시줄</b>이에요. 시작에서 앱을 찾고, 파일 탐색기에서 파일을 찾아요.<br>오른쪽에서는 입력 언어와 시간을 확인해요.</p>`;
+  }else if(view==='keyboard'){
     box.innerHTML='<div class="device-board"></div><p class="device-note">한/영 키는 스페이스 바 바로 오른쪽에 있어요. 노트북에 따라 오른쪽 Alt에 함께 표시돼요.</p>';
     const codes=currentCodes();
     if(codes.length) $('.device-note',box).textContent='이번 동작에 쓰는 키를 노란색으로 표시했어요.';
@@ -77,7 +83,7 @@ function deviceView(view){
 $$('[data-view]',devices).forEach(b=>b.onclick=()=>deviceView(b.dataset.view));
 const controls=document.createElement('div');
 controls.className='tools';
-for(const [id,name] of Object.entries({mouse:'마우스',keyboard:'키보드',hands:'손가락'})){
+for(const [id,name] of Object.entries({map:'화면 지도',mouse:'마우스',keyboard:'키보드',hands:'손가락'})){
   const b=document.createElement('button');b.textContent=name;b.onclick=()=>deviceView(id);controls.append(b);
 }
 $('#topbar').insertBefore(controls,$('#topbar [data-act=sheet]'));
@@ -112,8 +118,11 @@ language.setup=()=>{
 language.learn='작업 표시줄의 가가 A로 바뀌었어요. 다시 누르면 한글로 돌아와요.';
 const baseStep=startStep;
 startStep=function(){
-  $('.language-board,.shortcut-board,.capture-mask').forEach(el=>el.remove());
+  $$('.language-board,.shortcut-board,.capture-mask').forEach(el=>el.remove());
   baseStep();
+  const desktop=GAME.stage.id==='lab-screen'&&!GAME.step.review;
+  $('#screen').classList.toggle('tour',desktop&&GAME.si===0);
+  $('#screen').classList.toggle('find-folder',desktop&&GAME.si===1);
   if(GAME.step.lang)$('#ime').textContent='가';
   if(GAME.step.virtualKeys)shortcutBoard(GAME.step);
 };
