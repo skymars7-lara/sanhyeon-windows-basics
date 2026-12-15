@@ -20,14 +20,69 @@ const reviews=[
   task('보기만 허용하기','문서의 연습과제 파일을 올리고 <b>teacher@example.invalid</b>에 보기 권한만 주세요.','공유에서 뷰어와 제한됨을 고르고 저장해요.',web('drive.google.com'),labAction('share',d=>d.fileId==='lab-report'&&d.role==='viewer'&&d.audience==='specific'),'필요한 사람에게만 보기 권한을 줬어요.'),
   task('소리를 되찾아라','출력을 스피커로 바꾸고 음소거를 풀어 볼륨을 <b>40%</b>로 맞추세요.','소리 설정에서 장치와 체크 표시를 확인해요. 슬라이더를 누르고 방향키로 조절할 수 있어요.',()=>{LAB.state.output='헤드폰';openWin('settings',{max:true});},labAction('sound-change',()=>LAB.state.output==='스피커'&&!LAB.state.muted&&LAB.state.volume===40),'소리 문제를 스스로 해결했어요.')
 ];
+// One fresh document per item. Passing requires an editing action, not just a matching string.
+function editTask(title,text,initial,action,part,answer,how){
+  const verb={copy:'복사',cut:'잘라내기',paste:'붙여넣기',save:'저장'}[action];
+  const hint=action==='save'?(how==='menu'?'파일 → 저장':'Ctrl+S'):
+    (action==='paste'?'붙일 자리에 커서를 놓고 Ctrl+V를 눌러요.': '필요한 글만 끌어 선택한 뒤 '+(how==='menu'?'편집 메뉴에서 '+verb+'를 눌러요.':action==='cut'?'Ctrl+X를 눌러요.':'Ctrl+C를 눌러요.'));
+  return task(title,text,hint,()=>{
+    N('lab-memo').content=initial;
+    const w=openWin('notepad',{file:'lab-memo',max:true});
+    if(action==='paste')noteClip=part;
+    if(action==='save'){w.ta.value+=' 완료';setMod(w,true);}
+  },(t,d)=>{
+    if(t!==action||d.win?.file!=='lab-memo')return false;
+    const correct=(!how||how===d.how)&&(action==='save'||d.text===part)&&d.win.ta.value===answer;
+    if(!correct)panelTip('선택한 글자, 위치와 사용한 방법을 확인해요. 다시 도전으로 처음 상태로 돌아갈 수 있어요.');
+    return correct;
+  },verb+' 성공! '+({copy:'원래 글은 그대로 남아 있어요.',cut:'잘라낸 글은 클립보드로 옮겨졌어요.',paste:'커서를 둔 곳에 글이 들어갔어요.',save:'제목 앞의 별표가 사라졌어요.'})[action]);
+}
+function transferTask(title,initial,action,part,answer,text){
+  return task(title,text,'글을 선택하고 '+(action==='copy'?'Ctrl+C':'Ctrl+X')+' → 붙일 곳을 클릭 → Ctrl+V',()=>{
+    N('lab-memo').content=initial;
+    openWin('notepad',{file:'lab-memo',max:true});
+  },(t,d,flags)=>{
+    if(d.win?.file!=='lab-memo')return false;
+    if(t==='copy'||t==='cut')flags.selected=t===action&&d.text===part;
+    if(t!=='paste')return false;
+    if(flags.selected&&d.text===part&&d.win.ta.value===answer)return true;
+    panelTip('원본을 남길지 옮길지, 어느 위치에 붙일지 다시 살펴보세요.');
+    return false;
+  },action==='copy'?'원본을 남기고 원하는 곳에 한 번 더 넣었어요.':'원래 자리에서 새 자리로 글을 옮겼어요.');
+}
+const editSet=[
+  reviews[1],
+  editTask('한 단어만 복사','<b>과학</b> 두 글자만 선택하고 Ctrl+C로 복사하세요.','국어 과학 음악','copy','과학','국어 과학 음악','key'),
+  editTask('편집 메뉴로 복사','<b>도서관</b>만 선택해 편집 메뉴로 복사하세요.','장소는 도서관','copy','도서관','장소는 도서관','menu'),
+  editTask('끝에 붙여넣기','복사해 둔 <b>연필</b>을 문장 맨 뒤에 붙여넣으세요.','준비물은 ','paste','연필','준비물은 연필'),
+  editTask('빈칸 채우기','별표 하나만 선택하고 복사해 둔 <b>월요일</b>을 붙여넣으세요.','발표는 ★입니다.','paste','월요일','발표는 월요일입니다.'),
+  editTask('잘라내기로 정리','<b>임시</b>만 Ctrl+X로 잘라내세요.','임시발표자료','cut','임시','발표자료','key'),
+  editTask('메뉴로 잘라내기','<b>취소</b>만 선택하고 편집 메뉴에서 잘라내세요.','체험학습취소','cut','취소','체험학습','menu'),
+  transferTask('두 줄에 같은 이름','산현중\n학교명:','copy','산현중','산현중\n학교명:산현중','첫 줄 <b>산현중</b>을 복사해서 둘째 줄의 : 바로 뒤에 붙여넣으세요.'),
+  transferTask('순서 바꾸기','실천계획','cut','실천','계획실천','앞의 <b>실천</b>을 잘라 맨 뒤에 붙여 <b>계획실천</b>으로 만드세요.'),
+  transferTask('다른 줄로 옮기기','제목:독서록\n과제:','cut','독서록','제목:\n과제:독서록','첫 줄의 <b>독서록</b>을 잘라 둘째 줄의 : 뒤로 옮기세요.'),
+  editTask('파일 메뉴로 저장','수정된 메모를 <b>파일 메뉴</b>로 저장하세요.','준비','save','','준비 완료','menu'),
+  editTask('키보드로 저장','이번에는 <b>Ctrl+S</b>로 수정된 메모를 저장하세요.','과제','save','','과제 완료','key')
+];
+function reviewStep(problem,i){
+  return {...problem,review:true,lang:i===3,lv:'real',allowHint:true,setup(){
+    setupBoard();LAB.seed({signedIn:i!==9});problem.setup?.();
+  }};
+}
 STAGES.forEach((stage,i)=>{
-  const problem=reviews[i];
-  stage.steps.push({...problem,review:true,lang:i===3,lv:'real',allowHint:true,setup(){
-    setupBoard();
-    LAB.seed({signedIn:i!==9});
-    problem.setup?.();
-  }});
+  const problems=i===1?editSet:[reviews[i]];
+  stage.steps.push(...problems.map(problem=>reviewStep(problem,i)));
 });
+const finalQuestions=[];
+for(const view of ['slide','save']){
+  const paste=view==='slide';
+  finalQuestions.push(reviewStep(task(paste?'발표 자료 완성':'캡처 파일 남기기',
+    paste?'클립보드에 있는 안내 그림을 슬라이드에 붙여넣으세요.':'캡처 도구에 열린 그림을 파일로 저장하세요.',
+    paste?'Ctrl+V':'저장 버튼 또는 Ctrl+S',()=>openWin('snip',{view,heading:paste?'발표 자료':'캡처 도구',max:true}),
+    t=>t===(paste?'snip-paste':'snip-save'),paste?'그림을 다시 사용했어요.':'나중에 쓸 파일을 남겼어요.')));
+}
+const finalTest={id:'final-test',name:'종합 실습 테스트',steps:finalQuestions,init(){}};
+STAGES.push(finalTest);
 const stars=document.createElement('span');
 stars.className='stars-earned';
 $('#topbar').prepend(stars);
@@ -45,12 +100,21 @@ stepComplete=function(){
   const reward=GAME.step.review?3:1;
   const earned=GAME.completed.has(GAME.si)?0:reward;
   GAME.completed.add(GAME.si);
+  if(GAME.step.review&&GAME.stage.steps.length>1)updateTestCount();
   score+=earned;
   stars.textContent='★ '+score;
   $('#p-success .big').textContent=(GAME.step.review?'복습 성공!':'미션 성공!')+(earned?'  ★ +'+earned:'');
-  if(!GAME.step.review&&GAME.stage.steps[GAME.si+1]?.review)$('#b-next').textContent='복습 도전 ★ +3';
-  $('#b-next').onclick=()=>{
-    if(GAME.step.review&&parent!==window){
+  const last=GAME.si===GAME.stage.steps.length-1;
+  const next=$('#b-next');
+  const missing=()=>GAME.stage.steps.findIndex((s,i)=>s.review&&!GAME.completed.has(i));
+  if(GAME.step.review){
+    next.textContent=missing()<0?(GAME.stage===finalTest?'결과 보기':'단원 완료'):last?'남은 문제 풀기 ▶':'다음 문제 ▶';
+  }else if(GAME.stage.steps[GAME.si+1]?.review)next.textContent=GAME.stageIdx===1?'실습 테스트 12문제 ▶':'실습 테스트 5문제 ▶';
+  next.onclick=()=>{
+    if(!last&&!GAME.step.review)return nextStep();
+    if(!last&&missing()>=0&&!GAME.completed.has(GAME.si+1))return nextStep();
+    if(missing()>=0)return goToStep(missing());
+    if(parent!==window){
       parent.postMessage({type:'trainer-complete',score,reviewOnly:GAME.reviewOnly},location.origin);
     }else nextStep();
   };
@@ -58,20 +122,30 @@ stepComplete=function(){
 $('#review').onclick=()=>{
   if(WM.modal)return;
   if(GAME.step.review){if(!GAME.done)startStep();return;}
-  gmodal('<h3>복습에 도전할까요?</h3><p>지금 실습 화면을 정리하고 새 문제를 열어요. 직접 해결하면 별 3개를 받아요!</p><div class="row"><button class="pbtn" data-m="stay">계속 연습</button><button class="pbtn main" data-m="go">복습 시작</button></div>',{go(){
-    goToStep(GAME.stage.steps.length-1);
+  gmodal('<h3>실습 테스트에 도전할까요?</h3><p>지금 실습 화면을 정리하고 새 문제를 열어요. 한 문제를 해결할 때마다 별 3개를 받아요!</p><div class="row"><button class="pbtn" data-m="stay">계속 연습</button><button class="pbtn main" data-m="go">테스트 시작</button></div>',{go(){
+    goToStep(GAME.stage.steps.findIndex(s=>s.review));
   }});
 };
 const showStep=startStep;
 startStep=function(){
   showStep();
-  $('#review').textContent=GAME.step.review?'다시 도전':'복습 문제';
+  $('#review').textContent=GAME.step.review?'다시 도전':'실습 테스트';
   $('#review').disabled=false;
   $('#prev-step').disabled=GAME.si===0;
   $('#next-step').disabled=GAME.si===GAME.stage.steps.length-1;
-  if(GAME.reviewOnly){
+  updateTestCount();
+};
+function updateTestCount(){
+  const count=GAME.stage.steps.filter(s=>s.review).length;
+  if(GAME.step.review&&count>1){
+    const number=GAME.si-GAME.stage.steps.findIndex(s=>s.review)+1;
+    const solved=GAME.stage.steps.filter((s,i)=>s.review&&GAME.completed.has(i)).length;
+    $('#p-lvl').textContent='실습 테스트';
+    $('#p-count').textContent=number+' / '+count+'문제 · '+solved+'개 성공';
+  }else if(GAME.reviewOnly){
     $('#p-count').textContent='별 3개 도전';
   }
+
 };
 
 $('#prev-step').onclick=()=>goToStep(GAME.si-1);

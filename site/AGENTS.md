@@ -13,3 +13,5 @@ Record durable design decisions here. Use Product Design get-context when a visu
 Remove the introductory power unit. Use 산현냥이 speech bubbles, interactive device diagrams, highlighted Hangul switch keys and hands-on review tasks for every lesson.
 
 Keep the larger 산현냥이 below the speech bubble. Label desktop locations without repeating click instructions. Allow previous and next step navigation with no credit for skipping or repeating a step.
+
+Each unit ends with five hands-on tests (12 in unit 04). The 30-task final samples every unit and includes two capture tasks. Keep the shortcut keyboard optional and use only simulated content for snipping.

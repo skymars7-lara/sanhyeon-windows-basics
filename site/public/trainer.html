@@ -474,11 +474,14 @@ function keyboardHTML(opts = {}) {
 
 /* 손 그림 (SVG) : active = {L5:'Ctrl', L3:'C'} */
 function keysHTML(keys) {
-  if (!keys || !keys.length) return '';
-  return '<div class="keys">' + keys.map((k, i) =>
-    (i ? '<span class="plus">+</span>' : '') +
-    `<div class="kc"><span class="cap">${esc(k.k)}</span>${k.f ? `<span class="fn" style="background:${FINGER[k.f].c}">${FINGER[k.f].n}</span>` : ''}</div>`
-  ).join('') + '</div>';
+  if (!keys?.length) return '';
+  return '<div class="keys">' + keys.map(({k,f}) => {
+    const mouse=k.startsWith('🖱');
+    const label=esc(k.replace(/^🖱\s*/, ''));
+    const finger=f ? `<span class="fn" style="background:${FINGER[f].c}">${FINGER[f].n}</span>` : '';
+    if(mouse)return `<button type="button" class="mouse-cue" aria-label="${label} 마우스 도움말" onclick="deviceView('mouse')">${mouseDiagram(mousePart(k))}<span class="kc"><strong>${label}</strong>${finger}</span></button>`;
+    return `<div class="kc"><span class="cap">${label}</span>${finger}</div>`;
+  }).join('<span class="plus">+</span>') + '</div>';
 }
 
 /* =========================================================
@@ -1332,16 +1335,63 @@ function wireText(w) {
   };
   ta.addEventListener('keyup', upd); ta.addEventListener('click', upd);
 }
+// The practice menus keep copied text in this lesson, including mixed menu/keyboard use.
+let noteClip='', menuClip=false;
+function noteCommand(w,action,how){
+  const ta=w.ta;
+  ta.focus();
+  if(action==='all'){ta.select();emit('combo',{combo:'ctrl+a',app:w.app,win:w});return;}
+  const from=ta.selectionStart,to=ta.selectionEnd;
+  const text=action==='paste'?noteClip:ta.value.slice(from,to);
+  if(!text){panelTip(action==='paste'?'먼저 복사하거나 잘라낼 글을 골라 보세요.':'글자를 마우스로 끌어 선택한 뒤 다시 해 보세요.');return;}
+  if(action!=='paste'){noteClip=text;menuClip=how!=='key';}
+  if(action!=='copy'){
+    ta.setRangeText(action==='paste'?text:'',from,to,'end');
+    ta.dispatchEvent(new Event('input',{bubbles:true}));
+  }
+  emit(action,{win:w,app:w.app,text,value:ta.value,how});
+}
+function noteMenus(w){
+  const file=$('[data-note=file]',w.body),edit=$('[data-note=edit]',w.body);
+  const open=(button,items)=>{
+    const r=button.getBoundingClientRect(),s=$('#screen').getBoundingClientRect();
+    showMenu(r.left-s.left,r.bottom-s.top,items);
+  };
+  file.onclick=()=>open(file,[
+    {label:'저장',sc:'Ctrl+S',tid:'note-save',act:()=>saveDoc(w,'menu')},
+    {label:'닫기',sc:'Alt+F4',act:()=>closeWin(w)}
+  ]);
+  const commands=how=>[['cut','잘라내기','X'],['copy','복사','C'],['paste','붙여넣기','V'],['all','모두 선택','A']].map(([act,label,key])=>({
+    label,sc:'Ctrl+'+key,tid:'note-'+act,act:()=>noteCommand(w,act,how)
+  }));
+  edit.onclick=()=>open(edit,commands('menu'));
+  w.ta.oncontextmenu=e=>{
+    e.preventDefault();e.stopPropagation();
+    showMenu(...screenXY(e),commands('context'));
+  };
+  w.ta.addEventListener('keydown',e=>{
+    if(!e.ctrlKey||e.altKey||e.shiftKey)return;
+    const action={KeyC:'copy',KeyX:'cut',KeyV:'paste'}[e.code];
+    if(!action)return;
+    if(GAME.step?.review||action==='paste'&&menuClip&&noteClip){
+      e.preventDefault();noteCommand(w,action,'key');
+    }
+  });
+  for(const type of ['copy','cut'])w.ta.addEventListener(type,()=>{
+    menuClip=false;noteClip=w.ta.value.slice(w.ta.selectionStart,w.ta.selectionEnd);
+  });
+}
 APP.notepad = {
   name: '메모장', geo: { w: .5, h: .5, x: .2, y: .12 },
   title: w => `${w.mod ? '*' : ''}${docName(w)} - 메모장`,
   mount(w) {
-    w.body.innerHTML = `<div class="np-menu"><span>파일</span><span>편집</span><span>보기</span></div>
+    w.body.innerHTML = `<div class="np-menu"><button data-note="file">파일</button><button data-note="edit">편집</button></div>
       <textarea class="np-ta" spellcheck="false"></textarea>
       <div class="np-status"><span class="np-pos">줄 1, 열 1</span><span class="mod-st"></span><span style="margin-left:auto">100%</span><span>Windows (CRLF)</span><span>UTF-8</span></div>`;
     w.ta = $('.np-ta', w.body);
     w.ta.value = w.file ? N(w.file).content : (w.text || '');
     wireText(w);
+    noteMenus(w);
     setMod(w, false);
   },
   beforeClose: askSaveOnClose,
@@ -1465,6 +1515,10 @@ APP.photo = {
   name: '사진', icon: 'photo', geo: { w: .56, h: .66, x: .22, y: .06 },
   title: w => w.file ? `${N(w.file).name} - 사진` : '우리동네.jpg - 사진',
   mount(w) {
+    if(w.file&&N(w.file)?.image){
+      const img=new Image();img.src=N(w.file).image;img.alt=N(w.file).name;
+      w.body.classList.add('snip-view');w.body.append(img);return;
+    }
     w.zoom = 100;
     w.body.innerHTML = `<div class="ph-body"><div class="ph-img">${sceneSVG(w.file && /고양이|cat/.test(N(w.file).name) ? 'cat' : 'town')}</div><div class="ph-zoom">100%</div></div>`;
     const img = $('.ph-img', w.body);
@@ -1543,7 +1597,7 @@ function emit(type, d = {}) {
   const st = GAME.step;
   if (!st || GAME.done || GAME.settingUp) return;
   try {
-    if (st.on && st.on(type, d, GAME.flags)) { stepComplete(); return; }
+    if (st.on && st.on(type, d, GAME.flags)) { stepComplete(); showResultNote(type,d); return; }
     if (st.checklist) { renderChecklist(); if (st.checklist.every(c => c.test())) { stepComplete(); return; } }
     else if (st.check && st.check()) { stepComplete(); return; }
   } catch (err) { console.error(err); }
@@ -1563,7 +1617,7 @@ function setupBoard() {
   stopTyping(); stopQuiz();
   closeAllWins(); closeMenu();
   $('#overlay').innerHTML = '';
-  WM.modal = 0; CLIP = null;
+  WM.modal = 0; CLIP = null; noteClip = '';
   DESK.sel.clear(); DESK.focused = true; WM.active = null;
   renderDesktop(); renderTaskbar();
 }
@@ -1813,7 +1867,7 @@ function onKey(e) {
   const aw = WM.active && !WM.active.min ? WM.active : null;
   if (combo === 'ctrl+s' || combo === 'alt+s') {
     e.preventDefault();
-    if (aw && aw.ta) saveDoc(aw, 'key'); else toast('저장할 문서 창을 먼저 클릭하세요');
+    if (aw && aw.ta) saveDoc(aw, combo === 'ctrl+s' ? 'key' : 'alt'); else toast('저장할 문서 창을 먼저 클릭하세요');
     emit('combo', { combo, app: aw && aw.app, win: aw });
     return;
   }
@@ -1935,6 +1989,7 @@ APP.typing = {
   },
 };
 function startTyping(lesson, opts = {}) {
+  $('#ime').textContent=lesson.lang==='en'?'A':'가';
   const w = openWin('typing', { lesson, max: true });
   TY = {
     w, lesson, li: 0, pos: 0, correct: 0, errors: 0, start: 0, onDone: opts.onDone,
@@ -2035,6 +2090,7 @@ function finishTyping() {
   if (cb) cb({ acc, cpm });
 }
 function typingDone(st, r) {
+  if(st.typing.pass==null){st.learn=st.learn0;stepComplete();return;}
   const pass = st.typing.pass || 0;
   if (r.acc >= pass) {
     st.learn = `정확도 <b>${r.acc}%</b> · 타수 <b>${r.cpm}</b>타/분<br>${st.learn0 || ''}`;
@@ -2374,11 +2430,24 @@ const STAGES = [
       learn: '잘라내기 + 붙여넣기 = <b>옮기기</b>.<br>복사는 원래 것이 <b>남고</b>, 잘라내기는 원래 것이 <b>사라져요</b>.',
     },
     {
+      lv:'guide',title:'파일 메뉴로 저장하기',
+      text:'마우스로 저장해 볼까요? 메모장 왼쪽 위 <b>파일</b>을 누르고 <b>저장</b>을 선택하세요.',
+      keys:[K.lclick],
+      target:()=>tidEl('note-save')||docWin('prac')?.el.querySelector('[data-note=file]'),
+      setup(){const w=ensureNotepad('prac');setMod(w,true);},
+      on(t,d){
+        if(t!=='save'||d.id!=='prac')return false;
+        if(d.how==='menu')return true;
+        panelTip('저장했어요! 이번에는 파일 메뉴에서 저장을 선택해 보세요.');return false;
+      },
+      learn:'제목 앞의 *가 사라졌어요. 파일 메뉴와 Ctrl+S 둘 다 같은 파일에 저장해요.'
+    },
+    {
       lv: 'guide', title: '저장 Ctrl + S',
       text: '창 제목 앞에 <b>*</b> 표시가 보이나요? "고쳤는데 아직 저장 안 했어요"라는 뜻이에요. <b>Ctrl + S</b>로 저장!',
       keys: [K.ctrl, key('S', 'L4')], target: () => { const w = docWin('prac'); return w && $('.tt', w.el); },
-      setup() { const w = ensureNotepad('prac'); if (!w.mod) setMod(w, true); },
-      on: (t, d) => t === 'save' && d.id === 'prac',
+      setup() { const w = ensureNotepad('prac'); if (!w.mod) {w.ta.value+='\n오늘의 연습 끝!';setMod(w,true);} },
+      on: (t, d) => t === 'save' && d.id === 'prac' && d.how === 'key',
       learn: '* 표시가 사라졌어요. 저장 안 하고 끄면 고친 내용이 <b>날아갈 수 있어요</b>. 자주자주 Ctrl+S!',
     },
     {
@@ -2716,59 +2785,31 @@ const STAGES = [
 
 /* ---------------- 4. 타자 연습 ---------------- */
 {
-  id: 's4', name: '타자 연습', color: 'var(--sky)', icon: '🔤', time: '약 8분',
-  desc: '홈자리와 손가락 자리<br>한글·영어, 한/영 전환<br>보지 않고 치기',
-  real: ['타자 칠 때 <b>F·J 돌기</b>에 검지 올리고 시작하기', '키보드를 보지 말고 <b>화면</b>을 보며 치기', '영어/한글이 바뀌면 <b>한/영</b> 키', '<b>연습 모드</b>에서 매일 한 판씩!'],
+  id: 's4', name: '키보드와 타자', color: 'var(--sky)', icon: '🔤', time: '약 2분',
+  desc: '손가락 위치와 한/영 전환',
+  real: ['선생님 안내에 따라 매일 조금씩 연습해요.'],
   init() { resetFS({}); refreshViews(); },
   steps: [
     {
-      lv: 'guide', title: '홈자리에 손 올리기',
-      text: '왼손 <b>검지</b>를 <b>F(ㄹ)</b>, 오른손 <b>검지</b>를 <b>J(ㅓ)</b>에 올려요. 손끝에 <b>볼록한 돌기</b>가 느껴지나요? 나머지 손가락도 옆으로 한 칸씩!',
-      info: '<h4>🏠 홈자리</h4>왼손: 새끼 <b>A</b> · 약지 <b>S</b> · 중지 <b>D</b> · 검지 <b>F</b><br>오른손: 검지 <b>J</b> · 중지 <b>K</b> · 약지 <b>L</b> · 새끼 <b>;</b><br>엄지는 <b>스페이스 바</b> 위에<br>한 키를 치면 손가락은 <b>다시 홈자리로</b>!<br><span style="color:#B8322A">⚠️ 검지 하나로 콕콕(독수리 타법)은 금지!</span>',
-      typing: { lang: 'ko', title: '홈자리 확인', mode: 'guide', pass: 0, lines: ['ㄹㅓㄹㅓ ㄹㅓ'] },
-      learn0: '손가락이 홈자리에 있으면 키보드를 안 봐도 어디든 칠 수 있어요.',
+      lv:'guide', title:'검지 자리 찾기',
+      text:'타자 연습은 선생님 안내에 따라 매일 할 거예요. 오늘은 <b>기본만</b> 익히고 넘어갈게요!',
+      todo:['왼손 검지로 <b>F(ㄹ)</b>를 눌러요.','오른손 검지로 <b>J(ㅓ)</b>를 눌러요.'],
+      typing:{lang:'ko',title:'손가락 자리',mode:'guide',lines:['ㄹㅓ']},
+      learn0:'F와 J의 작은 돌기를 만지면 검지를 놓을 곳을 찾을 수 있어요.'
     },
     {
-      lv: 'guide', title: '한글 홈줄 연습',
-      text: '빨간 테두리 키를 <b>색깔이 같은 손가락</b>으로 쳐요. 틀려도 괜찮으니 <b>정확하게!</b> (정확도 80% 이상 통과)',
-      typing: Object.assign({}, null),
-      learn0: '홈줄의 ㅁㄴㅇㄹ · ㅓㅏㅣ 자리를 손가락이 기억하기 시작했어요!',
+      lv:'guide',title:'한글 한 글자 쓰기',
+      text:'키보드에서 <b>ㄱ(R)</b>을 누르고 <b>ㅏ(K)</b>를 눌러 보세요. 두 글자가 합쳐져 <b>가</b>가 돼요.',
+      typing:{lang:'ko',title:'한글 입력',mode:'guide',lines:['가']},
+      learn0:'자음 ㄱ과 모음 ㅏ를 합쳐 가를 썼어요.'
     },
+    {lv:'guide',title:'한/영 전환',lang:true,keys:[key('한/영','R1')],on:t=>t==='lang'},
     {
-      lv: 'hint', title: '미션: 한글 낱말',
-      text: '이번엔 빨간 테두리 없이! 손가락 색깔과 자리를 떠올리며 쳐요. (정확도 85% 이상)',
-      hint: '힌트를 켜면 다음 키와 손가락이 다시 보여요.',
-      typing: { lang: 'ko', title: '한글 낱말', mode: 'hint', pass: 85, lines: ['바다 사과 교실', '친구 컴퓨터 키보드'] },
-      learn0: '윗줄·아랫줄로 갔다가 다시 홈자리로! 잘하고 있어요.',
-    },
-    {
-      lv: 'guide', title: '한/영 전환', lang: true,
-      text: '진짜 컴퓨터에서 영어를 치려면 먼저 바꿔야 해요. 키보드 <b>스페이스 바 오른쪽</b>의 <b>한/영</b> 키를 눌러 보세요.',
-      keys: [key('한/영', 'R1')],
-      info: '작업 표시줄 오른쪽 아래의 <b>가 / A</b> 표시로<br>지금 한글인지 영어인지 알 수 있어요.<br><span class="sub">한글이 tnrwp처럼 영어로 나오면? → 한/영 키!</span>',
-      setup() { setTimeout(() => { if (GAME.step && GAME.step.lang && !GAME.done) { GAME.flags.showSkip = true; renderButtons(); const b = $('#b-skip'); if (b) b.textContent = '한/영 키가 반응이 없으면 여기를 눌러요'; } }, 9000); },
-      on: t => t === 'lang',
-      learn: '작업 표시줄의 <b>가 ↔ A</b> 표시가 바뀌었죠? 영어 모드로 바뀌었어요.',
-    },
-    {
-      lv: 'guide', title: '영어 홈줄 연습',
-      text: '영어도 자리는 똑같아요! <b>A S D F</b> · <b>J K L ;</b> (정확도 80% 이상)',
-      typing: null,
-      learn0: '한글과 영어는 <b>같은 키</b>를 써요. 자리만 알면 둘 다 칠 수 있어요!',
-    },
-    {
-      lv: 'hint', title: '미션: 영어 낱말',
-      text: '빨간 테두리 없이 영어 낱말을 쳐요. (정확도 85% 이상)',
-      hint: '힌트를 켜면 다음 키와 손가락이 다시 보여요.',
-      typing: { lang: 'en', title: 'English words', mode: 'hint', pass: 85, lines: ['hello my friend', 'school computer'] },
-      learn0: '영어 낱말도 문제없어요!',
-    },
-    {
-      lv: 'real', title: '실전! 보지 않고 치기', time: 150,
-      text: '화면 키보드의 글자가 <b>사라졌어요</b>. 손가락 자리를 믿고 2분 30초 안에! (정확도 85% 이상) 대문자와 <b>!</b>는 <b>Shift</b>와 함께.<br><span style="color:#666;font-size:14px">(진짜 컴퓨터라면 영어 줄 앞에서 한/영 키!)</span>',
-      typing: { lang: 'ko', title: '보지 않고 치기', mode: 'blind', pass: 85, lines: ['나는 컴퓨터를 잘 쓴다.', 'I can do it!'] },
-      learn0: '키보드를 안 보고도 쳤어요! 이게 바로 <b>제대로 된 타자</b>예요.',
-    },
+      lv:'guide',title:'영어 두 글자 쓰기',
+      text:'영어로 바꿨으니 <b>H</b>와 <b>I</b>를 차례로 눌러 <b>hi</b>를 써 보세요.',
+      typing:{lang:'en',title:'영어 입력',mode:'guide',lines:['hi']},
+      learn0:'영어로 인사했어요! 이제 한/영 키의 위치만 다시 확인해 봐요.'
+    }
   ],
 },
 
@@ -2825,8 +2866,8 @@ const LESSONS = [
   { id: 'en5', lang: 'en', title: 'English 5 · words', sub: 'mouse folder file', lines: ['mouse folder file', 'save copy paste', 'school friend'] },
   { id: 'en6', lang: 'en', title: 'English 6 · sentences', sub: '문장 + 마침표', lines: ['I like my school.', 'Save your file often.', 'Do not open unknown files.'] },
 ];
-STAGES[3].steps[1].typing = Object.assign({}, LESSONS[0], { mode: 'guide', pass: 80 });
-STAGES[3].steps[4].typing = Object.assign({}, LESSONS[6], { mode: 'guide', pass: 80 });
+
+
 </script>
 <script>
 /* =========================================================
@@ -3066,12 +3107,14 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <script src="lab-core.js"></script>
 <script src="lab-browser.js"></script>
 <script src="lab-services.js"></script>
-<script src="lab-stages.js?v=cat3"></script>
+<script src="lab-stages.js?v=mouse4"></script>
 <script>
 </script>
-<link rel="stylesheet" href="coach.css?v=cat3">
-<script src="coach.js?v=cat3"></script>
-<script src="reviews.js?v=cat3"></script>
+<link rel="stylesheet" href="coach.css?v=mouse4">
+<script src="coach.js?v=mouse4"></script>
+<script src="capture.js"></script>
+<script src="reviews.js?v=mouse4"></script>
+<script src="practice.js"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

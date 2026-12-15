@@ -142,3 +142,59 @@
 #topbar .tools{flex:none}
 #topbar .tbtn{flex:none}
 @media(max-width:1000px){#topbar #progress{display:none}}
+
+.mouse-art{fill:white}
+.mouse-art[data-mode="0"] .mouse-left,.mouse-art[data-mode="1"] .mouse-right,.mouse-art[data-mode="2"] .mouse-wheel{fill:#44dfad;stroke:#13765e;stroke-width:4}
+#panel .keys:has(.mouse-cue){align-items:center;container-type:inline-size}
+.mouse-cue{background:none;border:0;display:flex;align-items:center;gap:9px;border-radius:10px;color:#19294a;padding:0 3px;cursor:pointer}
+.mouse-cue:hover{background:#f0f7ff}
+.mouse-cue .mouse-art{width:48px;height:72px}
+.mouse-cue strong{font:17px var(--round)}
+.mouse-cue .fn{font-size:13px}
+@container(max-width:242px){
+  .mouse-cue{gap:5px;padding:0}
+  .mouse-cue .mouse-art{width:40px;height:60px}
+  .mouse-cue strong{font-size:15px}
+  .mouse-cue .fn{font-size:12px}
+  .keys .kc .cap{font-size:14px;min-width:38px;padding:0 4px}
+}
+.ty-head .ty-acc,.ty-head .ty-cpm{display:none}
+#screen [data-result-note]{position:relative;outline:3px solid #00a676;outline-offset:-2px;background:#c7ffea;color:#12374a;text-shadow:none}
+#screen [data-result-note]:before,#screen.tour .ditem[data-result-note]:after{
+  position:absolute;z-index:4;pointer-events:none;white-space:nowrap;background:#103c46;color:#fff;
+  border-radius:9px;font:15px/1.35 var(--round);padding:7px 11px;box-shadow:0 3px 9px #10224730
+}
+#screen #taskbar:has([data-result-note]){z-index:1002}
+#screen #ime[data-result-note]{font:bold 18px var(--win)}
+#screen #ime[data-result-note]:before,#screen .tbi[data-result-note]:before{content:attr(data-result-note) "  ↓";right:0;bottom:calc(100% + 18px)}
+#screen .tbi[data-result-note]:before{content:"↓  " attr(data-result-note);left:0;right:auto}
+#screen .titlebar[data-result-note]:before{content:"↑  " attr(data-result-note);left:10px;top:calc(100% + 7px)}
+#screen .ditem[data-result-note]:before,#screen.tour .ditem[data-result-note]:after{content:"←  " attr(data-result-note);left:calc(100% + 12px);top:20%}
+#screen.tour .ditem[data-result-note]:before{content:none}
+
+.np-menu button{background:transparent;border:0;border-radius:4px;font:14px var(--win);padding:4px 10px;cursor:pointer}
+.np-menu button:hover{background:#e1ebf7}
+.np-ta{font-size:17px}
+.shortcut-key{cursor:pointer}
+.shortcut-key.next{background:#ffe377;outline:2px solid #ed9c35}
+.shortcut-key.chosen{background:#7ee9c3;border-color:#2c997b}
+#p-keys:has(.shortcut-key) .plus{font-size:0}
+#p-keys:has(.shortcut-key) .plus:after{content:"→";font-size:15px}
+#p-keys:has(.shortcut-key) .cap{padding:0 4px;font-size:15px;min-width:36px}
+@media(max-width:900px){#p-keys:has(.shortcut-key) .keys{gap:2px;padding:7px 3px}#p-keys:has(.shortcut-key) .cap{font-size:13px}#p-keys:has(.shortcut-key) .fn{padding:2px 3px}}
+
+.shortcut-board .kb[hidden]{display:none}
+.show-board,.snip-tools button{background:#1757b9;color:white;border:1px solid white;border-radius:10px;padding:9px 15px;font:16px var(--round);box-shadow:0 2px 5px #16305240;cursor:pointer}
+.show-board{position:absolute;right:10px;bottom:calc(100% + 9px)}
+#overlay .shortcut-board{pointer-events:none}
+.shortcut-board .kb,.shortcut-board button{pointer-events:auto}
+.snip-view{display:flex;align-items:center;justify-content:center;background:#deeaff;gap:10px;container-type:size}
+.snip-view .notice-image{display:block;width:min(100cqw,158cqh);height:auto;flex:none}
+.snip-view img{max-height:78%;max-width:94%;object-fit:contain;min-height:0}
+.snip-tools{align-self:stretch;background:#fff;padding:6px}
+.snip-paper{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;flex:1;margin:0 0 16px;background:white;width:93%;min-height:0;color:#1c365f;font:clamp(18px,4cqw,28px) var(--round)}
+.snip-paper button{padding:20px;background:#f0f6ff;border:2px dashed #7d96b6;border-radius:12px;font:16px var(--win);cursor:pointer}
+.snip-paper.ready button{border-color:#0059d5;outline:3px solid #9bd0ff}
+.capture-mask span{font-size:14px;border-radius:9px;pointer-events:none}
+
+#panel:has(#p-lvl.real) #p-count{display:inline-block;margin:4px 0!important;font-size:12px!important}

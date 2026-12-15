@@ -15,8 +15,8 @@ const startTarget=()=>$('#tb-center [data-tb=start]');
 const chromeTarget=()=>$('#tb-center [data-tb=chrome]');
 const draftReady=()=>{const d=LAB.state.mailDraft;return d&&d.recipient.trim().toLowerCase()==='teacher@example.invalid'&&d.subject.trim()&&d.body.trim().length>=10;};
 
-STAGES[3].steps[0].text='F·J 키의 작은 돌기에 검지를 놓아요.';
-STAGES[3].steps[0].todo=['왼손 검지는 F(ㄹ), 오른손 검지는 J(ㅓ)','화면의 다음 글자를 정확하게 입력'];
+
+
 
 STAGES.push(
   labStage('lab-screen','윈도우 화면 지도',[

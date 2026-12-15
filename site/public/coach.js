@@ -34,6 +34,8 @@ function drawKeyboard(box,codes){
   $$('.k',box).forEach(key=>{
     key.classList.toggle('next',codes.includes(key.dataset.code));
     key.onclick=()=>{
+      const board=$('.shortcut-board');
+      if(board)return board.press(key.dataset.code);
       if(key.dataset.code==='Lang1'&&GAME.step.lang&&!GAME.done){
         if(devices.open)devices.close();
         langSwitched();
@@ -45,6 +47,13 @@ function drawKeyboard(box,codes){
       }
     };
   });
+}
+function mousePart(label){
+  return /오른쪽 버튼|우클릭/.test(label)?1:/휠/.test(label)?2:0;
+}
+function mouseDiagram(mode){
+  return `<svg class="mouse-art" data-mode="${mode}" viewBox="0 0 164 246" role="img" aria-label="마우스의 왼쪽 버튼, 오른쪽 버튼과 휠"><rect x="6" y="6" width="152" height="234" rx="75" fill="#dae4f0" stroke="#536683" stroke-width="4"/>
+    <path class="mouse-left" d="M8 108V80A74 74 0 0 1 80 7V108Z"/><path class="mouse-right" d="M156 108V80A74 74 0 0 0 84 7V108Z"/><rect class="mouse-wheel" x="70" y="36" width="24" height="49" rx="12" stroke="#536683" stroke-width="3"/><path d="M75 50h14m-14 9h14m-14 9h14" stroke="#536683" stroke-width="3" fill="none"/></svg>`;
 }
 function deviceView(view){
   const box=$('section',devices), keys=GAME.step.keys||[];
@@ -60,6 +69,7 @@ function deviceView(view){
     const codes=currentCodes();
     if(codes.length) $('.device-note',box).textContent='이번 동작에 쓰는 키를 노란색으로 표시했어요.';
     drawKeyboard($('.device-board',box),codes.some(c=>!c.includes('🖱'))?codes:['Lang1']);
+    $('.shortcut-board')?.paint();
   }else if(view==='hands'){
     const active=Object.fromEntries(keys.filter(k=>k.f).map(k=>[k.f,k.k]));
     if(TY)for(const code of currentCodes())active[CODE_FINGER[code]]=TY.seq[TY.pos]?.label;
@@ -67,12 +77,11 @@ function deviceView(view){
     box.innerHTML=`<div class="hands">${handSVG(active)}</div><p>${Object.entries(active).map(([id,k])=>esc(FINGER[id]?.n+' · '+k)).join('　')}</p>`;
   }else{
     const label=keys.find(k=>k.k.includes('🖱'))?.k||GAME.step.text||'';
-    const mode=/오른쪽 버튼|우클릭/.test(label)?1:/휠/.test(label)?2:0;
-    box.innerHTML=`<div class="mouse-layout"><svg viewBox="0 0 164 246" role="img" aria-label="마우스의 왼쪽 버튼, 오른쪽 버튼과 휠"><rect x="6" y="6" width="152" height="234" rx="75" fill="#dae4f0" stroke="#536683" stroke-width="4"/>
-    <path d="M8 108V80A74 74 0 0 1 80 7V108Z"/><path d="M156 108V80A74 74 0 0 0 84 7V108Z"/><rect x="70" y="36" width="24" height="49" rx="12" stroke="#536683" stroke-width="3"/><path d="M75 50h14m-14 9h14m-14 9h14" stroke="#536683" stroke-width="3" fill="none"/></svg><div>${['왼쪽 버튼 · 검지','오른쪽 버튼 · 중지','가운데 휠 · 검지'].map((t,i)=>`<button data-part="${i}">${t}</button>`).join('')}<p></p></div></div>`;
-    const parts=$$('svg>*',box).slice(1,4);
+    const mode=mousePart(label);
+    box.innerHTML=`<div class="mouse-layout">${mouseDiagram(mode)}<div>${['왼쪽 버튼 · 검지','오른쪽 버튼 · 중지','가운데 휠 · 검지'].map((t,i)=>`<button data-part="${i}">${t}</button>`).join('')}<p></p></div></div>`;
+    const diagram=$('.mouse-art',box);
     $$('button',box).forEach((b,i)=>b.onclick=()=>{
-      parts.forEach((p,j)=>p.setAttribute('fill',i===j?'#54e1b6':'#fff'));
+      diagram.dataset.mode=i;
       $$('button',box).forEach((btn,j)=>btn.setAttribute('aria-pressed',i===j));
       $('p',box).textContent=['한 번 누르면 선택, 빠르게 두 번 누르면 열기예요. 누른 채 움직이면 끌기예요.','한 번 누르면 그 자리에서 할 수 있는 작업 메뉴가 열려요.','위아래로 굴려 화면을 움직여요. Ctrl과 함께 쓰면 확대하거나 축소해요.'][i];
     });
@@ -115,10 +124,11 @@ language.setup=()=>{
   $('#overlay').append(board);
   drawKeyboard($('div',board),['Lang1']);
 };
-language.learn='작업 표시줄의 가가 A로 바뀌었어요. 다시 누르면 한글로 돌아와요.';
+language.learn='오른쪽 아래 <b>가 → A</b>가 보이나요? 이제 영어가 입력돼요. 한/영 키를 다시 누르면 한글로 돌아와요.';
 const baseStep=startStep;
 startStep=function(){
   $$('.language-board,.shortcut-board,.capture-mask').forEach(el=>el.remove());
+  document.querySelectorAll('[data-result-note]').forEach(el=>el.removeAttribute('data-result-note'));
   baseStep();
   const desktop=GAME.stage.id==='lab-screen'&&!GAME.step.review;
   $('#screen').classList.toggle('tour',desktop&&GAME.si===0);
@@ -133,7 +143,7 @@ shortcuts.forEach((step,index)=>{
   delete step.os;delete step.todo;delete step.wantImage;
   step.virtualKeys=true;
   step.title=['바탕 화면 보기','열린 창 전환','화면 일부 캡처'][index];
-  step.text=['바탕 화면을 보려면 <b>⊞ → D</b>를 눌러요.','다른 창으로 바꾸려면 <b>Alt → Tab</b>을 눌러요.','<b>⊞ → Shift → S</b>를 누르고 바탕 화면에서 원하는 부분을 드래그하세요.'][index]+' 아래 가상 자판을 순서대로 클릭해요. 실제 키보드에서는 앞 키를 누른 채 다음 키를 눌러요.';
+  step.text=['바탕 화면을 보려면 <b>⊞ → D</b>를 눌러요.','다른 창으로 바꾸려면 <b>Alt → Tab</b>을 눌러요.','<b>⊞ → Shift → S</b>를 누르고 바탕 화면에서 원하는 부분을 드래그하세요.'][index]+' 산현냥이 아래의 <b>노란 키</b>를 클릭하세요. 큰 자판은 오른쪽 아래 <b>키보드 보기</b>로 열어요.';
   step.setup=()=>{closeAllWins();openNode('prac');if(index===1)openExplorer('docs');};
   step.on=t=>t==='virtual-shortcut';
   step.learn=['열린 창을 한꺼번에 숨겼어요. 같은 조합을 다시 누르면 창이 돌아와요.','파일 탐색기에서 메모장으로 전환했어요.','선택한 영역을 확인해 보세요. 실제 윈도우에서는 캡처한 내용을 Ctrl+V로 붙여넣어요.'][index];
@@ -142,22 +152,72 @@ function shortcutBoard(step){
   const board=document.createElement('div');board.className='shortcut-board';
   $('#overlay').append(board);
   const codes=currentCodes();
-  drawKeyboard(board,codes);
   let pos=0;
-  $$('.k',board).forEach(key=>key.onclick=()=>{
-    if(key.dataset.code!==codes[pos]){panelTip('노란 키를 안내 순서대로 눌러 봐요.',1800);return;}
-    key.classList.remove('next');key.classList.add('chosen');
-    if(++pos!==codes.length)return;
+  const labels=step.keys.map(k=>k.k);
+  const caps=$$('#p-keys .cap').map((el,i)=>{
+    const b=document.createElement('button');
+    b.className='cap shortcut-key';b.textContent=labels[i];
+    b.onclick=()=>press(codes[i]);el.replaceWith(b);
+    return b;
+  });
+  function paint(){
+    caps.forEach((b,i)=>{
+      b.classList.toggle('chosen',i<pos);
+      b.classList.toggle('next',i===pos);
+      b.textContent=(i<pos?'✓ ':'')+labels[i];
+    });
+    $$('.shortcut-board .k,.device-board .k').forEach(key=>{
+      const i=codes.indexOf(key.dataset.code);
+      key.classList.toggle('chosen',i>=0&&i<pos);
+      key.classList.toggle('next',i===pos);
+    });
+    const note=$('.device-note',devices);
+    if(note)note.textContent='다음 키 · '+labels[pos];
+  }
+  function press(code){
+    if(!board.isConnected||GAME.done||WM.modal)return;
+    if(code!==codes[pos]){
+      panelTip('노란색 <b>'+labels[pos]+'</b> 키를 눌러 봐요.',1800);
+      return;
+    }
+    $('#p-tip').style.display='none';
+    pos++;
+    paint();
+    if(pos<codes.length)return;
+    if(devices.open)devices.close();
     board.remove();
     if(codes.includes('KeyD'))WM.wins.forEach(minWin);
     else if(codes.includes('Tab'))focusWin(winByFile('prac'));
     else return captureArea();
     emit('virtual-shortcut');
-  });
+  }
+  board.press=press;
+  board.paint=paint;
+  drawKeyboard(board,codes);
+  const layout=$('.kb',board),toggle=document.createElement('button');
+  toggle.className='show-board';
+  layout.hidden=true;
+  toggle.textContent='⌨ 키보드 보기';
+  toggle.setAttribute('aria-expanded','false');
+  toggle.onclick=()=>{
+    layout.hidden=!layout.hidden;
+    toggle.textContent=layout.hidden?'⌨ 키보드 보기':'키보드 닫기 ✕';
+    toggle.setAttribute('aria-expanded',String(!layout.hidden));
+  };
+  board.append(toggle);
+  paint();
 }
+document.addEventListener('keydown',e=>{
+  const board=$('.shortcut-board');
+  if(!board||e.repeat||WM.modal||devices.open)return;
+  const code=e.code.replace(/^(Meta|Alt|Shift)Right$/,'$1Left');
+  if(!currentCodes().includes(code))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  board.press(code);
+},true);
 function captureArea(){
   const mask=document.createElement('div');mask.className='capture-mask';
-  mask.innerHTML='<span>마우스를 누른 채 움직여 영역을 선택하세요</span><div></div>';
+  mask.innerHTML='<span>장소와 준비물 두 줄을 드래그하세요</span><div></div>';
   $('#overlay').append(mask);
   const rect=$('div',mask);
   mask.onpointerdown=e=>{
@@ -170,8 +230,29 @@ function captureArea(){
     };
     mask.onpointerup=()=>{
       mask.onpointermove=null;
-      if(rect.offsetWidth<12||rect.offsetHeight<12)return;
+      if(!cropNotice(rect.getBoundingClientRect())){rect.style.width=rect.style.height='0';return;}
       mask.onpointerdown=null;mask.onpointerup=null;emit('virtual-shortcut');
     };
   };
+}
+
+function showResultNote(type,data){
+  const note=(el,text)=>{if(el)el.dataset.resultNote=text;};
+  switch(type){
+    case 'save':
+      note(data.win?.el?.querySelector('.titlebar'),'저장됨 · * 표시가 사라졌어요');
+      break;
+    case 'lang':
+      note($('#ime'),'가 → A');
+      break;
+    case 'select':
+      note($('#dicons .ditem.sel'),'선택됨');
+      break;
+    case 'min':
+      note($('#tb-center [data-tb="'+data.app+'"]'),'창이 여기로 숨었어요');
+      break;
+    case 'open':case 'open-win':case 'restore':case 'max':
+      note((data.win||WM.active)?.el.querySelector('.titlebar'),type==='max'?'최대화됨':type==='restore'?'다시 열린 창':'새로 열린 창');
+      break;
+  }
 }

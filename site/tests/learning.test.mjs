@@ -59,7 +59,9 @@ test('each unit has a hands-on review and repeated success only awards three sta
     assert.ok(step.review&&step.hint&&step.learn&&step.setup);
     assert.equal(step.on('init',{}),false);
   }
-  GAME.step=STAGES[15].steps[0];
+  assert.equal(STAGES[1].steps.length,12);
+
+  GAME.stage=STAGES[15];GAME.step=GAME.stage.steps[0];
   const share={action:'share',fileId:'lab-report',audience:'specific'};
   assert.equal(GAME.step.on('lab',{...share,role:'editor'}),false);
   assert.equal(GAME.step.on('lab',{...share,role:'viewer'}),true);
@@ -75,11 +77,57 @@ test('first guide starts on a fresh desktop without any keyboard overlays',()=>{
   node.firstElementChild=node;
   const GAME={stage:{id:'lab-screen'},si:0};
   const context={GAME,STAGES:[{},{steps:[]},{},{steps:[{lang:true}]}],
-    document:{createElement:()=>node,body:node},$$:()=>[],
+    document:{createElement:()=>node,body:node,addEventListener(){},querySelectorAll:()=>[]},$$:()=>[],
     $:s=>s.includes('.language-board')?null:node,renderButtons(){},
     startStep(){GAME.step={lv:'guide'};}
   };
   vm.runInNewContext(read('../public/coach.js'),context);
   context.startStep();
   assert.equal(GAME.step.lv,'guide');
+});
+
+function loadBank(){
+  const html=read('../public/trainer.html');
+  const definitions=html.slice(html.indexOf('const K = {'),html.indexOf('const LESSONS = ['));
+  const context=vm.createContext({
+    TARGET_NAMES:[],LAB:{},WM:{},GAME:{},document:{createElement:()=>({})},
+    $:()=>({prepend(){}}),startStage(){},startStep(){},stepComplete(){},panelTip(){}
+  });
+  return vm.runInContext([definitions,read('../public/lab-stages.js'),read('../public/reviews.js'),read('../public/practice.js'),'STAGES'].join('\n'),context);
+}
+test('92 graded exercises and 30 mixed questions cover all units',()=>{
+  const stages=loadBank();
+  const pool=stages.slice(0,17).map(s=>s.steps.filter(q=>q.review));
+  const exam=stages[17].steps;
+  assert.equal(pool.flat().length,92);
+  assert.equal(exam.length,30);
+  assert.equal(new Set(exam).size,30);
+  pool.forEach((qs,i)=>{
+    assert.equal(qs.length,i===1?12:5);
+    assert.ok(exam.filter(q=>qs.includes(q)).length>=(i===1?6:1));
+  });
+  for(const q of [...pool.flat(),...exam]){
+    assert.ok(q.title&&q.text&&q.hint&&q.setup,q.title);
+    assert.ok(q.on||q.check||q.typing,q.title);
+  }
+});
+test('copy and cut require the right method, selection and destination',()=>{
+  const tasks=loadBank()[1].steps.filter(q=>q.review);
+  const win={file:'lab-memo',ta:{value:'국어 과학 음악'}};
+  const data={win,text:'과학',how:'key'};
+  assert.equal(tasks[1].on('copy',data),true);
+  assert.equal(tasks[1].on('copy',{...data,text:'음악'}),false);
+  assert.equal(tasks[1].on('copy',{...data,how:'menu'}),false);
+  const state={};
+  data.text='실천';win.ta.value='계획실천';
+  tasks[8].on('copy',data,state);
+  assert.equal(tasks[8].on('paste',data,state),false);
+  tasks[8].on('cut',data,state);
+  win.ta.value='실천계획';
+  assert.equal(tasks[8].on('paste',data,state),false);
+  win.ta.value='계획실천';
+  assert.equal(tasks[8].on('paste',data,state),true);
+  win.ta.value='준비 완료';
+  assert.equal(tasks[10].on('save',data),false);
+  assert.equal(tasks[10].on('save',{...data,how:'menu'}),true);
 });
