@@ -131,3 +131,44 @@ test('copy and cut require the right method, selection and destination',()=>{
   assert.equal(tasks[10].on('save',data),false);
   assert.equal(tasks[10].on('save',{...data,how:'menu'}),true);
 });
+
+const coach=read('../public/coach.js');
+const attempt=vm.runInNewContext(coach.slice(coach.indexOf('function shortcutAttempt'),coach.indexOf('const shortcuts='))+';shortcutAttempt');
+const winKey={code:'MetaLeft',metaKey:true,isTrusted:true};
+const altKey={code:'AltLeft',altKey:true,isTrusted:true};
+test('Win+D requires a matching key, hidden page and return in the same attempt',()=>{
+  const a=attempt('KeyD');
+  a.key(winKey,0);a.leave(100);assert.equal(a.resume(500),false);
+  a.hide();a.leave(700);assert.equal(a.resume(900),false);
+  a.key(winKey,1000);a.hide();a.leave(1200);
+  assert.equal(a.resume(2000),true);
+  assert.equal(a.resume(2200),false);
+});
+test('Alt+Tab accepts a window round trip, never a click, stale modifier or wrong key',()=>{
+  for(const key of [winKey,{...altKey,isTrusted:false},{...altKey,repeat:true},altKey]){
+    const a=attempt('Tab');
+    a.key(key,0);assert.equal(a.resume(20),false);
+    a.leave(150);assert.equal(a.resume(1000),key===altKey);
+  }
+  for(const cancel of [a=>a.release(),a=>a.key({...altKey,code:'KeyX'},80),a=>a.reset()]){
+    const a=attempt('Tab');a.key(altKey,0);cancel(a);a.leave(100);assert.equal(a.resume(300),false);
+  }
+  const expired=attempt('Tab');expired.key(altKey,0);expired.leave(5100);assert.equal(expired.resume(6000),false);
+});
+test('snipping requires Win and Shift, and the pasted notice must contain both green rows',()=>{
+  for(const shiftKey of [false,true]){
+    const a=attempt('KeyS');a.key({...winKey,shiftKey},0);a.leave(100);
+    assert.equal(a.resume(1000),shiftKey);
+  }
+  const src=read('../public/capture.js');
+  const matches=vm.runInNewContext(src.slice(src.indexOf('function noticeBands'),src.indexOf('function snipImage'))+';noticeBands');
+  const pixels=new Uint8Array(120*40*4);
+  for(let i=0;i<pixels.length;i+=4)pixels.set([214,248,235,255],i);
+  assert.equal(matches(pixels),false);
+  pixels.fill(0,120*4*10,120*4*10+120);
+  assert.equal(matches(pixels),false);
+  pixels.fill(0,120*4*25,120*4*25+120);
+  assert.equal(matches(pixels),true);
+  pixels.fill(0,120*4*36);
+  assert.equal(matches(pixels),false);
+});

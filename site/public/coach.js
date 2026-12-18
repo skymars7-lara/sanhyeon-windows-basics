@@ -127,72 +127,116 @@ language.setup=()=>{
 language.learn='오른쪽 아래 <b>가 → A</b>가 보이나요? 이제 영어가 입력돼요. 한/영 키를 다시 누르면 한글로 돌아와요.';
 const baseStep=startStep;
 startStep=function(){
-  $$('.language-board,.shortcut-board,.capture-mask').forEach(el=>el.remove());
+  $('.shortcut-board')?.dispose?.();
+  $$('.language-board,.shortcut-board').forEach(el=>el.remove());
   document.querySelectorAll('[data-result-note]').forEach(el=>el.removeAttribute('data-result-note'));
   baseStep();
   const desktop=GAME.stage.id==='lab-screen'&&!GAME.step.review;
   $('#screen').classList.toggle('tour',desktop&&GAME.si===0);
   $('#screen').classList.toggle('find-folder',desktop&&GAME.si===1);
   if(GAME.step.lang)$('#ime').textContent='가';
-  if(GAME.step.virtualKeys)shortcutBoard(GAME.step);
+  if(GAME.step.os)shortcutBoard(GAME.step);
 };
 
-// System shortcuts are intercepted by the host OS. Practice them inside the desktop.
+// Windows may withhold the final key. Require a recent matching modifier
+// and a real browser focus round trip, never an iframe-only focus change.
+function shortcutAttempt(kind){
+  let armed=null,away=null,hidden=false;
+  const reset=()=>{armed=away=null;hidden=false;};
+  return {
+    reset,
+    key(e,now){
+      if(!e.isTrusted||e.repeat||away!==null)return;
+      const alt=kind==='Tab',shift=kind==='KeyS';
+      const modifier=/^(Alt|Meta|Shift)(Left|Right)$/.test(e.code);
+      if(e.ctrlKey||!!e.altKey!==alt||!!e.metaKey!==!alt||!!e.shiftKey!==shift||
+         (!modifier&&e.code!==kind)){reset();return;}
+      if(modifier)armed=now;
+    },
+    release(){if(away===null)reset();},
+    hide(){if(armed!==null)hidden=true;},
+    leave(now){
+      if(armed!==null&&away===null&&now-armed<=4000)away=now;
+    },
+    resume(now){
+      if(away===null)return false;
+      const visibleAgain=kind!=='KeyD'||hidden;
+      if(now-away>120000||now-away<100){reset();return false;}
+      reset();return visibleAgain;
+    },
+    get waiting(){return away!==null;}
+  };
+}
 const shortcuts=STAGES[1].steps.filter(s=>s.os);
 shortcuts.forEach((step,index)=>{
-  delete step.os;delete step.todo;delete step.wantImage;
-  step.virtualKeys=true;
+  delete step.todo;delete step.wantImage;
   step.title=['바탕 화면 보기','열린 창 전환','화면 일부 캡처'][index];
-  step.text=['바탕 화면을 보려면 <b>⊞ → D</b>를 눌러요.','다른 창으로 바꾸려면 <b>Alt → Tab</b>을 눌러요.','<b>⊞ → Shift → S</b>를 누르고 바탕 화면에서 원하는 부분을 드래그하세요.'][index]+' 산현냥이 아래의 <b>노란 키</b>를 클릭하세요. 큰 자판은 오른쪽 아래 <b>키보드 보기</b>로 열어요.';
+  step.text=[
+    '실제 키보드에서 <b>⊞ 윈도우 키</b>를 누른 채 <b>D</b>를 눌러요. 바탕 화면이 보이면 손을 떼고 <b>⊞ + D</b>를 다시 눌러 돌아오세요.',
+    '다른 창이 없다면 <b>⊞ + E</b>로 탐색기를 열고 크롬으로 돌아와요. <b>Alt</b>를 누른 채 <b>Tab</b>을 누르고 두 키를 놓아요. 다른 창에서 <b>Alt + Tab</b>으로 돌아오세요.',
+    '실제 키보드에서 <b>⊞ + Shift + S</b>를 눌러요. 초록색 두 줄만 드래그한 뒤 이 화면을 클릭하고 <b>Ctrl + V</b>로 확인해요. 이름은 빼 주세요.'
+  ][index];
   step.setup=()=>{closeAllWins();openNode('prac');if(index===1)openExplorer('docs');};
-  step.on=t=>t==='virtual-shortcut';
-  step.learn=['열린 창을 한꺼번에 숨겼어요. 같은 조합을 다시 누르면 창이 돌아와요.','파일 탐색기에서 메모장으로 전환했어요.','선택한 영역을 확인해 보세요. 실제 윈도우에서는 캡처한 내용을 Ctrl+V로 붙여넣어요.'][index];
+  step.on=t=>t==='shortcut-return';
+  step.learn=['바탕 화면을 보고 돌아왔어요! ⊞ + D를 다시 누르면 숨긴 창이 돌아와요.','다른 창으로 갔다 돌아왔어요! Alt를 누른 채 Tab을 여러 번 눌러 창을 고를 수 있어요.'][index];
 });
 function shortcutBoard(step){
   const board=document.createElement('div');board.className='shortcut-board';
   $('#overlay').append(board);
-  const codes=currentCodes();
-  let pos=0;
-  const labels=step.keys.map(k=>k.k);
-  const caps=$$('#p-keys .cap').map((el,i)=>{
-    const b=document.createElement('button');
-    b.className='cap shortcut-key';b.textContent=labels[i];
-    b.onclick=()=>press(codes[i]);el.replaceWith(b);
-    return b;
-  });
-  function paint(){
-    caps.forEach((b,i)=>{
-      b.classList.toggle('chosen',i<pos);
-      b.classList.toggle('next',i===pos);
-      b.textContent=(i<pos?'✓ ':'')+labels[i];
-    });
-    $$('.shortcut-board .k,.device-board .k').forEach(key=>{
-      const i=codes.indexOf(key.dataset.code);
-      key.classList.toggle('chosen',i>=0&&i<pos);
-      key.classList.toggle('next',i===pos);
-    });
+  const codes=currentCodes(),kind=codes.at(-1),attempt=shortcutAttempt(kind);
+  const controller=new AbortController(),signal=controller.signal;
+  board.dispose=()=>controller.abort();
+  const host=window.parent;
+  const active=()=>!signal.aborted&&board.isConnected&&!GAME.done&&!WM.modal&&!devices.open;
+  const tip=()=>panelTip('화면의 키는 위치 안내예요. 노트북 키보드로 눌러 주세요.',2500);
+  board.press=tip;
+  $$('#p-keys .cap').forEach(el=>{el.classList.add('shortcut-key','next');el.onclick=tip;});
+  board.paint=()=>{
     const note=$('.device-note',devices);
-    if(note)note.textContent='다음 키 · '+labels[pos];
-  }
-  function press(code){
-    if(!board.isConnected||GAME.done||WM.modal)return;
-    if(code!==codes[pos]){
-      panelTip('노란색 <b>'+labels[pos]+'</b> 키를 눌러 봐요.',1800);
+    if(note)note.textContent='노란 키 위치를 확인한 뒤 도움말을 닫고 실제 키보드로 눌러요.';
+  };
+  let captureReady=false;
+  const resume=()=>{
+    if(!active()||document.hidden||!host.document.hasFocus())return;
+    if(!attempt.waiting)return;
+    if(!attempt.resume(Date.now())){
+      panelTip('창 전환을 확인하지 못했어요. 실습 화면을 클릭하고 단축키를 다시 눌러 보세요.');
       return;
     }
-    $('#p-tip').style.display='none';
-    pos++;
-    paint();
-    if(pos<codes.length)return;
-    if(devices.open)devices.close();
-    board.remove();
-    if(codes.includes('KeyD'))WM.wins.forEach(minWin);
-    else if(codes.includes('Tab'))focusWin(winByFile('prac'));
-    else return captureArea();
-    emit('virtual-shortcut');
+    if(kind==='KeyS'){
+      captureReady=true;
+      panelTip('초록색 두 줄을 캡처했다면 여기에서 <b>Ctrl + V</b>를 눌러요.',5000);
+    }else finish();
+  };
+  function finish(){
+    board.dispose();board.remove();emit('shortcut-return');
   }
-  board.press=press;
-  board.paint=paint;
+  const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal,capture:true});
+  for(const target of new Set([document,host.document])){
+    listen(target,'keydown',e=>{
+      if(!active())return;
+      if(kind==='KeyS'&&e.metaKey&&e.shiftKey)captureReady=false;
+      attempt.key(e,Date.now());
+    });
+    listen(target,'keyup',()=>attempt.release());
+    listen(target,'pointerdown',()=>attempt.release());
+  }
+  listen(window,'pagehide',()=>{board.dispose();board.remove();});
+  listen(host,'blur',e=>{if(e.target===host&&active())attempt.leave(Date.now());});
+  listen(host,'focus',e=>{if(e.target===host)resume();});
+  listen(document,'visibilitychange',()=>{
+    if(document.hidden){attempt.hide();attempt.leave(Date.now());}else resume();
+  });
+  if(kind==='KeyS')listen(window,'paste',async e=>{
+    if(!active()||!e.isTrusted)return;
+    e.preventDefault();e.stopImmediatePropagation();clearTimeout(PASTE_T);
+    if(!captureReady)return panelTip('먼저 ⊞ + Shift + S로 초록색 두 줄을 캡처하세요.');
+    const file=[...e.clipboardData.files].find(f=>f.type.startsWith('image/'));
+    const ok=file&&await matchesNotice(file);
+    if(!active()||!captureReady)return;
+    if(!ok)return panelTip('이름을 빼고 초록색 두 줄만 다시 캡처한 뒤 Ctrl + V를 눌러요.');
+    LAB.state.snip=null;snipImage();finish();
+  });
   drawKeyboard(board,codes);
   const layout=$('.kb',board),toggle=document.createElement('button');
   toggle.className='show-board';
@@ -205,37 +249,7 @@ function shortcutBoard(step){
     toggle.setAttribute('aria-expanded',String(!layout.hidden));
   };
   board.append(toggle);
-  paint();
 }
-document.addEventListener('keydown',e=>{
-  const board=$('.shortcut-board');
-  if(!board||e.repeat||WM.modal||devices.open)return;
-  const code=e.code.replace(/^(Meta|Alt|Shift)Right$/,'$1Left');
-  if(!currentCodes().includes(code))return;
-  e.preventDefault();e.stopImmediatePropagation();
-  board.press(code);
-},true);
-function captureArea(){
-  const mask=document.createElement('div');mask.className='capture-mask';
-  mask.innerHTML='<span>장소와 준비물 두 줄을 드래그하세요</span><div></div>';
-  $('#overlay').append(mask);
-  const rect=$('div',mask);
-  mask.onpointerdown=e=>{
-    const startX=e.clientX,startY=e.clientY,b=mask.getBoundingClientRect();
-    rect.style.width=rect.style.height='0';
-    mask.setPointerCapture(e.pointerId);
-    mask.onpointermove=m=>{
-      const x=Math.max(b.left,Math.min(m.clientX,b.right)),y=Math.max(b.top,Math.min(m.clientY,b.bottom));
-      Object.assign(rect.style,{left:Math.min(x,startX)-b.left+'px',top:Math.min(y,startY)-b.top+'px',width:Math.abs(x-startX)+'px',height:Math.abs(y-startY)+'px'});
-    };
-    mask.onpointerup=()=>{
-      mask.onpointermove=null;
-      if(!cropNotice(rect.getBoundingClientRect())){rect.style.width=rect.style.height='0';return;}
-      mask.onpointerdown=null;mask.onpointerup=null;emit('virtual-shortcut');
-    };
-  };
-}
-
 function showResultNote(type,data){
   const note=(el,text)=>{if(el)el.dataset.resultNote=text;};
   switch(type){

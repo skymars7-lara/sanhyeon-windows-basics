@@ -1,4 +1,4 @@
-// All pixels come from a fictional classroom notice. No host screen access.
+// Only the simulated notice is reused. The pasted image is checked locally and discarded.
 function classNotice(){
   const c=document.createElement('canvas');
   c.width=1000;c.height=620;
@@ -18,26 +18,35 @@ function classNotice(){
   ctx.fillText('담당 학생   연습학생  (가상 이름)',108,539);
   return c;
 }
-function cropNotice(rect){
-  const c=$('.notice-image'),r=c.getBoundingClientRect();
-  const x=Math.max(rect.left,r.left),y=Math.max(rect.top,r.top);
-  const width=Math.min(rect.right,r.right)-x,height=Math.min(rect.bottom,r.bottom)-y;
-  const scale=c.width/r.width;
-  if(width<12||height<12)return false;
-  if((y+height-r.top)*scale>508){
-    panelTip('맨 아래 이름이 보이지 않게 초록색 안내 부분만 다시 드래그해 보세요.');
-    return false;
+// Compare the two bands of text and their green background at a fixed size.
+async function matchesNotice(file){
+  let image;
+  try{
+    image=await createImageBitmap(file);
+    const ratio=image.width/image.height;
+    if(ratio<2||ratio>6)return false;
+    const c=document.createElement('canvas');c.width=120;c.height=40;
+    const ctx=c.getContext('2d');
+    ctx.drawImage(image,0,0,120,40);
+    return noticeBands(ctx.getImageData(0,0,120,40).data);
+  }catch{return false;}
+  finally{image?.close();}
+}
+function noticeBands(pixels){
+  let bands=0,greenRows=0,ink=false;
+  for(let y=0;y<40;y++){
+    let green=0,dark=0;
+    for(let x=0;x<120;x++){
+      const i=(y*120+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+      if(Math.abs(r-214)<20&&Math.abs(g-248)<18&&Math.abs(b-235)<20)green++;
+      if(r<160&&g<186&&b<185)dark++;
+    }
+    if(green>58)greenRows++;
+    if(dark>=4&&green<35)return false;
+    if(dark>=4&&!ink)bands++;
+    ink=dark>=4;
   }
-  const out=document.createElement('canvas');
-  out.width=Math.round(width*scale);out.height=Math.round(height*scale);
-  const sx=(x-r.left)*scale,sy=(y-r.top)*scale;
-  if(sx>128||sy>335||sx+out.width<564||sy+out.height<438){
-    panelTip('장소와 준비물 두 줄이 모두 들어가도록 초록색 부분을 크게 둘러싸세요.');
-    return false;
-  }
-  out.getContext('2d').drawImage(c,-sx,-sy);
-  LAB.state.snip=out.toDataURL();
-  return true;
+  return greenRows>=26&&bands===2;
 }
 function snipImage(){
   if(!LAB.state.snip){
@@ -89,7 +98,6 @@ document.addEventListener('keydown',e=>{
 },true);
 const snipStep=shortcuts[2];
 snipStep.setup=()=>{closeAllWins();openWin('snip',{view:'notice',heading:'학급 알림장',max:true});};
-snipStep.text='화면에서 <b>⊞ → Shift → S</b>를 눌러요. 마우스 왼쪽 버튼을 누른 채 <b>초록색 두 줄</b>을 감싸고 놓으세요. 아래 이름은 빼 주세요.';
 snipStep.learn='선택한 부분이 <b>클립보드</b>에 복사됐어요. 다음 내용을 복사하면 바뀔 수 있는 임시 보관 장소예요.';
 const shortcutSteps=STAGES[1].steps;
 shortcutSteps.splice(shortcutSteps.indexOf(snipStep)+1,0,

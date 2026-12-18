@@ -83,9 +83,6 @@
 
 .shortcut-board{position:absolute;bottom:49px;left:0;right:0;container-type:inline-size}
 .shortcut-board .k{cursor:pointer}.k.chosen{background:#74ebc1!important}
-.capture-mask{position:absolute;inset:0 0 48px;overflow:hidden;cursor:crosshair;touch-action:none;text-align:center;padding:12px}
-.capture-mask span{background:#1c2544;color:white;padding:6px;display:inline-block}
-.capture-mask div{position:absolute;box-shadow:0 0 0 2000px #13244255;outline:2px dashed white}
 #review:disabled{opacity:.55}
 #panel #p-title{margin-bottom:4px}
 #panel .pbtns{flex-wrap:wrap}
@@ -175,11 +172,8 @@
 .np-menu button{background:transparent;border:0;border-radius:4px;font:14px var(--win);padding:4px 10px;cursor:pointer}
 .np-menu button:hover{background:#e1ebf7}
 .np-ta{font-size:17px}
-.shortcut-key{cursor:pointer}
+.shortcut-key{cursor:help}
 .shortcut-key.next{background:#ffe377;outline:2px solid #ed9c35}
-.shortcut-key.chosen{background:#7ee9c3;border-color:#2c997b}
-#p-keys:has(.shortcut-key) .plus{font-size:0}
-#p-keys:has(.shortcut-key) .plus:after{content:"→";font-size:15px}
 #p-keys:has(.shortcut-key) .cap{padding:0 4px;font-size:15px;min-width:36px}
 @media(max-width:900px){#p-keys:has(.shortcut-key) .keys{gap:2px;padding:7px 3px}#p-keys:has(.shortcut-key) .cap{font-size:13px}#p-keys:has(.shortcut-key) .fn{padding:2px 3px}}
 
@@ -195,6 +189,5 @@
 .snip-paper{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;flex:1;margin:0 0 16px;background:white;width:93%;min-height:0;color:#1c365f;font:clamp(18px,4cqw,28px) var(--round)}
 .snip-paper button{padding:20px;background:#f0f6ff;border:2px dashed #7d96b6;border-radius:12px;font:16px var(--win);cursor:pointer}
 .snip-paper.ready button{border-color:#0059d5;outline:3px solid #9bd0ff}
-.capture-mask span{font-size:14px;border-radius:9px;pointer-events:none}
 
 #panel:has(#p-lvl.real) #p-count{display:inline-block;margin:4px 0!important;font-size:12px!important}

@@ -1826,7 +1826,6 @@ setInterval(() => {
 /* =========================================================
    키보드 처리
    ========================================================= */
-const KS = { alt: 0, meta: 0, blurAt: 0, how: null, hidden: false };
 function keyName(e) {
   const c = e.code || '';
   if (c.startsWith('Key')) return c.slice(3).toLowerCase();
@@ -1845,8 +1844,6 @@ function winOfEl(el) { const we = el && el.closest && el.closest('.win'); return
 let PASTE_T = null;
 function onKey(e) {
   if (document.querySelector(".devices[open]")) return;
-  if (e.key === 'Alt') KS.alt = Date.now();
-  if (e.key === 'Meta' || e.key === 'OS') KS.meta = Date.now();
   if ($('.gmodal')) {
     if (e.key === 'Enter') { const b = $('.gmodal .pbtn.main'); if (b) { e.preventDefault(); b.click(); } }
     return;
@@ -1941,18 +1938,7 @@ document.addEventListener('paste', e => {
     if (PASTE_T) { clearTimeout(PASTE_T); const v = activeView(); if (v) doPaste(v); PASTE_T = null; }
   }
 }, true);
-window.addEventListener('blur', () => {
-  const now = Date.now();
-  KS.blurAt = now;
-  KS.how = (now - KS.alt < 2500 && KS.alt >= KS.meta) ? 'alt' : now - KS.meta < 2500 ? 'meta' : 'other';
-  emit('blur', { how: KS.how });
-});
-document.addEventListener('visibilitychange', () => { if (document.hidden) KS.hidden = true; });
-window.addEventListener('focus', () => {
-  if (!KS.blurAt) return;
-  emit('return', { how: KS.how, hidden: KS.hidden, away: Date.now() - KS.blurAt });
-  KS.hidden = false; KS.how = null; KS.blurAt = 0;
-});
+
 
 document.addEventListener('contextmenu', e => { if (!e.target.closest('#screen')) e.preventDefault(); });
 
@@ -2479,7 +2465,6 @@ const STAGES = [
       text: '이번엔 <b>진짜 윈도우</b> 단축키! 키보드 왼쪽 아래 <b>⊞(윈도우 키)</b>를 누른 채 <b>D</b> → 진짜 바탕 화면이 보이면, 다시 <b>⊞ + D</b>를 눌러 이 게임으로 돌아와요.',
       keys: [K.win, key('D', 'L3')],
       setup() { WM.wins.filter(w => w.app === 'pano').forEach(w => closeWin(w, true)); },
-      on: (t, d) => t === 'return' && (d.how === 'meta' || d.hidden),
       learn: '모든 창이 한꺼번에 내려갔다가 다시 올라왔죠? 바탕 화면이 급히 필요할 때 <b>⊞ + D</b>!',
     },
     {
@@ -2487,15 +2472,12 @@ const STAGES = [
       text: '① 먼저 <b>⊞ + E</b>로 진짜 파일 탐색기를 하나 열어 두세요 (창이 2개 있어야 바꿀 수 있어요).<br>② <b>Alt를 누른 채 Tab</b>을 톡 → 다른 창으로 갔다가,<br>③ 다시 <b>Alt + Tab</b>으로 이 게임에 돌아와요.',
       keys: [K.alt, key('Tab', 'L4')],
       info: 'Alt를 누른 채 Tab을 <b>여러 번</b> 톡톡 누르면<br>가고 싶은 창을 고를 수 있어요.',
-      on: (t, d) => t === 'return' && d.how === 'alt',
       learn: '창이 여러 개일 때 마우스 없이 휙휙! <b>Alt + Tab</b>',
     },
     {
       lv: 'guide', title: '화면 캡처 ⊞ + Shift + S', os: true,
       text: '① <b>⊞ + Shift + S</b>를 눌러요 → 화면이 어두워지면<br>② 마우스로 원하는 부분을 <b>네모로 끌어</b> 잘라요<br>③ 이 게임 화면을 한 번 클릭하고 <b>Ctrl + V</b>!',
       keys: [K.win, key('Shift', 'L5'), key('S', 'L4')],
-      wantImage: true,
-      on: t => t === 'paste-image',
       learn: '찍은 그림이 붙었어요! 캡처한 그림은 한글 문서, 이메일, 메신저 어디든 Ctrl+V로 붙일 수 있어요.',
     },
     {
@@ -3110,9 +3092,9 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <script src="lab-stages.js?v=mouse4"></script>
 <script>
 </script>
-<link rel="stylesheet" href="coach.css?v=mouse4">
-<script src="coach.js?v=mouse4"></script>
-<script src="capture.js"></script>
+<link rel="stylesheet" href="coach.css?v=keys5">
+<script src="coach.js?v=keys5"></script>
+<script src="capture.js?v=keys5"></script>
 <script src="reviews.js?v=mouse4"></script>
 <script src="practice.js"></script>
 <script>
