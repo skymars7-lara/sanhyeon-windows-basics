@@ -6,7 +6,7 @@ import './home.css';
 const asset=name=>`${import.meta.env.BASE_URL}assets/${name}.webp`;
 const move=id=>{location.hash=id?`lesson/${id}/0`:'map';};
 
-const testLesson={id:18,simulator:17,title:'종합 실습 테스트',group:'반복 연습',badge:'실습 30문제 해결사'};
+const testLesson={id:18,simulator:17,title:'종합 실습 테스트',group:'반복 연습',badge:'실습 33문제 해결사'};
 
 function CourseMenu({activeId,restart}) {
   return <aside className="home-controls" aria-label="학습 메뉴">
@@ -28,8 +28,8 @@ function Lesson({lesson}) {
     window.addEventListener('message',receive);
     return()=>window.removeEventListener('message',receive);
   },[]);
-  if(finished)return <main className="finish-screen"><img src={asset('moa')} alt="태블릿을 들고 축하하는 하얀 페르시안 고양이 산현냥이"/><span className="eyebrow">★ {finished.score}개 획득</span><h1>{lesson.title} {lesson===testLesson?"30문제 성공!":finished.reviewOnly?"복습 성공!":"정복!"}</h1><p>🏅 <strong>{lesson.badge}</strong> 배지를 받았어요!</p><div className="button-row"><button className="primary" onClick={()=>move(null)}>첫 화면</button><button onClick={()=>{setAttempt(n=>n+1);setFinished(false);}}>{lesson===testLesson?"30문제 다시 풀기":"다시 연습"}</button>{lesson.id===17&&<button className="primary" onClick={()=>move(18)}>종합 테스트 30문제 ▶</button>}{lesson.id<lessons.length&&<button onClick={()=>move(lesson.id+1)}>다음 단원</button>}</div></main>;
-  return <div className="lesson-shell"><header className="lesson-header"><div><span className="eyebrow">{String(lesson.id).padStart(2,'0')} · {lesson.group}</span><h1>{lesson.title}</h1></div><div className="test-links">{lesson.id===17&&<button className="back-button" onClick={()=>move(18)}>종합 테스트</button>}<button className="back-button" onClick={()=>move(null)}>첫 화면</button></div></header><main className="simulator-layout"><iframe key={`${lesson.id}-${attempt}`} className="trainer-frame" title={`${lesson.title} 가상 컴퓨터 실습`} src={`${import.meta.env.BASE_URL}trainer.html?v=keys5&stage=${lesson.simulator}`}/></main></div>;
+  if(finished)return <main className="finish-screen"><img src={asset('moa')} alt="태블릿을 들고 축하하는 하얀 페르시안 고양이 산현냥이"/><span className="eyebrow">★ {finished.score}개 획득</span><h1>{lesson.title} {lesson===testLesson?"33문제 성공!":finished.reviewOnly?"복습 성공!":"정복!"}</h1><p>🏅 <strong>{lesson.badge}</strong> 배지를 받았어요!</p><div className="button-row"><button className="primary" onClick={()=>move(null)}>첫 화면</button><button onClick={()=>{setAttempt(n=>n+1);setFinished(false);}}>{lesson===testLesson?"33문제 다시 풀기":"다시 연습"}</button>{lesson.id===17&&<button className="primary" onClick={()=>move(18)}>종합 테스트 33문제 ▶</button>}{lesson.id<lessons.length&&<button onClick={()=>move(lesson.id+1)}>다음 단원</button>}</div></main>;
+  return <div className="lesson-shell"><header className="lesson-header"><div><span className="eyebrow">{String(lesson.id).padStart(2,'0')} · {lesson.group}</span><h1>{lesson.title}</h1></div><div className="test-links">{lesson.id===17&&<button className="back-button" onClick={()=>move(18)}>종합 테스트</button>}<button className="back-button" onClick={()=>move(null)}>첫 화면</button></div></header><main className="simulator-layout"><iframe key={`${lesson.id}-${attempt}`} className="trainer-frame" title={`${lesson.title} 가상 컴퓨터 실습`} src={`${import.meta.env.BASE_URL}trainer.html?v=keys6&stage=${lesson.simulator}`}/></main></div>;
 }
 
 function Home() {

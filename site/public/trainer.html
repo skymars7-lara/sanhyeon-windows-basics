@@ -1616,6 +1616,7 @@ function startStage(idx) {
 function setupBoard() {
   stopTyping(); stopQuiz();
   closeAllWins(); closeMenu();
+  $('.shortcut-board')?.dispose?.();
   $('#overlay').innerHTML = '';
   WM.modal = 0; CLIP = null; noteClip = '';
   DESK.sel.clear(); DESK.focused = true; WM.active = null;
@@ -3069,7 +3070,7 @@ hlLoop();
 </style><script>
 const embeddedParams=new URLSearchParams(location.search);
 const selectedStage=Number(embeddedParams.get('stage')||0);
-TB_ICONS.edge='<img src="assets/chrome.svg" alt="Google Chrome" style="width:24px;height:24px">';
+TB_ICONS.edge='<img src="assets/chrome.svg?v=color" alt="Google Chrome" style="width:24px;height:24px">';
 STAGES[1].steps=STAGES[1].steps.filter(step=>!step.quiz);
 const originalShowMap=showMap;
 showMap=function(){if(window.parent!==window){parent.postMessage({type:'trainer-exit'},location.origin);}else originalShowMap();};
@@ -3087,7 +3088,7 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <link rel="stylesheet" href="lab-browser.css">
 <link rel="stylesheet" href="lab-services.css">
 <script src="lab-core.js"></script>
-<script src="lab-browser.js"></script>
+<script src="lab-browser.js?v=keys6"></script>
 <script src="lab-services.js"></script>
 <script src="lab-stages.js?v=mouse4"></script>
 <script>
@@ -3095,8 +3096,8 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <link rel="stylesheet" href="coach.css?v=keys5">
 <script src="coach.js?v=keys5"></script>
 <script src="capture.js?v=keys5"></script>
-<script src="reviews.js?v=mouse4"></script>
-<script src="practice.js"></script>
+<script src="reviews.js?v=keys6"></script>
+<script src="practice.js?v=keys6"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

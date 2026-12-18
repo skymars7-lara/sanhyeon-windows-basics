@@ -109,7 +109,7 @@ stepComplete=function(){
   const missing=()=>GAME.stage.steps.findIndex((s,i)=>s.review&&!GAME.completed.has(i));
   if(GAME.step.review){
     next.textContent=missing()<0?(GAME.stage===finalTest?'결과 보기':'단원 완료'):last?'남은 문제 풀기 ▶':'다음 문제 ▶';
-  }else if(GAME.stage.steps[GAME.si+1]?.review)next.textContent=GAME.stageIdx===1?'실습 테스트 12문제 ▶':'실습 테스트 5문제 ▶';
+  }else if(GAME.stage.steps[GAME.si+1]?.review)next.textContent='실습 테스트 '+GAME.stage.steps.filter(s=>s.review).length+'문제 ▶';
   next.onclick=()=>{
     if(!last&&!GAME.step.review)return nextStep();
     if(!last&&missing()>=0&&!GAME.completed.has(GAME.si+1))return nextStep();

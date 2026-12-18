@@ -143,7 +143,7 @@
     };
   }
   function newTab(w, page) {
-    page.innerHTML = `<div class="lab-page lab-newtab"><img src="assets/chrome.svg" alt="" width="48" height="48"><h1>새 탭</h1>${searchForm('', w.id)}${links()}<p>주소창에 사이트 주소를 입력해 이동할 수도 있어요.</p></div>`;
+    page.innerHTML = `<div class="lab-page lab-newtab"><img src="assets/chrome.svg?v=color" alt="" width="48" height="48"><h1>새 탭</h1>${searchForm('', w.id)}${links()}<p>주소창에 사이트 주소를 입력해 이동할 수도 있어요.</p></div>`;
     wireSearch(w, page);
   }
   function google(w, page, url) {

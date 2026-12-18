@@ -89,23 +89,34 @@ test('first guide starts on a fresh desktop without any keyboard overlays',()=>{
 function loadBank(){
   const html=read('../public/trainer.html');
   const definitions=html.slice(html.indexOf('const K = {'),html.indexOf('const LESSONS = ['));
+  const node={append(){},addEventListener(){},prepend(){},insertBefore(){}};
   const context=vm.createContext({
-    TARGET_NAMES:[],LAB:{},WM:{},GAME:{},document:{createElement:()=>({})},
-    $:()=>({prepend(){}}),startStage(){},startStep(){},stepComplete(){},panelTip(){}
+    TARGET_NAMES:[],LAB:{},APP:{},WM:{},GAME:{},document:{body:node,createElement:()=>node,addEventListener(){}},
+    $:()=>node,$$:()=>[],renderButtons(){},startStage(){},startStep(){},stepComplete(){},panelTip(){}
   });
-  return vm.runInContext([definitions,read('../public/lab-stages.js'),read('../public/reviews.js'),read('../public/practice.js'),'STAGES'].join('\n'),context);
+  return vm.runInContext([definitions,read('../public/lab-stages.js'),read('../public/coach.js'),read('../public/capture.js'),read('../public/reviews.js'),read('../public/practice.js'),'STAGES'].join('\n'),context);
 }
-test('92 graded exercises and 30 mixed questions cover all units',()=>{
+test('95 graded exercises and 33 mixed questions cover all units',()=>{
   const stages=loadBank();
   const pool=stages.slice(0,17).map(s=>s.steps.filter(q=>q.review));
   const exam=stages[17].steps;
-  assert.equal(pool.flat().length,92);
-  assert.equal(exam.length,30);
-  assert.equal(new Set(exam).size,30);
+  assert.equal(pool.flat().length,95);
+  assert.equal(exam.length,33);
+  assert.equal(new Set(exam).size,33);
   pool.forEach((qs,i)=>{
-    assert.equal(qs.length,i===1?12:5);
+    assert.equal(qs.length,i===1?15:5);
     assert.ok(exam.filter(q=>qs.includes(q)).length>=(i===1?6:1));
   });
+  for(const tasks of [pool[1],exam]){
+    const required=tasks.filter(q=>q.os);
+    assert.deepEqual(Array.from(required,q=>q.keys.at(-1).k).sort(),['D','S','Tab']);
+    for(const q of required){
+      assert.equal(q.on('virtual-shortcut'),false);
+      assert.equal(q.on('return'),false);
+      assert.equal(q.on('shortcut-return'),true);
+    }
+  }
+  assert.ok(exam.filter(q=>pool[1].includes(q)&&!q.os).length>=6);
   for(const q of [...pool.flat(),...exam]){
     assert.ok(q.title&&q.text&&q.hint&&q.setup,q.title);
     assert.ok(q.on||q.check||q.typing,q.title);

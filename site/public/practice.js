@@ -118,4 +118,15 @@ function shuffle(items){
 }
 const bank=STAGES.slice(0,17).map(stage=>shuffle(stage.steps.filter(step=>step.review)));
 const sample=bank.flatMap((questions,i)=>questions.splice(0,i===1?6:1));
-finalTest.steps=shuffle([...sample,...shuffle(bank.flat()).slice(0,6),...finalQuestions]);
+// Keep all three keyboard tasks outside the random draw so each appears exactly once.
+const shortcutGoals=[
+  '실제 키보드로 바탕 화면을 보인 뒤 같은 단축키로 돌아오세요.',
+  '다른 창을 하나 열어 두세요. 실제 키보드로 다른 창으로 전환한 뒤 같은 단축키로 돌아오세요.',
+  '실제 키보드로 캡처 도구를 열어 초록색 두 줄만 캡처하세요. 이 화면을 클릭하고 Ctrl + V로 붙여넣으세요.'
+];
+const shortcutTests=shortcuts.map((source,i)=>({
+  ...practiceFrom(1,STAGES[1].steps.indexOf(source),shortcutGoals[i]),
+  os:true,keys:source.keys,hint:source.text
+}));
+STAGES[1].steps.push(...shortcutTests);
+finalTest.steps=shuffle([...sample,...shuffle(bank.flat()).slice(0,6),...finalQuestions,...shortcutTests]);
