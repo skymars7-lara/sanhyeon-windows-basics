@@ -166,6 +166,20 @@ test('Alt+Tab accepts a window round trip, never a click, stale modifier or wron
   }
   const expired=attempt('Tab');expired.key(altKey,0);expired.leave(5100);assert.equal(expired.resume(6000),false);
 });
+test('Windows may release the snipping chord before the capture overlay takes focus',()=>{
+  const shift={...winKey,code:'ShiftLeft',shiftKey:true};
+  for(const key of ['KeyS','KeyX',null]){
+    const a=attempt('KeyS');
+    a.key(winKey,0);
+    a.key(shift,100);
+    if(key)a.release({...shift,code:key});
+    a.release({...shift,shiftKey:false});
+    a.release({...winKey,metaKey:false});
+    a.leave(650);
+    assert.equal(a.resume(2200),key==='KeyS');
+    assert.equal(a.resume(2300),false);
+  }
+});
 test('snipping requires Win and Shift, and the pasted notice must contain both green rows',()=>{
   for(const shiftKey of [false,true]){
     const a=attempt('KeyS');a.key({...winKey,shiftKey},0);a.leave(100);

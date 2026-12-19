@@ -141,8 +141,8 @@ startStep=function(){
 // Windows may withhold the final key. Require a recent matching modifier
 // and a real browser focus round trip, never an iframe-only focus change.
 function shortcutAttempt(kind){
-  let armed=null,away=null,hidden=false;
-  const reset=()=>{armed=away=null;hidden=false;};
+  let armed=null,away=null,hidden=false,snipPending=false;
+  const reset=()=>{armed=away=null;hidden=snipPending=false;};
   return {
     reset,
     key(e,now){
@@ -153,7 +153,12 @@ function shortcutAttempt(kind){
          (!modifier&&e.code!==kind)){reset();return;}
       if(modifier)armed=now;
     },
-    release(){if(away===null)reset();},
+    release(e){
+      if(away!==null)return;
+      // The snipping overlay may take focus after Windows releases all three keys.
+      if(kind==='KeyS'&&armed!==null&&e?.isTrusted&&e.code==='KeyS'&&e.metaKey&&e.shiftKey)snipPending=true;
+      if(!snipPending||!e||e.type==='pointerdown')reset();
+    },
     hide(){if(armed!==null)hidden=true;},
     leave(now){
       if(armed!==null&&away===null&&now-armed<=4000)away=now;
@@ -209,6 +214,7 @@ function shortcutBoard(step){
     }else finish();
   };
   function finish(){
+    $('#p-tip').style.display='none';
     board.dispose();board.remove();emit('shortcut-return');
   }
   const listen=(target,type,fn)=>target.addEventListener(type,fn,{signal,capture:true});
@@ -218,12 +224,18 @@ function shortcutBoard(step){
       if(kind==='KeyS'&&e.metaKey&&e.shiftKey)captureReady=false;
       attempt.key(e,Date.now());
     });
-    listen(target,'keyup',()=>attempt.release());
-    listen(target,'pointerdown',()=>attempt.release());
+    listen(target,'keyup',e=>attempt.release(e));
+    listen(target,'pointerdown',e=>attempt.release(e));
   }
   listen(window,'pagehide',()=>{board.dispose();board.remove();});
-  listen(host,'blur',e=>{if(e.target===host&&active())attempt.leave(Date.now());});
-  listen(host,'focus',e=>{if(e.target===host)resume();});
+  // Chrome can dispatch focus changes only to the focused training frame.
+  // Moving between the sidebar and the frame keeps the parent document focused.
+  for(const view of new Set([window,host])){
+    listen(view,'blur',e=>{
+      if(e.target===view&&active()&&!host.document.hasFocus())attempt.leave(Date.now());
+    });
+    listen(view,'focus',e=>{if(e.target===view)resume();});
+  }
   listen(document,'visibilitychange',()=>{
     if(document.hidden){attempt.hide();attempt.leave(Date.now());}else resume();
   });
