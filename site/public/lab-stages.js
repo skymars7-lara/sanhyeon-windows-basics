@@ -27,8 +27,8 @@ STAGES.push(
   ]),
   labStage('lab-document','문서 작성과 저장',[
     {lv:'guide',title:'문서 열기',text:'문서 폴더의 <b>산현중_연습과제.txt</b>를 더블클릭해 메모장으로 여세요.',setup(){openExplorer('docs');},target:()=>guideTo('lab-report'),on:(t,d)=>t==='open'&&d.id==='lab-report',learn:'파일을 열면 그 파일을 다루는 프로그램이 실행돼요.'},
-    {lv:'guide',title:'입력 커서를 놓고 쓰기',text:'메모장의 글자 칸을 클릭한 뒤 <b>나는 컴퓨터를 배운다.</b>를 입력하세요. 커서가 있는 곳에 글자가 들어가요.',target:()=>winByFile('lab-report')?.ta,on:(t,d)=>t==='edit'&&d.value.includes('나는 컴퓨터를 배운다.'),learn:'입력할 칸을 직접 선택하고 문장을 썼어요.'},
-    {lv:'guide',title:'Ctrl+S로 저장',text:'메모장 안을 한 번 클릭한 뒤 <b>Ctrl+S</b>를 눌러 저장하세요.',target:()=>winByFile('lab-report')?.ta,on:(t,d)=>t==='save'&&d.id==='lab-report'&&d.content.includes('나는 컴퓨터를 배운다.'),learn:'창에 보이는 글과 파일에 저장한 내용은 다를 수 있어요. 저장을 확인해요.'},
+    {lv:'guide',title:'입력 커서를 놓고 쓰기',text:'메모장의 글자 칸을 클릭한 뒤 <b>나는 컴퓨터를 배운다.</b>를 입력하세요. 커서가 있는 곳에 글자가 들어가요.',target:()=>winByFile('lab-report')?.ta,on:(t,d)=>t==='edit'&&d.win?.file==='lab-report'&&d.value.includes('나는 컴퓨터를 배운다.'),learn:'입력할 칸을 직접 선택하고 문장을 썼어요.'},
+    {lv:'guide',title:'Ctrl+S로 저장',text:'메모장 안을 한 번 클릭한 뒤 <b>Ctrl+S</b>를 눌러 저장하세요.',target:()=>winByFile('lab-report')?.ta,on:(t,d)=>t==='save'&&d.how==='key'&&d.id==='lab-report'&&d.content.includes('나는 컴퓨터를 배운다.'),learn:'창에 보이는 글과 파일에 저장한 내용은 다를 수 있어요. 저장을 확인해요.'},
     {lv:'guide',title:'닫았다 다시 열어 확인',text:'파일을 다시 열어 보세요. <b>산현중_연습과제.txt</b>를 더블클릭하면 저장한 문장이 남아 있어요.',setup(){const w=winByFile('lab-report');if(w)closeWin(w,true);const e=exWin();if(!e)openExplorer('docs');},target:()=>guideTo('lab-report'),on:(t,d)=>t==='open'&&d.id==='lab-report'&&N('lab-report').content.includes('나는 컴퓨터를 배운다.'),learn:'저장한 파일을 다시 열어 결과까지 확인했어요.'}
   ]),
   labStage('lab-chrome','Chrome으로 출발',[

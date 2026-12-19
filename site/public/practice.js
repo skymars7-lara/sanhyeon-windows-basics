@@ -85,10 +85,10 @@ extra(12,[
   [5,'방금 전송한 편지를 확인할 보관함을 여세요.']
 ]);
 extra(13,[
-  [1,'받는 사람은 teacher@example.invalid로 하고 제목과 본문을 10자 이상 쓰세요.'],
+  [1,'받는 사람에 teacher@example.invalid를 입력하고, 제목을 쓴 뒤 본문을 10자 이상 쓰세요.'],
   [2,'문서 폴더의 산현중_연습과제.txt를 첨부하세요.'],[3,'첨부된 과제를 확인하고 가상 전송하세요.'],
-  task('첫 편지부터 첨부까지','teacher@example.invalid로 제목과 본문 10자 이상을 쓰고 문서의 연습과제를 첨부해 보내세요.','편지쓰기 → 수신자·제목·본문 → 파일 첨부 → 보내기',noteWeb,
-    labAction('mail-send',d=>d.mail.attachments.some(f=>f.id==='lab-report')),'새 편지에 파일을 첨부했어요.')
+  task('첫 편지부터 첨부까지','teacher@example.invalid로 제목과 10자 이상의 본문을 쓰고 문서의 연습과제를 첨부해 보내세요.','편지쓰기 → 수신자·제목·본문 → 파일 첨부 → 보내기',noteWeb,
+    labAction('mail-send',d=>d.mail.body.trim().length>=10&&d.mail.attachments.some(f=>f.id==='lab-report')),'새 편지에 파일을 첨부했어요.')
 ]);
 extra(14,[
   [1,'과제 공지의 양식을 내려받으세요.'],[2,'다운로드 폴더에서 과제양식.txt를 골라 첨부하세요.'],
@@ -106,7 +106,11 @@ extra(16,[
 extra(4,[
   [0,'문서에 최종과제 폴더를 만드세요.'],[1,'다운로드의 발표자료.hwp를 문서의 최종과제 폴더로 옮기세요.'],
   [2,'최종과제 폴더의 발표자료.hwp에 <b>끝!</b>을 추가하고 저장하세요.'],
-  [7,'문서의 최종과제 폴더에 있는 발표자료.hwp를 teacher@example.invalid에 첨부해 보내세요. 제목과 본문 10자 이상도 쓰세요.']
+  task('발표자료 첨부하기','문서의 최종과제 폴더에 있는 발표자료.hwp를 teacher@example.invalid에 첨부해 보내세요. 제목과 10자 이상의 본문도 쓰세요.',
+    '메일 작성 → 파일 첨부 → 문서 → 최종과제 → 발표자료.hwp → 열기 → 보내기',
+    ()=>{STAGES[4].init();prepareStep(4,7);},
+    labAction('mail-send',d=>d.mail.body.trim().length>=10&&d.mail.attachments.some(f=>f.id==='pres')),
+    '최종과제 폴더에서 발표자료를 찾아 전송했어요.')
 ]);
 function shuffle(items){
   const a=[...items];

@@ -31,7 +31,13 @@ const LAB = {
       $$('[data-folder]',box).forEach(b=>b.onclick=()=>{current=b.dataset.folder;selected=null;render();});
       $$('[data-file]',box).forEach(b=>{
         const n=N(b.dataset.file);
-        b.onclick=()=>{if(n.type==='folder'){current=n.id;selected=null;}else {selected=n.id;$('[data-file]',box).forEach(item=>item.classList.toggle('selected',item===b));$('.lab-picker-name input',box).value=n.name;confirm.disabled=false;return;}render();};
+        b.onclick=()=>{
+          if(n.type==='folder'){current=n.id;selected=null;render();return;}
+          selected=n.id;
+          $$('[data-file]',box).forEach(item=>item.classList.toggle('selected',item===b));
+          $('.lab-picker-name input',box).value=n.name;
+          confirm.disabled=false;
+        };
         b.ondblclick=()=>{if(n.type==='file'){selected=n.id;confirm.disabled=false;confirm.click();}};
       });
     };

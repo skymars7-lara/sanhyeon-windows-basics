@@ -174,6 +174,17 @@ function prepareStep(stage,i){
     case 1:{
       const w=winByFile('prac');
       if(i===2)w.ta.select();
+      if(i===4||i===5){
+        // Give Chrome an actual edit to undo or redo on direct entry.
+        w.ta.focus();
+        w.ta.setSelectionRange(w.ta.value.length,w.ta.value.length);
+        document.execCommand('insertText',false,'\n'+w.ta.value);
+        if(i===5)document.execCommand('undo');
+      }
+      if(i===20){
+        closeAllWins();
+        N('prac').content='1. 사과 바나나 포도\n2. 숙제: 수학 익힘책 23쪽\n3. 준비물: 색연필';
+      }
       if(i===3||i===7){
         const text=i===3?w.ta.value:'바나나';
         if(i===7)w.ta.value=w.ta.value.replace(text,'');
@@ -182,12 +193,13 @@ function prepareStep(stage,i){
           e.stopImmediatePropagation();
           w.ta.setRangeText(text,w.ta.selectionStart,w.ta.selectionEnd,'end');
           setMod(w,true);
-          emit('paste',{win:w,app:w.app,text});
+          emit('paste',{win:w,app:w.app,text,value:w.ta.value});
         },{once:true,capture:true});
       }
       break;
     }
     case 2:{
+      if(i===17||i===18)openExplorer('docs');
       if(i<5||i>12)break;
       const dir=mk('docs',{name:'수행평가',folder:true});
       if(i===5)openExplorer('down');

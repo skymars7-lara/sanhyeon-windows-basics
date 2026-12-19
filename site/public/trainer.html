@@ -1860,7 +1860,12 @@ function onKey(e) {
   const combo = comboOf(e);
   // 성공 후 Enter = 다음
   if (GAME.done && e.key === 'Enter' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); const b = $('#b-next'); if (b) b.click(); return; }
-  if (WM.modal) { if (/^ctrl\+[asdzyxcv]$/.test(combo)) e.preventDefault(); return; }
+  if (WM.modal) {
+    // Keep native editing shortcuts available in the file name field.
+    if (/^ctrl\+[asdzyxcv]$/.test(combo) &&
+        !(e.target.matches('input,textarea') && /^ctrl\+[azyxcv]$/.test(combo))) e.preventDefault();
+    return;
+  }
   const t = e.target, inText = t.tagName === 'TEXTAREA' || t.tagName === 'INPUT';
   const aw = WM.active && !WM.active.min ? WM.active : null;
   if (combo === 'ctrl+s' || combo === 'alt+s') {
@@ -2369,7 +2374,7 @@ const STAGES = [
       keys: [K.ctrl, key('C', 'L3')], target: () => { const w = docWin('prac'); return w && w.ta; },
       setup() { ensureNotepad('prac'); },
       on(t, d) {
-        if (t === 'copy' && d.app === 'notepad') { if (d.text) return true; panelTip('아무것도 선택되지 않았어요. 먼저 <b>Ctrl+A</b>로 선택하고 Ctrl+C!'); }
+        if (t === 'copy' && d.app === 'notepad') { if (d.text && d.win.file==='prac' && d.text===d.win.ta.value && d.how!=='menu' && d.how!=='context') return true; panelTip('전체 글이 선택되지 않았어요. 먼저 <b>Ctrl+A</b>로 선택하고 Ctrl+C!'); }
       },
       learn: '화면은 그대로지만 컴퓨터가 몰래 기억해 뒀어요. 이 기억 장소를 <b>클립보드</b>라고 해요.',
     },
@@ -2378,7 +2383,7 @@ const STAGES = [
       text: '글의 <b>맨 끝</b>을 클릭하고, <b>Enter</b>로 줄을 바꾼 다음 <b>Ctrl + V</b>!',
       keys: [K.ctrl, key('V', 'L2')], target: () => { const w = docWin('prac'); return w && w.ta; },
       setup() { ensureNotepad('prac'); },
-      on: (t, d) => t === 'paste' && d.app === 'notepad' && d.text,
+      on: (t, d) => t === 'paste' && d.win?.file === 'prac' && d.text.replaceAll('\r\n','\n')===N('prac').content && d.win.ta.value.endsWith('\n'+N('prac').content),
       learn: '기억해 둔 글이 그대로 붙었어요! 복사(Ctrl+C)와 붙여넣기(Ctrl+V)는 <b>짝꿍</b>이에요.',
     },
     {
@@ -2404,7 +2409,9 @@ const STAGES = [
       keys: [K.ctrl, key('X', 'L4')], target: () => { const w = docWin('prac'); return w && w.ta; },
       setup() { ensureNotepad('prac'); },
       on(t, d) {
-        if (t === 'cut' && d.app === 'notepad') { if (d.text) return true; panelTip('먼저 글자를 드래그해서 선택해야 해요!'); }
+        if (t !== 'cut' || d.win?.file !== 'prac') return false;
+        if (d.text==='바나나' && !d.how) return true;
+        panelTip('바나나 세 글자만 골라 Ctrl+X로 잘라내세요. 잘못 잘랐다면 Ctrl+Z로 되돌려요.');
       },
       learn: '글자가 사라졌지만 걱정 마요. 컴퓨터가 <b>기억</b>하고 있어요.',
     },
@@ -2413,7 +2420,7 @@ const STAGES = [
       text: '글의 <b>맨 앞</b>을 클릭하고 <b>Ctrl + V</b>! 잘라낸 글자가 이사 와요.',
       keys: [K.ctrl, key('V', 'L2')], target: () => { const w = docWin('prac'); return w && w.ta; },
       setup() { ensureNotepad('prac'); },
-      on: (t, d) => t === 'paste' && d.app === 'notepad',
+      on: (t, d) => t === 'paste' && d.win?.file === 'prac' && d.text === '바나나' && d.win.ta.value.startsWith('바나나'),
       learn: '잘라내기 + 붙여넣기 = <b>옮기기</b>.<br>복사는 원래 것이 <b>남고</b>, 잘라내기는 원래 것이 <b>사라져요</b>.',
     },
     {
@@ -2650,7 +2657,7 @@ const STAGES = [
       text: '<b>내용:</b> 옆에 한 줄 더 쓰고 <b>Ctrl + S</b>.',
       keys: [K.ctrl, key('S', 'L4')],
       setup() { const n = findAll('수행평가_완성.hwp')[0]; if (n && !docWin(n.id)) openWin('hwp', { file: n.id }); },
-      on: (t, d) => t === 'save' && d.app === 'hwp' && N(d.id) && N(d.id).name === '수행평가_완성.hwp',
+      on: (t, d) => t === 'save' && d.how === 'key' && d.app === 'hwp' && N(d.id) && N(d.id).name === '수행평가_완성.hwp',
       learn: '이미 이름이 있는 파일이라 묻지 않고 바로 <b>덮어썼어요</b>.<br><b>저장</b> = 지금 파일에 덮어쓰기 / <b>다른 이름으로 저장</b> = 새 파일 만들기',
     },
     {
@@ -3087,17 +3094,17 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <link rel="stylesheet" href="lab-core.css">
 <link rel="stylesheet" href="lab-browser.css">
 <link rel="stylesheet" href="lab-services.css">
-<script src="lab-core.js"></script>
+<script src="lab-core.js?v=8"></script>
 <script src="lab-browser.js?v=keys6"></script>
 <script src="lab-services.js"></script>
-<script src="lab-stages.js?v=mouse4"></script>
+<script src="lab-stages.js?v=8"></script>
 <script>
 </script>
 <link rel="stylesheet" href="coach.css?v=keys5">
 <script src="coach.js?v=keys7"></script>
 <script src="capture.js?v=keys5"></script>
-<script src="reviews.js?v=keys6"></script>
-<script src="practice.js?v=keys6"></script>
+<script src="reviews.js?v=8"></script>
+<script src="practice.js?v=8"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>
