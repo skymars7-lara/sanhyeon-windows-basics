@@ -25,14 +25,6 @@
 .lab-service .lab-service-empty{padding:28px 18px;text-align:center}
 .lab-service label{display:flex;align-items:center;gap:10px;color:#5f6368}
 .lab-service input,.lab-service textarea,.lab-service select{border:1px solid #dadce0;border-radius:5px;background:#fff;color:#202124;min-width:0;padding:8px;user-select:text}
-.lab-service .lab-mail-compose{display:flex;flex-direction:column;gap:8px}
-.lab-service .lab-mail-compose label>input,.lab-service .lab-mail-compose label>textarea{flex:1}
-.lab-service .lab-mail-compose label{display:grid;grid-template-columns:64px 1fr}
-.lab-service .lab-mail-compose textarea{resize:vertical;min-height:85px;max-height:160px}
-.lab-web .lab-service .lab-mail-compose input{margin:0;padding:7px 9px}
-.lab-web .lab-service .lab-mail-compose textarea{height:85px;margin:0;resize:none}
-.lab-web .lab-service .lab-mail-compose h2{margin:0 0 4px}
-.lab-service .lab-mail-compose .lab-mail-body{align-items:start}
 .lab-service .lab-service-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .lab-service .lab-service-feedback{min-height:1em;color:#a14200;font-size:13px}
 .lab-service .lab-service-feedback:empty{display:none}
@@ -40,8 +32,6 @@
 .lab-service .lab-attachment{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;background:#eef3fb;border-radius:5px;overflow-wrap:anywhere}
 .lab-service .lab-attachment button{padding:0 5px;border:0;background:transparent;font-size:18px}
 .lab-service .lab-mail-row{display:grid!important;grid-template-columns:90px minmax(0,1fr) auto;gap:12px;text-align:left;width:100%;border-radius:0!important;border-width:0 0 1px!important;padding:14px 8px!important}
-.lab-service .lab-mail-row span{font-size:12px;color:#5f6368;overflow-wrap:anywhere}
-.lab-service .lab-mail-row strong{font-weight:500;overflow-wrap:anywhere}
 .lab-service .lab-mail-message>button:first-child{margin-bottom:12px}
 .lab-service .lab-mail-message .lab-service-actions{margin-top:16px}
 .lab-service .lab-preserve{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -72,3 +62,68 @@
 .lab-service .lab-assignment-file button{padding:0 5px;margin-left:auto}
 .lab-service .lab-assignment-controls{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 @media(max-width:650px){.lab-service .lab-service-layout{grid-template-columns:125px minmax(0,1fr)}.lab-service .lab-service-main{padding:14px}.lab-service .lab-assignment-grid{grid-template-columns:minmax(0,1fr)}.lab-service .lab-assignment-work{width:100%}.lab-service .lab-class-banner{flex-wrap:wrap}.lab-service .lab-mail-row{grid-template-columns:65px minmax(0,1fr)}.lab-service .lab-mail-row span:last-child{display:none}}
+
+.lab-web:has(.gmail){container-type:size}
+.gmail{--rail:clamp(136px,21cqw,228px);background:#f6f8fc;height:100%;display:flex;flex-direction:column;font-family:Arial,"Malgun Gothic",sans-serif;font-size:clamp(13px,1.52cqw,16px)}
+.gmail svg{width:20px;height:20px;flex:none}
+.gmail button{background:transparent;display:flex;align-items:center;justify-content:center;gap:9px;border:0}
+.gmail button:hover:not(:disabled){background:#e5eaf1}
+.gmail-top,.gmail-logo,.gmail-top label,.gmail-tools,.gmail .lab-mail-compose header{display:flex;align-items:center}
+.gmail-top{padding:8px 12px 8px 6px}
+.gmail-logo{gap:9px;font-size:22px;color:#444746;min-width:max(110px,calc(var(--rail) - 50px))}
+.gmail-logo svg{width:32px;height:24px}
+.gmail-top label{flex:1;max-width:650px;background:#eaf1fb;padding:0 15px;border-radius:28px;margin-right:10px}
+.lab-web .gmail-top input[type=search]{background:transparent;border:0;padding:10px 0;font-weight:400;margin:0}
+.gmail-top .gmail-avatar{background:#7251a4;color:white;border-radius:50%;width:33px;height:33px;padding:0;margin-left:auto}
+.gmail-top .gmail-avatar:hover:not(:disabled){background:#513472}
+.lab-service.gmail .lab-service-layout{flex:1;grid-template-columns:var(--rail) minmax(0,1fr);padding:0 9px 9px 0}
+.lab-service.gmail .lab-service-nav{flex-direction:column;gap:0;padding:3px 10px 0 0}
+.gmail .lab-service-nav button{padding:8px 9px 8px clamp(10px,2cqw,25px);justify-content:flex-start;gap:8px;border-radius:0 30px 30px 0;white-space:nowrap;font-size:inherit}
+.gmail .lab-service-nav button[aria-current=page]{color:#001d35}
+.gmail .lab-service-nav small{margin-left:auto}
+.gmail .lab-service-nav .lab-compose-button{padding:clamp(10px,2.5cqh,17px) 14px;border-radius:16px;margin:0 0 12px 8px;align-self:flex-start;gap:12px;color:#001d35}
+.gmail .lab-service-nav .lab-compose-button:hover:not(:disabled){background:#c2e7ff;box-shadow:0 2px 6px #26323842}
+.lab-service.gmail .lab-service-main{border-radius:16px;background:white;padding:0;overflow:auto}
+.gmail-tools{justify-content:space-between;padding:3px 16px 3px 5px;color:#555}
+.gmail .lab-service-main>h2{color:#0b57d0;font-weight:600;font-size:1em;width:32%;padding:10px 18px;border-bottom:3px solid currentColor;margin:0 0 0 8px}
+.gmail .lab-mail-row{grid-template-columns:clamp(70px,13cqw,136px) minmax(0,1fr) auto;padding:12px 14px!important;background:#f2f6fc;box-shadow:inset 0 1px #e1e5eb}
+.gmail .lab-mail-row[hidden]{display:none!important}
+.gmail .lab-mail-row.unread{font-weight:bold;background:white}
+.gmail .lab-mail-row strong{font-weight:inherit}
+.gmail .lab-mail-row span:first-child{font-size:inherit;color:inherit}
+.gmail .lab-mail-row:hover:not(:disabled){box-shadow:0 1px 5px #0003}
+.gmail .lab-service-success,.gmail .lab-service-muted{padding:4px 15px}
+.gmail .lab-mail-message{padding:12px 18px;overflow-wrap:anywhere}
+.gmail .lab-mail-message .lab-service-muted{padding:0}
+.gmail .lab-mail-message button{border:1px solid #c4c7c5;border-radius:20px}
+.gmail .lab-mail-message>button:first-child{margin-bottom:5px;padding:4px 10px}
+.gmail .lab-mail-message h2{margin-bottom:6px}
+.gmail .lab-mail-compose{position:absolute;bottom:0;right:2%;width:min(540px,74%);height:min(84%,490px);min-height:min(270px,100%);border-radius:10px 10px 0 0;background:white;box-shadow:0 4px 22px #14203442;display:flex;flex-direction:column;gap:0;padding:0 15px;overflow:auto}
+.gmail .lab-mail-compose header{justify-content:space-between;background:#f2f6fc;padding-left:15px;margin:0 -15px;min-height:34px;color:#041e49}
+.gmail .lab-mail-compose header button{padding:4px 12px;font-size:20px;line-height:1}
+.gmail .lab-mail-compose label{font-weight:400;white-space:nowrap}
+.lab-web .gmail .lab-mail-compose input{border:0;border-radius:0;padding:9px 0;margin:0;flex:1}
+.gmail .lab-mail-compose label,.lab-web .gmail .lab-mail-compose>input{flex:none;border-bottom:1px solid #e1e4e8}
+.lab-web .gmail .lab-mail-compose textarea{border:0;padding:9px 0;resize:none;flex:1;min-height:44px}
+.gmail .lab-mail-compose .lab-service-actions{padding:9px 0}
+.gmail .lab-mail-compose .lab-primary{background:#0b57d0;color:white;border-radius:22px;padding:8px 14px 8px 20px}
+.gmail .lab-mail-compose .lab-primary:hover:not(:disabled){background:#174ea6}
+.gmail .lab-primary span{padding-left:10px;border-left:1px solid #21449e}
+.gmail .lab-mail-compose .lab-service-feedback{margin:2px 0;overflow-wrap:anywhere}
+.gmail.collapsed .lab-service-nav,.gmail.collapsed .gmail-logo{display:none}
+.gmail.collapsed .lab-service-layout{grid-template-columns:1fr;padding-left:9px}
+@container (height < 380px){
+ .gmail-top{padding-block:2px}.lab-web .gmail-top input[type=search]{padding:6px 0}
+ .gmail .lab-mail-compose{height:86%}
+ .lab-web .gmail .lab-mail-compose input,.gmail .lab-mail-compose .lab-service-actions{padding-block:6px}
+ .gmail .lab-mail-message{padding:6px 10px}.gmail .lab-mail-message p,.gmail .lab-mail-message .lab-service-actions{margin:4px 0}
+}
+@container (width < 560px){
+ .gmail{--rail:123px;font-size:12px}
+ .gmail .lab-service-nav button{padding:8px;gap:4px}
+ .gmail .lab-service-nav .lab-compose-button{padding:10px 8px;gap:6px}
+ .gmail .lab-mail-compose{width:96%}
+ .gmail-logo{font-size:16px;gap:3px;min-width:76px}.gmail-logo svg{width:23px}
+ .gmail .lab-service-main>h2{width:auto}.gmail .lab-mail-row{display:flex!important;flex-wrap:wrap;justify-content:flex-start;gap:4px}
+ .gmail .lab-service-main .lab-mail-row[hidden]{display:none!important}
+}

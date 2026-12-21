@@ -58,7 +58,7 @@
       <div class="lab-tabs" role="tablist" aria-label="브라우저 탭">${w.chrome.tabs.map((t, i) => `<div class="lab-tab${i === w.chrome.active ? ' active' : ''}"><button role="tab" aria-selected="${i === w.chrome.active}" data-tab="${i}" tabindex="${i === w.chrome.active ? '0' : '-1'}">${esc(label(t.url))}</button><button data-close-tab="${i}" aria-label="${esc(label(t.url))} 탭 닫기">×</button></div>`).join('')}<button class="lab-new-tab" data-lab="tab-new" aria-label="새 탭 열기">＋</button></div>
       <form class="lab-address"><button type="button" data-lab="back" aria-label="뒤로" ${tab.index === 0 ? 'disabled' : ''}>←</button><button type="button" data-lab="home" aria-label="새 탭 페이지">⌂</button><input data-lab="address" aria-label="주소 또는 검색어" autocomplete="off" spellcheck="false" value="${esc(tab.url === 'newtab' ? '' : tab.url)}" placeholder="주소 또는 검색어 입력"><button type="submit">이동</button><button type="button" data-lab="account-open" aria-expanded="false">계정</button></form>
       <div class="lab-profile" hidden><strong>${LAB.state.signedIn ? esc(LAB.state.email) : '로그인하지 않았어요'}</strong><button data-lab="account-page">${LAB.state.signedIn ? '계정 보기' : '연습 계정 로그인'}</button>${LAB.state.signedIn ? '<button data-lab="logout">로그아웃</button>' : ''}</div>
-      <div class="lab-practice-label">연습용 Chrome · 모든 사이트와 계정은 가상입니다.</div>
+      <div class="lab-practice-label">연습용 Chrome · 실제 가입과 전송은 되지 않아요. 연습용 정보만 입력하세요.</div>
       <main class="lab-web" aria-label="웹 페이지"></main></div>`;
     const body = w.body, page = body.querySelector('.lab-web');
     body.querySelector('.lab-address').onsubmit = e => { e.preventDefault(); LAB.navigate(w, body.querySelector('[data-lab="address"]').value); };
@@ -187,7 +187,43 @@
     };
   }
   function portal(w, page) {
-    page.innerHTML = `<div class="lab-page"><p class="lab-small">경기도 교육 계정 · 가상 가입 연습</p><h1>goedu.kr 교육용 계정</h1>${LAB.state.portalJoined ? `<p role="status">연습용 Google Workspace 가입을 완료했어요.</p><a href="#" data-url="https://accounts.google.com">연습 계정으로 로그인하기 →</a>` : `<p>가입 양식의 연습용 닉네임을 입력하고 이용 안내를 확인해 보세요.</p><form class="lab-join"><label>연습용 닉네임<input data-lab="join-name" required placeholder="예: 연습학생" maxlength="20" autocomplete="off"></label><p>사용할 가짜 계정: <strong>${ACCOUNT.email}</strong></p><label class="lab-check"><input type="checkbox" required data-lab="join-agree"> 연습 서비스이며 실제 계정을 만들지 않는다는 안내를 확인했어요.</label><button type="submit" data-lab="join-submit">Google Workspace 연습 가입</button></form>`}</div>`;
+    const joined = LAB.state.portalJoined;
+    const joining = !joined && new URL(current(w).url).pathname === '/join';
+    const join = 'data-url="https://goedu.kr/join"';
+    page.innerHTML = `<section class="edu-portal">
+      <aside class="edu-side">
+        <button class="edu-logo" data-url="https://goedu.kr">
+          <svg viewBox="0 0 60 55" aria-hidden="true"><circle cx="32" cy="8" r="6" fill="#099678" stroke="white" stroke-width="2"/><path fill="#ed3038" stroke="white" d="M2 18 Q60 5 9 52 Q35 20 2 18"/><path fill="#114887" stroke="white" d="M14 50 Q38 17 58 8 Q35 29 50 41 Q34 36 38 25Z"/></svg>
+          <span>경기도교육청<strong>교육용 클라우드 지원시스템</strong></span>
+        </button>
+        <div class="edu-access"><b>LOGIN</b><p>교직원 또는 학생 계정으로<br>로그인해 주세요.</p>
+          <button data-url="https://accounts.google.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="currentColor" stroke-width="3"/><path fill="currentColor" fill-rule="evenodd" d="M4 9h16v13H4z M11 13h2v5h-2z"/></svg> 로그인</button>
+        </div>
+        <button data-info="실제 학교 계정 가입 일정은 선생님께 확인하세요.">소식/정보</button>
+        <button data-info="처음이라면 회원가입을, 가입한 뒤에는 로그인을 눌러요. 여기서는 가상 계정만 사용해요.">이용안내</button>
+        <button data-lab="join-menu" ${join}>회원가입</button>
+        <div class="edu-foot">☁<span>클라우드 서비스</span></div>
+      </aside>
+      <div class="edu-content">
+        ${joining ? `<form class="lab-join">
+          <h2>학생 회원가입 <small>연습용</small></h2>
+          <label>연습용 닉네임<input data-lab="join-name" required placeholder="예) 산현냥이" maxlength="20" autocomplete="off"></label>
+          <p>연습용 ID <b>${ACCOUNT.email}</b></p>
+          <label class="lab-check"><input type="checkbox" required data-lab="join-agree"> 실제 계정이 만들어지지 않음을 확인했어요.</label>
+          <button type="submit" data-lab="join-submit">Google Workspace 연습 가입</button>
+        </form>` : `<div class="edu-banner">
+          <div class="edu-dots" aria-hidden="true">● <i></i> Ⅱ</div>
+          ${joined ? `<h1 role="status">연습 계정 가입 완료</h1><p>왼쪽 <b>로그인</b>을 눌러 연습 계정으로 들어가세요.</p>` :
+          `<h1>교육용 클라우드 지원시스템의 하나의 계정으로<strong>Google Workspace, Microsoft 365, Hancom Docs를</strong><b>이용할 수 있습니다.</b></h1>
+          <button data-lab="join-open" ${join}>회원가입</button>`}
+          <div class="edu-services"><b>교육용 클라우드 서비스</b><div><span>Google<br>Workspace</span><span>Microsoft</span><span>Docs</span></div></div>
+        </div>`}
+        <p class="edu-info" role="status"></p>
+      </div>
+    </section>`;
+    page.querySelectorAll('[data-info]').forEach(button => {
+      button.onclick = () => { page.querySelector('.edu-info').textContent = button.dataset.info; };
+    });
     const form = page.querySelector('.lab-join');
     if (form) form.onsubmit = e => {
       e.preventDefault();
@@ -195,7 +231,7 @@
       if (!nickname.value.trim()) { nickname.setCustomValidity('연습용 닉네임을 입력하세요.'); nickname.reportValidity(); nickname.oninput = () => nickname.setCustomValidity(''); return; }
       if (!page.querySelector('[data-lab="join-agree"]').checked) return;
       LAB.state.portalJoined = true;
-      portal(w, page);
+      LAB.navigate(w, 'https://goedu.kr');
       event('portal-join');
     };
   }

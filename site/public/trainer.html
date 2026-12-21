@@ -1607,7 +1607,7 @@ function startStage(idx) {
   GAME.stage = S; GAME.stageIdx = idx; GAME.si = 0; GAME.practice = null;
   GAME.hintUsed = GAME.hintSkip = GAME.realFail = GAME.realSkip = false;
   showScreen('play');
-  $('#tb-stage').textContent = `${idx + 1}. ${S.name}`;
+  $('#tb-stage').textContent = S.name;
   $('#tb-stage').style.background = S.color;
   setupBoard();
   S.init();
@@ -3092,19 +3092,19 @@ const oldRenderButtons=renderButtons;
 renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-hint');if(b)b.textContent='산현냥이의 힌트 보기';};
 </script>
 <link rel="stylesheet" href="lab-core.css">
-<link rel="stylesheet" href="lab-browser.css">
-<link rel="stylesheet" href="lab-services.css">
+<link rel="stylesheet" href="lab-browser.css?v=9">
+<link rel="stylesheet" href="lab-services.css?v=9">
 <script src="lab-core.js?v=8"></script>
-<script src="lab-browser.js?v=keys6"></script>
-<script src="lab-services.js"></script>
-<script src="lab-stages.js?v=8"></script>
+<script src="lab-browser.js?v=9"></script>
+<script src="lab-services.js?v=9"></script>
+<script src="lab-stages.js?v=9"></script>
 <script>
 </script>
 <link rel="stylesheet" href="coach.css?v=keys5">
 <script src="coach.js?v=keys7"></script>
 <script src="capture.js?v=keys5"></script>
-<script src="reviews.js?v=8"></script>
-<script src="practice.js?v=8"></script>
+<script src="reviews.js?v=9"></script>
+<script src="practice.js?v=9"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

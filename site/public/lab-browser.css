@@ -70,3 +70,43 @@
   .lab-web .lab-result>a{font-size:18px}
 }
 @media(max-width:580px){.lab-web .lab-login-layout{grid-template-columns:1fr;gap:12px}}
+
+/* The portal scales inside the simulated Chrome viewport. */
+.lab-web:has(.edu-portal){container-type:size}
+.edu-portal{display:grid;grid-template-columns:23% minmax(0,1fr);min-height:100%;word-break:keep-all;letter-spacing:-.035em;font-size:clamp(12px,1.65cqw,17px)}
+.edu-side{display:flex;flex-direction:column;color:white;background:#356dd4}
+.edu-side button{background:none;border:0;border-radius:0;border-bottom:1px solid #2a5eb9;color:white;text-align:left;font-weight:600;padding:clamp(7px,2.2cqh,18px) 6%;display:flex;align-items:center;justify-content:space-between}
+.lab-chrome .edu-side button:hover:not(:disabled){background:#174da5}
+.edu-side button[data-info]::after,.edu-side [data-lab=join-menu]::after{content:"";width:.52em;height:.52em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.edu-side .edu-logo{padding:clamp(12px,4cqh,32px) 4%;justify-content:center;gap:3%;font-size:.78em;line-height:1.45;letter-spacing:-.04em}
+.edu-logo svg{width:20%;flex:none}
+.edu-logo strong{display:block;font-size:1.08em}
+.edu-access{background:#698bdd;padding:clamp(7px,2cqh,18px) 6%}
+.edu-access p{font-size:.85em;margin:3px 0 9px}
+.edu-access button{border:1px solid white;width:100%;justify-content:center;padding:4px;gap:5px;font-size:.95em}
+.edu-access svg{width:1em}
+.edu-foot{margin-top:auto;background:linear-gradient(145deg,#123c78,#0b2b60);height:18cqh;display:grid;place-content:center;text-align:center;color:#b7d4ff;font-size:clamp(30px,7cqh,66px);line-height:1}
+.edu-foot span{font-size:12px}
+.edu-content{position:relative;min-width:0}
+.edu-banner{min-height:100%;padding:5cqh 3.5% 0;color:#505050;background:url(assets/cloud-school.svg) right bottom/46% auto no-repeat,radial-gradient(ellipse 118% 95% at 52% -8%, transparent 90%,white 91%) 50% 100%/100% 100% no-repeat,linear-gradient(#e2edef,#edf3f6)}
+.edu-dots{display:flex;align-items:center;gap:5px;font-size:.9em}
+.edu-dots i{background:#356dd4;width:2.6em;height:.85em;border-radius:1em}
+.edu-banner h1{font-size:clamp(14px,1.92cqw,26px);font-weight:400;line-height:1.65;margin:6cqh 0}
+.edu-banner strong,.edu-banner h1 b{display:block;font-size:1.08em}
+.edu-banner strong{color:#306ad4;letter-spacing:-.05em}
+.edu-banner button{border-radius:3em;border:1.5px solid #555;background:white;padding:.55em 3em;font-size:.96em}
+.edu-services{position:absolute;left:4%;bottom:3%;color:#1e262d}
+.edu-services div{display:flex;gap:2cqw;margin-top:1cqh}
+.edu-services span{width:8.5cqw;aspect-ratio:1;border-radius:50%;display:grid;place-content:center;text-align:center;background:#494b50;color:white;font:600 clamp(8px,1cqw,12px)/1.1 Arial}
+.edu-info:empty{display:none}
+.edu-info:not(:empty){position:absolute;inset:auto 4% 0;padding:12px;border-radius:8px;background:#153f80;color:white}
+.edu-content .lab-join{padding:clamp(10px,4cqh,32px) 6%}
+.edu-content .lab-join h2{margin:0 0 3cqh;border-bottom:2px solid #316ad3;padding-bottom:8px}
+.lab-join small{color:#285bb7;font-size:.7em}
+.edu-content .lab-join input{margin-bottom:0}
+.edu-content .lab-join .lab-check{margin:2cqh 0}
+@container (height < 390px){.edu-foot{display:none}.edu-banner h1{margin:4cqh 0}.edu-services span{width:7cqw}.edu-banner{background-size:min(46%,69cqh) auto,100%,100%}}
+@container (width < 540px){.edu-portal{grid-template-columns:29% 1fr}.edu-logo svg,.edu-services div,.edu-dots{display:none}.edu-services{max-width:48%}.edu-banner h1{line-height:1.4;margin:3cqh 0}.edu-banner button{padding:.4em 1.4em}.edu-side .edu-logo{font-size:11px}.edu-content .lab-join{padding:10px}.edu-content .lab-join button{padding:6px}}
+
+
+@container (height < 335px){.edu-access p,.edu-dots{display:none}.edu-banner h1{font-size:14px;line-height:1.4;margin:0 0 4cqh}.edu-services div{display:none}.edu-banner{background-size:auto 42%,100%,100%}.edu-side .edu-logo{padding:7px 4%}}

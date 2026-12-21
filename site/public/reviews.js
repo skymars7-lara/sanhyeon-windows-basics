@@ -9,8 +9,6 @@ const reviews=[
   task('마지막 배달','문서 폴더의 <b>산현중_연습과제.txt</b>를 <b>teacher@example.invalid</b>에 첨부해 보내고 로그아웃하세요.','편지쓰기 → 주소·제목·내용 입력 → 파일 첨부 → 보내기 → 계정 → 로그아웃',web('mail.google.com'),(t,d)=>t==='lab'&&d.action==='logout'&&LAB.state.lastSent?.attachments.some(a=>a.id==='lab-report'),'과제 전송과 공용 노트북 정리까지 마쳤어요.'),
   task('시작 메뉴 탐험','시작 메뉴에서 <b>파일 탐색기</b>를 검색해 실행해 보세요.','시작 버튼을 누르고 파일 탐색기를 입력한 뒤 결과를 클릭해요.',null,labAction('app-launch',d=>d.app==='explorer'&&d.query.replaceAll(' ','')==='파일탐색기'),'검색으로 원하는 앱을 찾았어요.'),
   task('메모를 남겨요','열린 문서에 <b>오늘의 기록</b>을 입력하고 저장하세요.','메모장 글자 칸을 누르고 입력한 뒤 Ctrl+S를 눌러요.',()=>openNode('lab-report'),(t,d)=>t==='save'&&d.id==='lab-report'&&d.content.includes('오늘의 기록'),'저장한 글은 파일에 남아요.'),
-  task('새 탭으로 이동','새 탭을 열고 <b>goedu.kr</b>로 이동하세요.','＋를 누른 뒤 주소창에 주소를 입력하고 Enter를 눌러요.',web('google.com'),labAction('navigate',d=>LAB.browserWindow().chrome.active>0&&LAB.browserHelpers.host(d.url)==='goedu.kr'),'첫 페이지를 남긴 채 다른 사이트를 열었어요.'),
-  task('광고와 안내 구별하기','<b>산현중 도서관</b>을 검색하고 학교 공식 안내를 찾아 여세요.','광고 표시와 결과 아래의 출처 주소를 살펴보세요.',web('google.com'),labAction('open-result',d=>LAB.browserHelpers.host(d.url)==='school.example.invalid'&&/산현중.*도서관/.test(LAB.state.searchText)),'제목과 출처를 모두 확인했어요.'),
   task('내 아이디로 들어가기','화면에 적힌 연습 ID와 PW만 사용해 로그인하세요.','이메일 주소 전체가 ID예요. 비밀번호는 대소문자를 구분해요.',web('accounts.google.com'),labAction('login'),'가입한 계정에 다시 들어가는 것이 로그인이에요.'),
   task('다음 사람을 위해','공용 노트북을 돌려주기 전에 Gmail에서 로그아웃하세요.','오른쪽 위 계정 버튼을 눌러 로그아웃을 찾아요.',web('mail.google.com'),labAction('logout'),'창을 닫기 전에 계정에서 나왔어요.'),
   task('내려받은 파일 찾기','학교 안내에서 연습과제를 내려받고 그 파일을 열어 보세요.','다운로드를 누르고 탐색기에서 다운로드 폴더를 찾아요.',web('school.example.invalid/library'),(t,d)=>t==='open'&&!!LAB.state.lastDownloadId&&d.id===LAB.state.lastDownloadId,'다운로드한 파일의 위치를 찾았어요.'),
@@ -66,7 +64,7 @@ const editSet=[
 ];
 function reviewStep(problem,i){
   return {...problem,review:true,lang:i===3,lv:'real',allowHint:true,setup(){
-    setupBoard();LAB.seed({signedIn:i!==9});problem.setup?.();
+    setupBoard();LAB.seed({signedIn:i!==7});problem.setup?.();
   }};
 }
 STAGES.forEach((stage,i)=>{
@@ -233,26 +231,19 @@ function prepareStep(stage,i){
         }
       }
       break;
-    case 7:{
-      const w=i===1?LAB.startBrowser('newtab'):browse('goedu.kr');
-      if(i>=3)LAB.webTarget('[data-lab=tab-new]').click();
-      if(i===4)LAB.navigate(w,'https://google.com');
-      break;
-    }
-    case 8:browse(i===1?'www.google.com/search?q=산현중+도서관':'school.example.invalid/library');break;
-    case 9:state.portalJoined=i===2;browse('goedu.kr');break;
-    case 10:
+    case 7:state.portalJoined=i===3;browse(i===2?'goedu.kr/join':'goedu.kr');break;
+    case 8:
       state.signedIn=i<3;
       browse('accounts.google.com');
       if(i===2)LAB.webTarget('[data-lab=account-open]').click();
       break;
-    case 11:
+    case 9:
       LAB.download('산현중_연습과제.txt','산현중 도서관 이용 안내');
       if(i===2)openExplorer('down');
       break;
-    case 12:prepareMail(i);break;
-    case 13:prepareMail(i,'lab-report');break;
-    case 14:
+    case 10:prepareMail(i);break;
+    case 11:prepareMail(i,'lab-report');break;
+    case 12:
       state.assignmentOpened=true;
       if(i>=2){
         const file=LAB.download('과제양식.txt','이름: ');
@@ -261,12 +252,12 @@ function prepareStep(stage,i){
       }
       browse('classroom.google.com');
       break;
-    case 15:
+    case 13:
       state.driveFiles=[{id:'lab-report',name:N('lab-report').name}];
       browse('drive.google.com');
       if(i===3)LAB.webTarget('[data-drive-share]').click();
       break;
-    case 16:openWin('settings',{max:true});break;
+    case 14:openWin('settings',{max:true});break;
   }
 }
 

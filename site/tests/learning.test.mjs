@@ -5,9 +5,10 @@ import vm from 'node:vm';
 import {lessons} from '../src/lessons.js';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 
-test('all 17 freely selected lessons use distinct virtual desktop stages',()=>{
-  assert.deepEqual(lessons.map(l=>l.id),Array.from({length:17},(_,i)=>i+1));
-  assert.deepEqual([...lessons.map(l=>l.simulator)].sort((a,b)=>a-b),Array.from({length:17},(_,i)=>i));
+test('all 15 freely selected lessons use distinct virtual desktop stages',()=>{
+  assert.deepEqual(lessons.map(l=>l.id),[1,2,3,4,5,6,9,10,11,12,13,14,15,16,17]);
+  assert.deepEqual(lessons.map(l=>l.number),Array.from({length:15},(_,i)=>i+1));
+  assert.deepEqual([...lessons.map(l=>l.simulator)].sort((a,b)=>a-b),Array.from({length:15},(_,i)=>i));
   for(const lesson of lessons){assert.ok(lesson.title&&lesson.group&&lesson.desc&&lesson.badge);assert.equal(lesson.steps,undefined);}
 });
 
@@ -29,7 +30,9 @@ test('new missions detect actual operations and added stages have working entry 
   const context=vm.createContext({LAB:{},WM:{},STAGES:Array.from({length:5},()=>({steps:[{checklist:originalTasks}]})),document:{querySelector(){return null;}}});
   vm.runInContext(read('../public/lab-stages.js'),context);
   const stages=context.STAGES;
-  assert.equal(stages.length,17);
+  assert.equal(stages.length,15);
+  assert.equal(stages[7].id,'lab-account');
+  assert.equal(stages[10].id,'lab-mail');
   assert.equal(stages[4].steps.length,10);
   assert.equal(stages[4].steps[0].check(),true);
   assert.equal(stages[4].steps[1].check(),false);
@@ -40,7 +43,7 @@ test('new missions detect actual operations and added stages have working entry 
   const search=stages[5].steps.at(-1);
   assert.equal(search.on('lab',{action:'app-launch',app:'notepad',query:'메모장'}),true);
   assert.equal(search.on('lab',{action:'app-launch',app:'notepad',query:''}),false);
-  const attach=stages[13].steps.find(s=>s.title==='파일 선택 창에서 찾기');
+  const attach=stages[11].steps.find(s=>s.title==='파일 선택 창에서 찾기');
   assert.equal(attach.on('lab',{action:'mail-attach',id:'lab-report'}),true);
   assert.equal(attach.on('lab',{action:'mail-attach',id:'wrong-file'}),false);
 });
@@ -61,7 +64,7 @@ test('each unit has a hands-on review and repeated success only awards three sta
   }
   assert.equal(STAGES[1].steps.length,12);
 
-  GAME.stage=STAGES[15];GAME.step=GAME.stage.steps[0];
+  GAME.stage=STAGES[13];GAME.step=GAME.stage.steps[0];
   const share={action:'share',fileId:'lab-report',audience:'specific'};
   assert.equal(GAME.step.on('lab',{...share,role:'editor'}),false);
   assert.equal(GAME.step.on('lab',{...share,role:'viewer'}),true);
@@ -96,11 +99,11 @@ function loadBank(){
   });
   return vm.runInContext([definitions,read('../public/lab-stages.js'),read('../public/coach.js'),read('../public/capture.js'),read('../public/reviews.js'),read('../public/practice.js'),'STAGES'].join('\n'),context);
 }
-test('95 graded exercises and 33 mixed questions cover all units',()=>{
+test('85 graded exercises and 33 mixed questions cover all units',()=>{
   const stages=loadBank();
-  const pool=stages.slice(0,17).map(s=>s.steps.filter(q=>q.review));
-  const exam=stages[17].steps;
-  assert.equal(pool.flat().length,95);
+  const pool=stages.slice(0,-1).map(s=>s.steps.filter(q=>q.review));
+  const exam=stages.at(-1).steps;
+  assert.equal(pool.flat().length,85);
   assert.equal(exam.length,33);
   assert.equal(new Set(exam).size,33);
   pool.forEach((qs,i)=>{

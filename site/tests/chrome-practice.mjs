@@ -1,4 +1,5 @@
 // Run against a locally served trainer with Chrome. Native OS shortcuts are checked separately.
+import {lessons} from '../src/lessons.js';
 import {spawn} from 'node:child_process';
 import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -107,8 +108,6 @@ const rename=(s,name)=>flow(s,()=>key('F2'),turn,()=>submit('.ren',name));
 const saveAs=name=>flow('[data-m=file]',tid('hwp-saveas'),turn,()=>fill('.sa-name',name),tid('sa-save'));
 const restore=id=>flow(nav('trash'),()=>right(file(id)),tid('m-restore'));
 const cutTo=(id,folder,...path)=>flow(file(id),press('x'),nav(folder),...path,press('v'),()=>wait(180));
-const search=()=>submit(lab('search'),'산현중 도서관 이용 시간');
-const official=lab('official-result'),source=lab('source-copy');
 const joinAccount=flow(()=>fill(lab('join-name'),'산현냥이'),lab('join-agree'),lab('join-submit'));
 const accountLink='[data-url="https://accounts.google.com"]';
 const login=flow(()=>fill(lab('login-email'),'practice@example.invalid'),()=>fill(lab('login-password'),'Hello123!'),lab('login-submit'));
@@ -139,16 +138,14 @@ const review={
 1:[flow(ta,press('a'),press('c')),flow(()=>select('과학'),press('c')),flow(()=>select('도서관'),menu('copy')),flow(ta,end,press('v')),flow(()=>select('★'),press('v')),flow(()=>select('임시'),press('x')),flow(()=>select('취소'),menu('cut')),flow(()=>select('산현중'),press('c'),end,press('v')),flow(()=>select('실천'),press('x'),end,press('v')),flow(()=>select('독서록'),press('x'),end,press('v')),menu('save'),flow(ta,press('s'))],
 2:[rename(file('lab-report'),'복습.txt'),newFolder('수행평가'),flow(nav('down'),cutTo('letter','docs')),flow(nav('down'),file('game'),()=>key('Delete')),restore('diary')],
 6:[flow(edit('오늘의 기록'),press('s')),openFile('lab-report'),edit('나는 컴퓨터를 배운다.'),flow(edit('과학'),menu('save')),flow(edit('국어'),press('s'))],
-7:[flow(lab('tab-new'),address('goedu.kr')),address('goedu.kr'),lab('tab-new'),lab('back'),'.lab-tab.active [data-close-tab]'],
-8:[flow(search,official),search,official,source,flow(search,official,source)],
-9:[login,address('goedu.kr'),joinAccount,accountLink,flow(joinAccount,accountLink,login)],
-10:[logout,login,account,cap('close'),flow(logout,cap('close'))],
-11:[flow(lab('download'),downloads,()=>dbl(icon('산현중_연습과제.txt'))),lab('download'),downloads,flow(icon('메모.txt'),press('x'),nav('docs'),press('v'),()=>wait(180)),drive],
-12:[flow(message,act('mail-reply'),mail('body','준비했습니다'),send),to,subject,send,sent],
-13:[flow(message,act('mail-download')),flow(to,subject,body),attach,send,flow(compose,to,subject,body,attach,send)],
-14:[flow(assign,pick(act('assignment-attach')),upload,handIn),act('assignment-sample'),pick(act('assignment-attach'),'down','sample'),upload,handIn],
-15:[flow(drive,share,viewer),drive,'[data-drive-file]',share,viewer],
-16:[sound,app('설정','settings'),sound,wifi,size],
+7:[login,address('goedu.kr'),joinAccount,accountLink,flow(lab('join-menu'),joinAccount,accountLink,login)],
+8:[logout,login,account,cap('close'),flow(logout,cap('close'))],
+9:[flow(lab('download'),downloads,()=>dbl(icon('산현중_연습과제.txt'))),lab('download'),downloads,flow(icon('메모.txt'),press('x'),nav('docs'),press('v'),()=>wait(180)),drive],
+10:[flow(message,act('mail-reply'),mail('body','준비했습니다'),send),to,subject,send,sent],
+11:[flow(message,act('mail-download')),flow(to,subject,body),attach,send,flow(compose,to,subject,body,attach,send)],
+12:[flow(assign,pick(act('assignment-attach')),upload,handIn),act('assignment-sample'),pick(act('assignment-attach'),'down','sample'),upload,handIn],
+13:[flow(drive,share,viewer),drive,'[data-drive-file]',share,viewer],
+14:[sound,app('설정','settings'),sound,wifi,size],
 4:[flow(compose,to,subject,body,attach,send,logout),flow(tb('explorer'),nav('docs'),newFolder('최종과제')),cutTo('pres','docs',()=>dbl(icon('최종과제'))),flow(openFile('pres'),edit('끝!'),press('s')),flow(to,subject,body,pick(act('mail-attach'),'docs','pres'),send)]
 };
 const wheel=(selector,modifiers,deltaY,n)=>async()=>{
@@ -178,16 +175,14 @@ const guides={
     flow(nav('docs'),openFile('intro'),edit('저는 학생입니다.'),saveAs('자기소개_최종')),
     flow(tb('explorer'),nav('pics'),newFolder('체험학습'),nav('down'),cutTo('cat','pics',()=>dbl(icon('체험학습'))),nav('down'),deleteItem('ad'))],
   6:[openFile('lab-report'),edit('나는 컴퓨터를 배운다.'),flow(ta,press('s')),openFile('lab-report')],
-  7:[tb('chrome'),address('goedu.kr'),lab('tab-new'),address('google.com'),lab('back'),'.lab-tab.active [data-close-tab]'],
-  8:[search,official,source],
-  9:[address('goedu.kr'),joinAccount,accountLink],
-  10:[login,account,'.lab-profile '+lab('logout'),cap('close')],
-  11:[lab('download'),downloads,()=>dbl(icon('산현중_연습과제.txt'))],
-  12:[compose,to,subject,body,send,sent],
-  13:[compose,flow(to,subject,body),attach,send,sent],
-  14:[assign,...review[14].slice(1)],
-  15:review[15].slice(1),
-  16:review[16].slice(1),
+  7:[address('goedu.kr'),lab('join-open'),joinAccount,accountLink],
+  8:[login,account,'.lab-profile '+lab('logout'),cap('close')],
+  9:[lab('download'),downloads,()=>dbl(icon('산현중_연습과제.txt'))],
+  10:[compose,to,subject,body,send,sent],
+  11:[compose,flow(to,subject,body),attach,send,sent],
+  12:[assign,...review[12].slice(1)],
+  13:review[13].slice(1),
+  14:review[14].slice(1),
   4:[review[4][1],flow(nav('down'),review[4][2]),review[4][3],flow(cap('close'),restore('p1')),flow(nav('down'),deleteItem('sus')),cap('close'),compose,review[4][4],sent,logout]
 };
 if(process.argv[2]==='jump'){
@@ -207,13 +202,13 @@ async function wrongAnswers(){
     [1,8,flow(()=>select('실천'),press('c'),end,press('v'))],
     [1,10,flow(ta,press('s'))],[1,11,menu('save')],
     [2,0,rename(file('lab-report'),'다른이름.txt')],
-    [6,3,flow(edit('과학'),press('s'))],[7,0,address('goedu.kr')],
-    [8,0,search],[9,0,flow(()=>fill(lab('login-email'),'practice@example.invalid'),()=>fill(lab('login-password'),'incorrect'),lab('login-submit'))],
-    [10,0,cap('close')],[11,0,lab('download')],[12,0,flow(message,act('mail-reply'),mail('body','확인'),send)],
-    [13,4,flow(compose,to,subject,mail('body','확인'),attach,send)],
-    [14,0,flow(assign,pick(act('assignment-attach')),upload)],
-    [15,0,flow(drive,share,()=>field('[data-share-role]','editor'),viewer)],
-    [16,0,flow(()=>field(lab('volume'),'40'))],
+    [6,3,flow(edit('과학'),press('s'))],
+    [7,0,flow(()=>fill(lab('login-email'),'practice@example.invalid'),()=>fill(lab('login-password'),'incorrect'),lab('login-submit'))],
+    [8,0,cap('close')],[9,0,lab('download')],[10,0,flow(message,act('mail-reply'),mail('body','확인'),send)],
+    [11,4,flow(compose,to,subject,mail('body','확인'),attach,send)],
+    [12,0,flow(assign,pick(act('assignment-attach')),upload)],
+    [13,0,flow(drive,share,()=>field('[data-share-role]','editor'),viewer)],
+    [14,0,flow(()=>field(lab('volume'),'40'))],
     [4,4,flow(to,subject,mail('body','확인'),pick(act('mail-attach'),'docs','pres'),send)]
   ];
   for(const [s,j,action] of cases){
@@ -243,19 +238,19 @@ async function exercise(stage,index,id,action){
 }
 async function main(){
   await open();
-  const units=process.argv.slice(3).length?process.argv.slice(3).map(Number):[5,0,3,1,2,6,7,8,9,10,11,12,13,14,15,16,4];
+  const units=process.argv.slice(3).length?process.argv.slice(3).map(Number):lessons.map(l=>l.simulator);
   const mode=process.argv[2]||'review';
   if(mode==='negative')return wrongAnswers();
   if(mode==='final'){
     // In this throwaway tab, exercise every eligible item in the final trainer, including both final-only items.
-    await js("finalTest.steps=[...STAGES.slice(0,17).flatMap(s=>s.steps.filter(q=>q.review&&!q.os)),...finalQuestions];startStage(17)");
-    const all=await js("finalTest.steps.map(q=>[STAGES.slice(0,17).findIndex(s=>s.steps.includes(q)),STAGES.slice(0,17).flatMap(s=>[s.steps.filter(x=>x.review).indexOf(q)]).find(i=>i>=0)])");
+    await js("finalTest.steps=[...STAGES.slice(0,-1).flatMap(s=>s.steps.filter(q=>q.review&&!q.os)),...finalQuestions];startStage(STAGES.length-1)");
+    const all=await js("finalTest.steps.map(q=>[STAGES.slice(0,-1).findIndex(s=>s.steps.includes(q)),STAGES.slice(0,-1).flatMap(s=>[s.steps.filter(x=>x.review).indexOf(q)]).find(i=>i>=0)])");
     for(const [i,[s,j]] of all.entries()){
       if(i){
         if(await js("GAME.done && GAME.si+1==="+i))await click('#b-next');
         else await js('goToStep('+i+')');
       }
-      await exercise(17,i,'final '+s+'.'+j,s<0?(i===all.length-1?press('s'):press('v')):review[s][j]);
+      await exercise(lessons.length,i,'final '+s+'.'+j,s<0?(i===all.length-1?press('s'):press('v')):review[s][j]);
     }
   }else for(const s of units){
     await js('startStage('+s+')');

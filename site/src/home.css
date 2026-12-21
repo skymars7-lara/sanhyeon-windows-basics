@@ -5,7 +5,7 @@ html,body,#root{height:100%;overflow:hidden}
 .home-menu-heading{flex:none;padding:0 8px}
 .home-menu-heading button{border:0;background:none;padding:0;font-size:.8rem;color:var(--mint);font-weight:700}
 .home-menu-heading h2{font-size:1.6rem;margin:4px 0 0;color:var(--yellow)}
-.home-unit-list{flex:1;min-height:0;display:grid;grid-template-rows:repeat(17,minmax(0,1fr));gap:2px}
+.home-unit-list{flex:1;min-height:0;display:grid;grid-auto-rows:minmax(0,1fr);gap:2px}
 .home-unit-list button{display:flex;align-items:center;gap:9px;min-height:0;width:100%;padding:0 8px;border:1px solid transparent;background:transparent;text-align:left;font-size:.82rem;font-weight:500;white-space:nowrap;line-height:1.2}
 .home-unit-list button span{color:#9b8bb7;font-variant-numeric:tabular-nums;font-size:.76rem}
 .home-unit-list button:hover{background:#2a2041;border-color:#524367}

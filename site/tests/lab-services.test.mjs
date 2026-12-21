@@ -95,6 +95,19 @@ test('mail validates safe recipient, preserves fields through attachment, and se
   assert.match(container.html, /계획 &lt;확인&gt;/);
 });
 
+test('a draft stays in the simulated inbox and can be reopened without sending', async () => {
+  const { LAB, container } = setup('mail.google.com');
+  await container.trigger('[data-action="mail-compose"]');
+  assert.ok(container.querySelector('[data-action="mail-open-message"]'));
+  await container.trigger('[data-mail-subject]', 'input', '컴퓨터 수업 연습');
+  await container.trigger('[data-action="mail-close-draft"]');
+  assert.ok(container.querySelector('[data-mail-resume]'));
+  assert.equal(container.querySelector('[data-mail-form]'), null);
+  await container.trigger('[data-mail-resume]');
+  assert.equal(container.querySelector('[data-mail-subject]').value, '컴퓨터 수업 연습');
+  assert.equal(LAB.state.sent.length, 0);
+});
+
 test('mail opens teacher message, downloads, replies and removes attachment', async () => {
   const { LAB, container, downloads, events, pick } = setup('mail.google.com');
   await container.trigger('[data-action="mail-open-message"]');

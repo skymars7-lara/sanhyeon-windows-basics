@@ -48,28 +48,12 @@ export const lessons = [
     "simulator": 6
   },
   {
-    "id": 7,
-    "title": "Chrome으로 출발",
-    "group": "Chrome과 계정",
-    "desc": "주소창·링크·탭을 구분하기",
-    "badge": "웹 길잡이",
-    "simulator": 7
-  },
-  {
-    "id": 8,
-    "title": "검색과 정보 확인",
-    "group": "Chrome과 계정",
-    "desc": "검색어 고르기와 믿을 만한 자료 찾기",
-    "badge": "정보 탐정",
-    "simulator": 8
-  },
-  {
     "id": 9,
     "title": "계정·ID·PW 알아보기",
     "group": "Chrome과 계정",
     "desc": "goedu.kr 계정과 가입·로그인 구분",
     "badge": "계정 탐험가",
-    "simulator": 9
+    "simulator": 7
   },
   {
     "id": 10,
@@ -77,7 +61,7 @@ export const lessons = [
     "group": "Chrome과 계정",
     "desc": "입력 오류를 고치고 내 계정 지키기",
     "badge": "계정 지킴이",
-    "simulator": 10
+    "simulator": 8
   },
   {
     "id": 11,
@@ -85,7 +69,7 @@ export const lessons = [
     "group": "메일과 과제",
     "desc": "파일을 받고 올리는 방향 구분하기",
     "badge": "파일 운송가",
-    "simulator": 11
+    "simulator": 9
   },
   {
     "id": 12,
@@ -93,7 +77,7 @@ export const lessons = [
     "group": "메일과 과제",
     "desc": "받는 사람·제목·본문 쓰기",
     "badge": "메일 전달자",
-    "simulator": 12
+    "simulator": 10
   },
   {
     "id": 13,
@@ -101,7 +85,7 @@ export const lessons = [
     "group": "메일과 과제",
     "desc": "정확한 파일 선택과 첨부 확인",
     "badge": "첨부 전문가",
-    "simulator": 13
+    "simulator": 11
   },
   {
     "id": 14,
@@ -109,7 +93,7 @@ export const lessons = [
     "group": "메일과 과제",
     "desc": "업로드 다음에 최종 제출 확인하기",
     "badge": "과제 해결사",
-    "simulator": 14
+    "simulator": 12
   },
   {
     "id": 15,
@@ -117,7 +101,7 @@ export const lessons = [
     "group": "메일과 과제",
     "desc": "온라인 저장과 보기·편집 권한",
     "badge": "협력 탐험가",
-    "simulator": 15
+    "simulator": 13
   },
   {
     "id": 16,
@@ -125,7 +109,7 @@ export const lessons = [
     "group": "마무리",
     "desc": "입력·소리·파일 문제를 순서대로",
     "badge": "문제 해결사",
-    "simulator": 16
+    "simulator": 14
   },
   {
     "id": 17,
@@ -135,4 +119,4 @@ export const lessons = [
     "badge": "윈도우 탐험가",
     "simulator": 4
   }
-];
+].map((lesson,i)=>({...lesson,number:i+1}));

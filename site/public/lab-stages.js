@@ -12,7 +12,6 @@ const labAction=(action,test=()=>true)=>(type,data)=>type==='lab'&&data.action==
 const labGuide=(title,text,action,options={})=>Object.assign({lv:'guide',title,text,on:labAction(action),learn:'직접 조작해서 해냈어요. 다음 미션도 도전해 봐요.'},options);
 const labStage=(id,name,steps,extra={})=>Object.assign({id,name,color:'var(--mint)',icon:'',time:'내 속도로 연습',desc:'가상 윈도우 직접 실습',real:['이 화면에서 연습한 뒤 실제 노트북에서도 선생님 안내에 따라 해 보세요.'],init(){LAB.seed();},steps},extra);
 const startTarget=()=>$('#tb-center [data-tb=start]');
-const chromeTarget=()=>$('#tb-center [data-tb=chrome]');
 const draftReady=()=>{const d=LAB.state.mailDraft;return d&&d.recipient.trim().toLowerCase()==='teacher@example.invalid'&&d.subject.trim()&&d.body.trim().length>=10;};
 
 
@@ -31,23 +30,11 @@ STAGES.push(
     {lv:'guide',title:'Ctrl+S로 저장',text:'메모장 안을 한 번 클릭한 뒤 <b>Ctrl+S</b>를 눌러 저장하세요.',target:()=>winByFile('lab-report')?.ta,on:(t,d)=>t==='save'&&d.how==='key'&&d.id==='lab-report'&&d.content.includes('나는 컴퓨터를 배운다.'),learn:'창에 보이는 글과 파일에 저장한 내용은 다를 수 있어요. 저장을 확인해요.'},
     {lv:'guide',title:'닫았다 다시 열어 확인',text:'파일을 다시 열어 보세요. <b>산현중_연습과제.txt</b>를 더블클릭하면 저장한 문장이 남아 있어요.',setup(){const w=winByFile('lab-report');if(w)closeWin(w,true);const e=exWin();if(!e)openExplorer('docs');},target:()=>guideTo('lab-report'),on:(t,d)=>t==='open'&&d.id==='lab-report'&&N('lab-report').content.includes('나는 컴퓨터를 배운다.'),learn:'저장한 파일을 다시 열어 결과까지 확인했어요.'}
   ]),
-  labStage('lab-chrome','Chrome으로 출발',[
-    {lv:'guide',title:'Chrome 실행하기',text:'작업 표시줄의 <b>Google Chrome</b> 아이콘을 클릭하세요.',target:chromeTarget,on:(t,d)=>t==='open-win'&&d.app==='chrome',learn:'Chrome은 웹사이트를 사용하는 브라우저예요.'},
-    labGuide('주소창에 사이트 주소 입력','Chrome 위쪽의 주소창에 <b>goedu.kr</b>을 입력하고 <b>Enter</b> 또는 <b>이동</b>을 누르세요.','navigate',{setup(){const w=LAB.browserWindow();if(w&&!w.max)toggleMax(w);},target:()=>LAB.webTarget('[data-lab=address]'),on:labAction('navigate',d=>LAB.browserHelpers.host(d.url)==='goedu.kr'),learn:'검색 결과를 고르는 대신 주소창에 주소를 직접 입력했어요.'}),
-    labGuide('새 탭 열기','탭 줄의 <b>＋</b>를 눌러 새 탭을 하나 여세요.','tab-open',{target:()=>LAB.webTarget('[data-lab=tab-new]')}),
-    labGuide('다른 페이지로 이동','새 탭 주소창에 <b>google.com</b>을 입력하고 이동하세요.','navigate',{target:()=>LAB.webTarget('[data-lab=address]'),on:labAction('navigate',d=>LAB.browserHelpers.host(d.url)==='google.com')}),
-    labGuide('뒤로 가기','Chrome 주소창 왼쪽의 <b>뒤로</b> 버튼을 눌러 이전 페이지로 돌아오세요.','back',{target:()=>LAB.webTarget('[data-lab=back]')}),
-    labGuide('탭 하나 닫기','현재 탭 옆의 <b>×</b>를 눌러 탭 하나를 닫으세요. 창 전체의 닫기와 구분해요.','tab-close',{target:()=>LAB.webTarget('[data-close-tab]'),on:labAction('tab-close',d=>d.count>=1)})
-  ]),
-  labStage('lab-search','검색과 정보 확인',[
-    labGuide('검색어 직접 입력하기','Google 검색 칸에 <b>산현중 도서관 이용 시간</b>을 입력해 검색하세요.','search',{setup(){LAB.startBrowser('https://www.google.com');},target:()=>LAB.webTarget('[data-lab=search]'),on:labAction('search',d=>d.query.includes('산현중')&&d.query.includes('도서관'))}),
-    labGuide('공식 안내 열기','검색 결과의 주소와 <b>광고</b> 표시를 살펴보세요. <b>가상 학교 공식 안내</b>의 도서관 이용 안내를 클릭하세요.','open-result',{target:()=>LAB.webTarget('[data-lab=official-result]'),on:labAction('open-result',()=>!!LAB.state.selectedOfficial),learn:'결과의 제목뿐 아니라 어디에서 제공한 정보인지 확인했어요.'}),
-    labGuide('출처 주소 기록하기','학교 안내에서 <b>출처 주소 복사</b>를 눌러 자료의 출처를 기록하세요.','copy-source',{target:()=>LAB.webTarget('[data-lab=source-copy]'),learn:'다른 사람의 자료를 활용할 때는 이용 조건과 출처를 확인해요.'})
-  ]),
   labStage('lab-account','계정·ID·PW 알아보기',[
     labGuide('가입 사이트 찾아가기','Chrome 주소창에 <b>goedu.kr</b>을 입력해 교육용 계정 사이트를 여세요.','navigate',{setup(){LAB.startBrowser('newtab');},target:()=>LAB.webTarget('[data-lab=address]'),on:labAction('navigate',d=>LAB.browserHelpers.host(d.url)==='goedu.kr')}),
+    labGuide('회원가입 찾기','처음이라면 새 계정이 필요해요. 가운데 흰색 <b>회원가입</b>이나 왼쪽 파란 메뉴의 <b>회원가입</b>을 눌러 봐요.','navigate',{target:()=>LAB.webTarget('[data-lab=join-open]'),on:labAction('navigate',d=>d.url==='https://goedu.kr/join'),learn:'회원가입은 처음 계정을 만들 때, 로그인은 이미 만든 계정으로 들어갈 때 눌러요.'}),
     labGuide('연습 계정 만들기','<b>ID(아이디)</b>는 나를 구분하는 이름, <b>PW(패스워드)</b>는 비밀암호예요. <b>연습용 닉네임</b>을 쓰고 안내를 확인한 뒤 <b>Google Workspace 연습 가입</b>을 누르세요.','portal-join',{target:()=>LAB.webTarget('[data-lab=join-name]'),learn:'가입은 새 계정을 만드는 일이에요. 실제 학교 계정 가입은 선생님 안내에 따라 해요.'}),
-    labGuide('로그인 화면으로 이동','가입 완료 안내의 <b>연습 계정으로 로그인하기</b>를 클릭하세요. 이미 있는 계정으로 들어가는 것이 로그인이에요.','navigate',{target:()=>LAB.webTarget('[data-url="https://accounts.google.com"]'),on:labAction('navigate',d=>LAB.browserHelpers.host(d.url)==='accounts.google.com'),learn:'회원가입과 로그인의 차이를 직접 해 보며 익혔어요. 실제 학교 Google 계정은 @goedu.kr 전체 주소를 확인해요.'})
+    labGuide('로그인 화면으로 이동','왼쪽 파란 영역의 <b>로그인</b>을 누르세요. 이미 있는 계정으로 들어가는 것이 로그인이에요.','navigate',{target:()=>LAB.webTarget('[data-url="https://accounts.google.com"]'),on:labAction('navigate',d=>LAB.state.portalJoined&&LAB.browserHelpers.host(d.url)==='accounts.google.com'),learn:'회원가입과 로그인의 차이를 직접 해 보며 익혔어요. 실제 학교 Google 계정은 @goedu.kr 전체 주소를 확인해요.'})
   ]),
   labStage('lab-login','안전하게 로그인',[
     labGuide('연습 계정으로 로그인','화면에 표시된 가짜 계정 <b>practice@example.invalid</b>, 연습 비밀번호 <b>Hello123!</b>를 입력해 로그인하세요. 실제 비밀번호는 입력하지 마세요.','login',{setup(){LAB.startBrowser('https://accounts.google.com');},target:()=>LAB.webTarget('[data-lab=login-email]'),learn:'ID와 비밀번호를 각 칸에 입력했어요. 틀리면 한/영, 대문자, 공백을 살펴봐요.'}),
@@ -61,7 +48,7 @@ STAGES.push(
     {lv:'guide',title:'받은 파일 열기',text:'다운로드 폴더의 <b>산현중_연습과제.txt</b>를 더블클릭해 여세요.',target:()=>guideTo(LAB.state.lastDownloadId),on:(t,d)=>t==='open'&&d.id===LAB.state.lastDownloadId,learn:'다운로드한 파일을 직접 찾아 열었어요. 업로드 연습은 첨부와 과제 단원에서 이어져요.'}
   ]),
   labStage('lab-mail','Gmail로 첫 편지',[
-    labGuide('새 메일 쓰기','가상 Gmail의 <b>편지쓰기</b>를 클릭하세요.','mail-compose',{setup(){LAB.startBrowser('https://mail.google.com');},target:()=>LAB.webTarget('[data-action=mail-compose]')}),
+    labGuide('새 메일 쓰기','Gmail 왼쪽 위에서 연필 모양의 <b>편지쓰기</b>를 눌러 봐요. 오른쪽 아래에 새 메일 창이 열려요.','mail-compose',{setup(){LAB.startBrowser('https://mail.google.com');},target:()=>LAB.webTarget('[data-action=mail-compose]')}),
     {lv:'guide',title:'받는 사람 입력',text:'<b>받는 사람</b> 칸에 연습 주소 <b>teacher@example.invalid</b>를 입력하세요.',target:()=>LAB.webTarget('[data-mail-recipient]'),check:()=>LAB.state.mailDraft?.recipient.trim().toLowerCase()==='teacher@example.invalid',learn:'이메일 주소는 받는 사람 칸에 정확하게 입력해요.'},
     {lv:'guide',title:'제목 쓰기',text:'<b>제목</b> 칸에 <b>컴퓨터 수업 연습</b>이라고 입력하세요.',target:()=>LAB.webTarget('[data-mail-subject]'),check:()=>LAB.state.mailDraft?.subject.includes('연습'),learn:'제목에는 무엇을 보내는지 드러내요.'},
     {lv:'guide',title:'인사와 용건 쓰기',text:'본문에 <b>선생님 안녕하세요. 컴퓨터 수업 연습입니다.</b>처럼 인사와 용건을 10글자 이상 써 보세요.',target:()=>LAB.webTarget('[data-mail-body]'),check:()=>LAB.state.mailDraft?.body.trim().length>=10,learn:'메일 본문에 필요한 내용을 직접 작성했어요.'},
