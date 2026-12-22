@@ -65,6 +65,9 @@ const essentials=[
 const bank=STAGES.slice(0,-1).map(stage=>shuffle(stage.steps.filter(step=>step.review)));
 STAGES[5].steps.push(essentials[0],essentials[1]);
 STAGES[1].steps.push(essentials[2]);
+// Always assess recovery from the recycle bin.
+const recovery=bank[2].findIndex(q=>q.title==='휴지통에서 복원');
+bank[2].unshift(...bank[2].splice(recovery,1));
 const sample=bank.flatMap((questions,i)=>questions.splice(0,i===1?6:1));
 // Keep all three keyboard tasks outside the random draw so each appears exactly once.
 const shortcutGoals=[

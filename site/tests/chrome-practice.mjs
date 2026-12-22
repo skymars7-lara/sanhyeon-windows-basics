@@ -77,7 +77,7 @@ async function drag(from,to){
 async function key(k,modifiers=0){
   const letter=k.length===1;
   const a={key:letter?k.toLowerCase():k,code:letter?'Key'+k.toUpperCase():k,modifiers,
-    windowsVirtualKeyCode:letter?k.toUpperCase().charCodeAt(0):({Enter:13,Delete:46,F2:113,F5:116,End:35,Home:36,Escape:27})[k]};
+    windowsVirtualKeyCode:letter?k.toUpperCase().charCodeAt(0):({Enter:13,Delete:46,F2:113,F5:116,End:35,Home:36,Escape:27,Backspace:8,Tab:9,ArrowLeft:37,ArrowRight:39})[k]};
   await call('Input.dispatchKeyEvent',{type:'rawKeyDown',...a});
   if(k==='Enter')await call('Input.dispatchKeyEvent',{type:'char',...a,text:'\r'});
   await call('Input.dispatchKeyEvent',{type:'keyUp',...a});
@@ -103,7 +103,7 @@ const edit=text=>flow(ta,end,()=>insert(text));
 const menu=cmd=>flow('[data-note='+(cmd==='save'?'file':'edit')+']',tid('note-'+cmd));
 const turn=()=>wait(100);
 const newFolder=name=>flow('[data-cmd=new]',tid('new-folder'),turn,()=>submit('.ren',name));
-const rename=(s,name)=>flow(s,()=>key('F2'),turn,()=>submit('.ren',name));
+const rename=(s,name)=>flow(s,()=>wait(700),s+' .nm',turn,()=>submit('.ren',name));
 const saveAs=name=>flow('[data-m=file]',tid('hwp-saveas'),turn,()=>fill('.sa-name',name),tid('sa-save'));
 const restore=id=>flow(nav('trash'),()=>right(file(id)),tid('m-restore'));
 const cutTo=(id,folder,...path)=>flow(file(id),press('x'),nav(folder),...path,press('v'),()=>wait(180));
@@ -168,6 +168,39 @@ if(process.argv[2]==='jump'){
   guides[5][4]=()=>key('F5');
   guides[1][21]=flow(()=>dragPaper('left'),()=>dragPaper('right'));
 }
+const button=(label,scope='.workshop')=>async()=>{
+ const s=await js("(()=>{const b=[...document.querySelectorAll("+quote(scope+" button")+")].find(x=>x.textContent.trim()==="+quote(label)+"&&x.getClientRects().length);if(b)b.dataset.qa='target';return !!b})()");
+ if(!s)throw Error('missing '+label);
+ await click('[data-qa=target]');await js("document.querySelectorAll('[data-qa]').forEach(b=>delete b.dataset.qa)");
+};
+const part=id=>'[data-part='+id+']',f=n=>'.file-list button:nth-child('+n+')';
+const two=flow(f(1),async()=>{const p=await pos(f(3));for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount:1,modifiers:2});});
+const input=v=>()=>fill('.workshop input',v);
+const more='.bar button:last-child',avatar='.avatar',network=flow(lab('wifi'),lab('network-connect'));
+const cases={
+ ports:async()=>{
+   for(let i=0;i<6;i++){
+     const id=await js("document.querySelector('.plug-task').dataset.target");
+     if(!i)await click('[data-port='+(id==='a'?'c':'a')+']');
+     if(await js('GAME.done'))throw Error('premature port pass');
+     await click('[data-port='+id+']');
+   }
+ },hidden:tb('explorer'),boot:lab('power-on'),parts:flow(part('screen'),part('keys'),part('pad')),charge:flow(button('충전기'),part('charge')),usb:flow(button('유선 마우스'),part('usb')),pack:flow(part('usb'),part('charge'),part('screen')),light:()=>field('.workshop input',75),
+ sound:flow(lab('mute'),()=>field(lab('volume'),45)),speaker:()=>field(lab('output'),'스피커'),quiet:lab('mute'),wifi:network,frozen:flow(()=>wait(1900),button('저장')),
+ touch:async()=>{const p=await js("(()=>{const r=document.querySelector('.touch-pad').getBoundingClientRect();return {x:r.right-14,y:r.top+25}})()");await mouse('mouseMoved',p);},scroll:wheel('.scroll-pad',0,220,2),
+ char:()=>select('중'),word:async()=>{const p=await js("(()=>{const e=document.querySelector('.workshop textarea'),r=e.getBoundingClientRect();return {x:r.left+14+parseFloat(getComputedStyle(e).fontSize)*3.3,y:r.top+18};})()");for(const clickCount of [1,2])for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount});},line:flow(ta,press('a')),shift:flow(ta,end,()=>key('ArrowLeft',8),()=>key('ArrowLeft',8)),
+ undo:flow(ta,press('z')),backspace:()=>key('Backspace'),delete:()=>key('Delete'),home:()=>key('Home'),end:()=>key('End'),arrow:()=>key('ArrowRight'),tab:()=>key('Tab'),escape:()=>key('Escape'),
+ caps:flow(...['Caps Lock','C','A','T'].map(x=>button(x))),lang:flow(button('한/영'),button('R'),button('K')),fn:flow(button('Fn'),button('☀ +')),
+ newtab:button('＋'),closeTab:button('×'),reopen:flow(()=>right('.tabs'),button('닫은 탭 다시 열기　Ctrl+Shift+T')),url:()=>submit('.bar input','goedu.kr'),back:button('←'),find:flow(more,button('찾기　Ctrl+F'),()=>fill('.mini-browser section input','컴퓨터실')),
+ zoom:flow(more,button('+'),button('+')),smaller:flow(more,button('−'),button('−'),button('−')),resetZoom:flow(more,button('초기화')),
+ many:two,zip:flow(two,()=>right(f(1)),button('ZIP 파일로 압축')),unzip:flow(()=>right(f(1)),button('모두 추출'),button('추출')),size:flow(()=>right(f(3)),button('속성')),search:flow(input('소풍'),()=>dbl(f(1))),same:button('새 이름으로 저장'),
+ lost:flow(()=>right(file('lost')),tid('m-restore')),download:flow(nav('down'),()=>dbl(icon('안내.txt'))),saveas:saveAs('발표완성'),
+ profile:flow(avatar,button('cat01@goedu.kr')),stranger:flow(avatar,button('로그아웃')),logout:flow(avatar,button('로그아웃')),password:button('저장 안 함'),check:flow(button('한/영 · 가'),button('Caps Lock 켜짐'),input('cat!')),cloud:flow(button('내 드라이브'),button('파일 업로드'),button('과제.txt'))
+};
+for(const id of ['document','media','other'])cases[id]=flow(()=>right(f(2)),button('속성'));
+for(const [id,value] of Object.entries({insert:'산현중학교',replace:'나는 산현중학교 학생입니다.',blank:'첫 줄\n둘째 줄',address:'cat01@goedu.kr',symbols:'!@#%',brackets:'()_?',capital:'Cat 01',newline:'산현중\n1학년'}))cases[id]=()=>fill(ta,value);
+guides[4]=[cases.boot,flow('[data-battery]',network),tb('chrome'),cases.profile,lab('reload'),'.school-board button',flow(split,memoPlace),...guides[4].slice(0,9),null,flow(file('tmp-note'),()=>key('Delete')),cases.logout,...guides[4].slice(9)];
+
 let pass=0,failed=0;
 async function wrongAnswers(){
   const cases=[
@@ -187,7 +220,7 @@ async function wrongAnswers(){
     await wait(120);
     if(await js("GAME.done||GAME.completed.size||document.querySelector('.stars-earned').textContent!=='★ 0'"))throw Error('False positive '+s+'.'+j);
   }
-  await js('startStage(4);goToStep(10)');
+  await js('startStage(4);goToStep(GAME.stage.steps.length-1)');
   for(const wrong of [flow(lab('f4')),flow(lab('alt'),lab('f4'),'.dlg .wb:not(.pri)'),flow(lab('alt'),lab('f4'),()=>field(lab('power-choice'),'restart'),'.dlg .wb.pri'),flow(tb('start'),lab('power-menu'),lab('restart'))]){
     await wrong();await wait(80);
     if(await js('GAME.done||!LAB.state.powered||GAME.completed.size'))throw Error('False shutdown');
@@ -196,6 +229,8 @@ async function wrongAnswers(){
 }
 async function exercise(stage,index,id,action){
   const title=await js("GAME.step.title");
+  const [activity,original]=await js('[GAME.step.id,GAME.step.originalIndex]');
+  action=cases[activity]||(stage===5&&original!==null&&!await js('GAME.step.review')?guides[5][original]:action);
   try{
     if(!await js('GAME.stageIdx==='+stage+'&&GAME.si==='+index))throw Error('wrong step');
     if(!action)throw Error('no action');
@@ -225,7 +260,7 @@ async function main(){
         if(await js("GAME.done && GAME.si+1==="+i))await click('#b-next');
         else await js('goToStep('+i+')');
       }
-      await exercise(lessons.length,i,'final '+s+'.'+j,s<0?[powerKeys,press('s'),press('v')][all.length-1-i]:review[s][j]);
+      await exercise(lessons.length,i,'final '+s+'.'+j,s<0?[powerKeys,press('s'),press('v')][all.length-1-i]:review[s]?.[j]);
     }
   }else for(const s of units){
     await js('startStage('+s+')');
@@ -239,7 +274,7 @@ async function main(){
         if(await js("GAME.done && GAME.si+1==="+i))await click('#b-next');
         else await js('goToStep('+i+')');
       }
-      await exercise(s,i,s+'.'+j,guide?guides[s][j]:review[s][j]);
+      await exercise(s,i,s+'.'+j,guide?guides[s]?.[j]:review[s]?.[j]);
     }
     console.log('stage',s,pass-prev,'/',ids.filter(a=>!a[2]).length);
   }

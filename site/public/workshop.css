@@ -1,0 +1,102 @@
+.workshop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:100%;padding:14px;background:linear-gradient(135deg,#eaf2fe,#f6f9ff);color:#18294b;font:clamp(14px,1.55vw,18px)/1.5 "Malgun Gothic",sans-serif;container-type:inline-size}
+.workshop :is(button,input,textarea),[data-battery]{font:inherit;color:inherit;padding:8px 12px;border:1px solid #b9cbdf;border-radius:7px;background:white;max-width:100%}
+.workshop button,[data-battery]{cursor:pointer}
+.workshop button:hover{background:#d8ebff}
+.workshop :is(.connected,button[aria-pressed=true]),.workshop button:disabled{background:#175ebb;color:white}
+.workshop button:focus-visible,.workshop input:focus,.workshop textarea:focus{outline:3px solid #367fe2}
+.workshop label{display:grid;gap:5px}
+.workshop :is(p,h2){margin:4px 0}
+.workshop .paper,.workshop .mini-browser{background:white;border-radius:13px;box-shadow:0 5px 20px #17377522;width:min(96%,650px);padding:18px;display:grid;gap:10px;position:relative}
+.workshop textarea{width:100%;height:140px;resize:none;user-select:text}
+.workshop .file-list{display:flex;flex-wrap:wrap;gap:6px}
+.workshop .file-list button{flex:1 1 42%;text-align:left}
+.workshop .mini-browser{padding:0;gap:0;min-height:235px}
+.mini-browser .tabs,.mini-browser .bar{display:flex;align-items:center;gap:6px;padding:6px;background:#e1ebfa;border-radius:10px 10px 0 0}
+.mini-browser .tabs span{background:#fff;padding:6px 12px;border-radius:7px}
+.mini-browser .bar{background:white}
+.mini-browser button{padding:3px 10px}
+.mini-browser .bar input{flex:1;min-width:0;border-radius:40px;background:#eef4fc}
+.mini-browser section{padding:16px;border-top:1px solid #c6d4e5}
+.mini-browser .browser-menu{position:absolute;right:6px;top:95px;padding:10px;border-radius:10px;background:white;box-shadow:0 4px 20px #23385444;z-index:1}
+.mini-browser output{margin:0 8px}
+.workshop .avatar{position:absolute;right:12px;top:12px}
+.workshop .laptop{width:min(96%,480px);text-align:center}
+.workshop [data-part=screen],.workshop .light{display:grid;place-content:center;margin:auto;width:85%;height:clamp(92px,21vh,175px);background:linear-gradient(145deg,#194999,#489fe1);border:9px solid #233148;color:white;border-radius:12px 12px 0 0}
+.workshop .light{margin:0;filter:brightness(15%);font-size:24px}
+.workshop .deck{background:#b9c4d4;display:grid;grid-template-columns:18% 1fr 18%;gap:6px;padding:8px;border-radius:6px 6px 18px 18px}
+.workshop .deck button{font-size:clamp(11px,2.9cqw,15px);padding:5px 2px}
+.workshop [data-part=keys]{background:#273548;color:#fff}
+.workshop [data-part=pad]{grid-column:2;width:58%;height:44px;justify-self:center;background:#dce4f0}
+.workshop .pointer-track,.workshop .touch-pad,.workshop .scroll-pad{width:min(96%,380px);border-radius:14px;background:#215aab;color:white;text-align:center}
+.workshop .pointer-track{position:relative;height:70px;font-size:32px}
+.pointer-track b,.pointer-track span{position:absolute;left:0;top:8px}
+.pointer-track span{left:89%;color:#ffdb66}
+.workshop .touch-pad{background:#c9d5e3;color:#344c67;padding:60px 0;touch-action:none;border:2px solid #97a7bd}
+.workshop .scroll-pad{height:170px;overflow:auto;overscroll-behavior:contain}
+.workshop .scroll-pad p{height:167px;display:grid;place-content:center;margin:0}
+@container(width < 480px){.workshop .paper{padding:10px}.workshop .avatar{position:static;justify-self:end}.workshop .paper h2{font-size:16px}.workshop .file-list button{padding:6px}.workshop output{font-size:13px}}
+.mini-browser button:disabled{color:#8393a9;background:#edf3fa;cursor:default}
+.lab-settings nav button{word-break:keep-all}
+
+.port-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,650px)}
+.port-grid button{display:grid;justify-items:center;align-content:center;gap:5px;font-weight:bold;font-size:clamp(12px,2.6cqw,16px);padding:6px 2px}
+.port-grid svg{width:90%;height:clamp(35px,7vh,64px);padding:5px;background:linear-gradient(#ced9e5,#91a5bb);border-radius:6px;fill:#132037;stroke:#eff6ff;stroke-width:3}
+.plug-tip{width:min(100%,650px);min-height:4.5em;word-break:keep-all}
+.plug-task{color:#104a94}
+
+.workshop:has(.file-pane,.mini-browser,.note-paper,.account-page){padding:0;background:white;color:#202124;font:14px/1.5 var(--win)}
+.workshop :is(.file-pane,.mini-browser,.note-paper,.account-page){height:100%;width:100%;border-radius:0;box-shadow:none;position:relative;padding:0;gap:0}
+.workshop .note-paper{grid-template-rows:auto 1fr auto}
+.note-paper>div,.note-paper output{padding:6px 12px;background:#f7f9fc}
+.note-paper output{font-size:12px;border-top:1px solid #ddd}
+.workshop .note-paper textarea{height:100%;border:0;border-radius:0;border-top:1px solid #ddd;font:18px/1.55 'Malgun Gothic',sans-serif;outline:none}
+.workshop .mini-browser{grid-template-rows:auto auto 1fr}
+.mini-browser .tabs{background:#dce5f3;padding:5px 8px 0;border-radius:0}
+.mini-browser .tabs span{border-radius:10px 10px 0 0;min-width:108px}
+.mini-browser .tabs button,.mini-browser .bar button{border:none;background:transparent;font-size:19px}
+.mini-browser .bar input{border:none;background:#edf2fa}
+.mini-browser .bar>span{color:#707787;white-space:nowrap}
+.mini-browser section{padding:6%;background:linear-gradient(#ecf4ff 0 38%,white 38%);overflow:auto}
+.mini-browser h2{color:#134c90}
+.workshop .file-pane{display:grid;grid-template-columns:24% 1fr;grid-template-rows:auto auto 1fr auto;font-size:14px}
+.file-pane header,.command-line,.file-pane footer{grid-column:1/-1;padding:9px 12px;border-bottom:1px solid #e6e8eb}
+.file-pane header{display:flex;align-items:center;gap:8px;background:#f2f5f9}
+.file-pane header b,.file-pane header input{padding:6px 10px;border:0;border-radius:5px;background:white;font-weight:400}
+.file-pane header b{flex:1}.file-pane header input{width:29%}
+.file-pane aside{border-right:1px solid #ddd;line-height:2.5;padding:10px}
+.file-pane aside strong{display:inline-block;width:100%;background:#e6edf7;border-radius:4px}
+.file-pane .file-list{display:block;padding:8px}
+.file-pane .file-list button:not([hidden]){display:flex;align-items:center;gap:9px;width:100%;border:1px solid transparent;padding:5px 8px;border-radius:3px}
+.file-pane button.connected{background:#cce8ff;color:#222;border-color:#99d1ff}
+.file-pane footer{font-size:12px;background:#fafafa}
+.file-pane output:not(:empty),.account-page .profile-menu:not([hidden]){position:absolute;right:6%;top:38%;max-width:74%;padding:12px;border:1px solid #d8dee7;border-radius:10px;background:#f8faff;box-shadow:0 7px 24px #16294330}
+.file-pane output button{padding:6px;border:none;background:transparent}
+.workshop .account-page{display:block;text-align:center;background:#f7faff}
+.account-bar{background:white;padding:9px;border-bottom:1px solid #d6e1ed;display:flex;align-items:center;gap:8px}
+.account-bar span{flex:1;border-radius:22px;background:#eef3fa;padding:6px 14px;text-align:left}
+.account-page .avatar{position:absolute;top:99px;right:15px;background:#236854;color:white;border-radius:50%;border:0;padding:0;width:36px;height:36px}
+.account-page .avatar:hover{background:#164e3c}
+.account-page h2{margin:42px auto 12px}
+.account-page .profile-menu:not([hidden]){top:139px;right:14px;display:grid;gap:6px;background:#e7eef8;border-radius:22px}
+.account-page output:not(:empty){display:inline-block;background:white;margin:12px;padding:16px;border:1px solid #ddd;border-radius:14px}
+.lab-start-apps{grid-template-columns:repeat(3,1fr)}
+.lab-start-apps button{display:grid;justify-items:center;gap:6px;background:transparent;border:none;text-align:center;font-size:13px}
+.lab-settings nav button.selected{background:#e1e8f0;box-shadow:inset 3px 0 #0067c0}
+.lab-setting-page input[type=range]{accent-color:#0067c0}
+#taskbar .tb-right{gap:7px}
+@media(max-width:850px){.tray-icons{display:none}}
+@container(width < 520px){.file-pane header{font-size:12px;padding:5px}.file-pane aside{padding:6px;font-size:12px}.file-pane header b{padding:5px}.mini-browser .bar>span{display:none}}
+
+.account-tabs{background:#dce5f3;text-align:left;padding:4px 7px 0}
+.account-tabs span{display:inline-block;background:white;padding:5px 12px;border-radius:10px 10px 0 0}
+@container(max-width:690px){#taskbar .tbi{width:34px}#taskbar .tb-center{gap:1px}#taskbar .tb-right{gap:4px}}
+@container(max-width:615px){#taskbar .tray-icons{display:none}}
+.lab-start{background:linear-gradient(#f5f9ff,#edf3fc);box-shadow:0 10px 40px #172b4644}
+.lab-start input{border-radius:24px;border-color:#d1d8e0;border-bottom:2px solid #0067c0}
+.lab-start .lab-power-menu:not([hidden]){position:absolute;bottom:74px;right:18px;display:grid;background:#fff;padding:5px;box-shadow:0 3px 15px #172b4630;border:1px solid #ddd;border-radius:8px}
+.lab-start .lab-power-menu button{border:0;padding:9px 20px}
+.lab-start .lab-power-menu button:hover{background:#eaf2ff}
+.lab-boot{background:radial-gradient(ellipse at center,#142940,#060a11);border:9px solid #30363f}
+.lab-boot button{display:grid;place-items:center;color:white;background:transparent;border:none;gap:8px}
+.lab-boot button:before{content:'⏻';display:grid;place-items:center;width:76px;height:76px;background:linear-gradient(#455166,#182330);border:2px solid #86cdff;border-radius:50%;font-size:40px;box-shadow:0 0 14px #67c9ff5c}
+.lab-boot button:hover:before{background:#155e9d}

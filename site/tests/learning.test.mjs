@@ -6,9 +6,9 @@ import {lessons} from '../src/lessons.js';
 const read=path=>readFileSync(new URL(path,import.meta.url),'utf8');
 
 test('six lessons and a standalone final mission use distinct virtual desktop stages',()=>{
-  assert.deepEqual(lessons.map(l=>l.id),[1,2,3,4,5,6,17]);
-  assert.deepEqual(lessons.map(l=>l.number),Array.from({length:7},(_,i)=>i+1));
-  assert.deepEqual([...lessons.map(l=>l.simulator)].sort((a,b)=>a-b),Array.from({length:7},(_,i)=>i));
+  assert.deepEqual(lessons.map(l=>l.id),[1,2,3,4,5,6,19,17]);
+  assert.deepEqual(lessons.map(l=>l.number),Array.from({length:8},(_,i)=>i+1));
+  assert.deepEqual([...lessons.map(l=>l.simulator)].sort((a,b)=>a-b),Array.from({length:8},(_,i)=>i));
   for(const lesson of lessons){assert.ok(lesson.title&&lesson.group&&lesson.desc&&lesson.badge);assert.equal(lesson.steps,undefined);}
 });
 
@@ -27,24 +27,25 @@ test('trainer loads every extension before starting, with no persistent storage'
 
 test('new missions detect actual operations and added stages have working entry points',()=>{
   const stages=loadBank().slice(0,-1);
-  assert.equal(stages.length,7);
+  assert.equal(stages.length,8);
   const mission=stages[4].steps;
-  assert.equal(mission.length,11);
-  assert.equal(mission[0].on('open-win',{app:'explorer'}),true);
-  assert.equal(mission[0].on('open-win',{app:'settings'}),false);
+  assert.equal(mission.length,21);
+  assert.equal(mission[7].on('open-win',{app:'explorer'}),true);
+  assert.equal(mission[7].on('open-win',{app:'settings'}),false);
   assert.ok(mission.every(q=>!q.review&&q.hint));
-  for(const q of stages.flatMap(s=>s.steps))assert.doesNotMatch(q.title,/메일|로그인|Drive|공유/);
+  assert.equal(stages[7].steps.length,35);
+  assert.equal(new Set(stages[7].steps.map(q=>q.id)).size,35);
   for(const stage of stages.slice(5)){
     assert.equal(typeof stage.init,'function');assert.ok(stage.steps.length>=3);
     for(const step of stage.steps){assert.ok(step.title&&step.text);assert.ok(step.on||step.check);assert.equal(step.quiz,undefined);}
   }
-  const search=stages[5].steps[3];
+  const search=stages[5].steps.find(q=>q.originalIndex===3);
   assert.equal(search.on('lab',{action:'app-launch',app:'notepad',query:'메모장'}),true);
   assert.equal(search.on('lab',{action:'app-launch',app:'notepad',query:''}),false);
 });
 
 test('each unit has a hands-on review and repeated success only awards three stars once',()=>{
-  const STAGES=lessons.map(()=>({steps:[]}));
+  const STAGES=Array.from({length:7},()=>({steps:[]}));
   const stars={};
   const GAME={done:false,si:0,completed:new Set()};
   const context={
@@ -87,21 +88,23 @@ function loadBank(){
   const node={append(){},addEventListener(){},prepend(){},insertBefore(){}};
   const context=vm.createContext({
     TARGET_NAMES:[],LAB:{routes:{}},APP:{},WM:{},GAME:{},document:{body:node,createElement:()=>node,addEventListener(){}},
-    $:()=>node,$$:()=>[],renderButtons(){},startStage(){},startStep(){},stepComplete(){},panelTip(){}
+    $:()=>node,$$:()=>[],closeAllWins(){},renderButtons(){},startStage(){},startStep(){},stepComplete(){},panelTip(){}
   });
-  return vm.runInContext([definitions,read('../public/lab-stages.js'),read('../public/coach.js'),read('../public/capture.js'),read('../public/reviews.js'),read('../public/practice.js'),'STAGES'].join('\n'),context);
+  return vm.runInContext([definitions,read('../public/lab-stages.js'),read('../public/coach.js'),read('../public/capture.js'),read('../public/reviews.js'),read('../public/practice.js'),read('../public/workshop.js'),'STAGES'].join('\n'),context);
 }
-test('43 graded exercises and 33 mixed questions cover all units',()=>{
+test('expanded exercises and 45 mixed questions cover all units',()=>{
   const stages=loadBank();
   const pool=stages.slice(0,-1).map(s=>s.steps.filter(q=>q.review));
   const exam=stages.at(-1).steps;
-  assert.equal(pool.flat().length,43);
-  assert.equal(exam.length,33);
+  assert.equal(pool.flat().length,143);
+  assert.equal(exam.length,45);
+  assert.ok(exam.some(q=>q.id==="ports"));
+  assert.equal(exam.filter(q=>pool[7].includes(q)).length,6);
   assert.equal(exam.at(-1).title,'가상 노트북 종료');
-  for(const name of ['두 창으로 정리하기','학교 아이디 찾기','새로고침으로 공지 확인'])assert.ok(exam.some(q=>q.title===name));
-  assert.equal(new Set(exam).size,33);
+  for(const name of ['휴지통에서 복원','두 창으로 정리하기','학교 아이디 찾기','새로고침으로 공지 확인'])assert.ok(exam.some(q=>q.title===name));
+  assert.equal(new Set(exam).size,45);
   pool.forEach((qs,i)=>{
-    assert.equal(qs.length,[5,16,5,5,0,7,5][i]);
+    assert.equal(qs.length,[16,25,16,20,0,19,12,35][i]);
     if(i===4)return;
     assert.ok(exam.filter(q=>qs.includes(q)).length>=(i===1?6:1));
   });

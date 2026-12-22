@@ -22,6 +22,8 @@ $('#device-close').onclick=()=>devices.close();
 devices.addEventListener('keydown',e=>e.stopPropagation());
 const keyNames={'한/영':'Lang1','Ctrl':'ControlLeft','Shift':'ShiftLeft','Alt':'AltLeft','⊞ Win':'MetaLeft'};
 function currentCodes(){
+  const practiceKeys={delete:['Delete'],escape:['Escape'],home:['Home'],end:['End'],fn:['Fn'],arrow:['ArrowRight'],address:['ShiftLeft','Digit2'],symbols:['ShiftLeft','Digit1','Digit2','Digit3','Digit5'],brackets:['ShiftLeft','Digit9','Digit0','Minus','Slash'],capital:['ShiftLeft','KeyC','Space'],newline:['Enter'],caps:['CapsLock'],tab:['Tab'],lang:['Lang1'],shift:['ShiftLeft'],backspace:['Backspace'],undo:['ControlLeft','KeyZ']};
+  if(practiceKeys[GAME.step.id])return practiceKeys[GAME.step.id];
   if(GAME.step.lang)return ['Lang1'];
   if(TY?.seq[TY.pos]){
     const next=TY.seq[TY.pos];
@@ -29,21 +31,43 @@ function currentCodes(){
   }
   return (GAME.step.keys||[]).map(({k})=>keyNames[k]||(/^[A-Z]$/.test(k)?'Key'+k:k));
 }
+const keyHelp={
+ Lang1:'한글과 영어를 전환해요. 스페이스 오른쪽 Alt와 함께 표시되기도 해요.',
+ Space:'낱말 사이를 한 칸 띄워요.',Enter:'글을 쓸 때 줄을 바꾸고, 이름을 바꾼 뒤에는 확정해요.',
+ Backspace:'커서 왼쪽 글자를 지워요.',Delete:'커서 오른쪽 글자 또는 선택한 파일을 지워요.',
+ Tab:'다음 입력 칸으로 가요. Shift와 함께 누르면 이전 칸으로 돌아가요.',
+ Escape:'열린 메뉴를 닫거나 하던 동작을 취소해요.',
+ Shift:'누른 채 영어를 치면 대문자, 숫자 2를 치면 @가 나와요.',
+ CapsLock:'영어 대문자 입력을 켜거나 꺼요.',Control:'다른 키와 함께 써요. Ctrl+C는 복사, Ctrl+V는 붙여넣기예요.',
+ Alt:'다른 키와 함께 써요. Alt+Tab으로 열린 창을 바꿔요.',Meta:'윈도우 키예요. 시작 메뉴를 열고, D와 함께 누르면 바탕 화면을 봐요.',
+ Home:'현재 줄 맨 앞으로 가요.',End:'현재 줄 맨 뒤로 가요.',Fn:'노트북에서 밝기나 소리 그림이 있는 키와 함께 써요. 위치는 기종마다 달라요.',
+ F5:'Chrome에서 지금 보고 있는 페이지를 다시 불러와요. 작성 중인 내용은 먼저 저장해요.',
+ Arrow:'화살표 방향으로 커서나 선택 위치를 옮겨요.'
+};
 function drawKeyboard(box,codes){
   box.innerHTML=keyboardHTML({noColor:true});
-  $$('.k',box).forEach(key=>{
+  if(box.classList.contains('device-board')){
+    const extra=document.createElement('div');
+    extra.className='key-extras';
+    for(const [code,name] of Object.entries({Escape:'Esc',F5:'F5',Delete:'Delete',Home:'Home',End:'End',Fn:'Fn',ArrowLeft:'←',ArrowUp:'↑',ArrowDown:'↓',ArrowRight:'→'})){
+      const b=document.createElement('button');b.dataset.code=code;b.textContent=name;extra.append(b);
+    }
+    box.prepend(extra);
+  }
+  $$('[data-code]',box).forEach(key=>{
     key.classList.toggle('next',codes.includes(key.dataset.code));
     key.onclick=()=>{
       const board=$('.shortcut-board');
-      if(board)return board.press(key.dataset.code);
-      if(key.dataset.code==='Lang1'&&GAME.step.lang&&!GAME.done){
+      if(board&&!devices.open)return board.press(key.dataset.code);
+      if(!devices.open&&key.dataset.code==='Lang1'&&GAME.step.lang&&!GAME.done){
         if(devices.open)devices.close();
         langSwitched();
       }else if(GAME.step.lang&&!GAME.done&&!devices.open){
         panelTip('긴 스페이스 바 바로 오른쪽을 살펴봐요.',1800);
       }else if(devices.open){
-        $$('.k',box).forEach(k=>k.classList.toggle('next',k===key));
-        $('.device-note',devices).textContent=key.innerText.replaceAll('\n',' ')+' 키 · '+(FINGER[CODE_FINGER[key.dataset.code]]?.n||'위치를 확인해 보세요');
+        $$('[data-code]',box).forEach(k=>k.classList.toggle('next',k===key));
+        const code=key.dataset.code,help=keyHelp[code]||keyHelp[code.replace(/(Left|Right|Up|Down)$/,'')];
+        $('.device-note',devices).textContent=key.innerText.replaceAll('\n',' ')+' 키 · '+(help||FINGER[CODE_FINGER[code]]?.n||'위치를 확인해 보세요');
       }
     };
   });
@@ -63,11 +87,11 @@ function deviceView(view){
       <div class="map-desk"><div>${nodeIcon({id:'trash',type:'folder'},44)} 휴지통</div>
       <div><b>바탕 화면</b><br>앱과 파일을 놓는 공간이에요.<br>작은 그림 하나하나를 <b>아이콘</b>이라고 해요.</div></div>
       <div class="map-bar"><span>${TB_ICONS.start} 시작</span><span>${TB_ICONS.explorer} 파일 탐색기</span><span>가　오전 9:00</span></div>
-    </div><p>맨 아래 긴 줄은 <b>작업 표시줄</b>이에요. 시작에서 앱을 찾고, 파일 탐색기에서 파일을 찾아요.<br>오른쪽에서는 입력 언어와 시간을 확인해요.</p>`;
+    </div><p>맨 아래 긴 줄은 <b>작업 표시줄</b>이에요. 시작에서 앱을 찾고, 파일 탐색기에서 파일을 찾아요.<br>오른쪽에서는 입력 언어와 시간을 확인해요.<br>창 위의 제목 표시줄을 끌면 창이 움직여요. 메뉴는 실행할 수 있는 기능의 목록이에요.</p>`;
   }else if(view==='keyboard'){
-    box.innerHTML='<div class="device-board"></div><p class="device-note">한/영 키는 스페이스 바 바로 오른쪽에 있어요. 노트북에 따라 오른쪽 Alt에 함께 표시돼요.</p>';
+    box.innerHTML='<div class="device-board"></div><p class="device-note">키를 눌러 쓰임을 확인해요. 위쪽에 따로 모은 키는 노트북마다 위치가 달라요.</p>';
     const codes=currentCodes();
-    if(codes.length) $('.device-note',box).textContent='이번 동작에 쓰는 키를 노란색으로 표시했어요.';
+    if(codes.length) $('.device-note',box).textContent='노란 키가 이번에 쓸 키예요. 키를 누르면 설명이 나와요.';
     drawKeyboard($('.device-board',box),codes.some(c=>!c.includes('🖱'))?codes:['Lang1']);
     $('.shortcut-board')?.paint();
   }else if(view==='hands'){
@@ -132,8 +156,8 @@ startStep=function(){
   document.querySelectorAll('[data-result-note]').forEach(el=>el.removeAttribute('data-result-note'));
   baseStep();
   const desktop=GAME.stage.id==='lab-screen'&&!GAME.step.review;
-  $('#screen').classList.toggle('tour',desktop&&GAME.si===0);
-  $('#screen').classList.toggle('find-folder',desktop&&GAME.si===1);
+  $('#screen').classList.toggle('tour',desktop&&(GAME.step.originalIndex??GAME.si)===0);
+  $('#screen').classList.toggle('find-folder',desktop&&(GAME.step.originalIndex??GAME.si)===1);
   if(GAME.step.lang)$('#ime').textContent='가';
   if(GAME.step.os)shortcutBoard(GAME.step);
 };

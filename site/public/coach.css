@@ -191,3 +191,5 @@
 .snip-paper.ready button{border-color:#0059d5;outline:3px solid #9bd0ff}
 
 #panel:has(#p-lvl.real) #p-count{display:inline-block;margin:4px 0!important;font-size:12px!important}
+
+.key-extras{display:flex;gap:4px;margin-bottom:6px}.devices .key-extras button{flex:1;padding:5px 2px}.devices .key-extras .next{background:#ffdf54;color:#17203a}.devices .device-note{min-height:3em}

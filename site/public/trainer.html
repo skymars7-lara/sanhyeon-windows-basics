@@ -384,7 +384,7 @@ input,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
           <div class="tb-right">
             <span style="font-size:14px">⌃</span>
             <span id="ime" title="한/영 상태">가</span>
-            <span>🔊</span>
+            <svg class="tray-icons" viewBox="0 0 65 18" width="61" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Wi-Fi, 소리, 배터리"><path d="M1 6Q9 -1 17 6M4 9Q9 4 14 9M7 12Q9 10 11 12M9 14v1M23 7h3l5-4v12l-5-4h-3zM34 6q3 3 0 6M37 3q6 6 0 12"/><rect x="45" y="4" width="17" height="10" rx="2"/><path d="M64 7v4M47 9h11" stroke-width="5"/></svg>
             <div id="clock"></div>
           </div>
         </div>
@@ -555,16 +555,34 @@ function qwertyOf(str) {
    ========================================================= */
 function extOf(name) { const m = /\.([^.]+)$/.exec(name); return m ? m[1].toLowerCase() : ''; }
 function baseOf(name) { return name.replace(/\.[^.]+$/, ''); }
+let iconSerial=0;
 function iconSVG(kind, size = 44) {
   const S = b => `<svg width="${size}" height="${size}" viewBox="0 0 48 48">${b}</svg>`;
   const page = (band) => `<path d="M10 4h20l9 9v31H10z" fill="#fff" stroke="#9AAAC0"/><path d="M30 4v9h9" fill="#E3EAF4" stroke="#9AAAC0"/>${band}`;
+  const uid='paint'+(++iconSerial);
+  const paint=(colors,body,horizontal=false)=>S('<defs><linearGradient id="'+uid+'" x2="'+(horizontal?1:0)+'" y2="'+(horizontal?0:1)+'">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient></defs>'+body.replaceAll('@paint','url(#'+uid+')'));
   switch (kind) {
-    case 'folder': return S('<path d="M4 12a3 3 0 0 1 3-3h11l4 4h19a3 3 0 0 1 3 3v3H4z" fill="#E3A21A"/><rect x="4" y="16" width="40" height="25" rx="3" fill="#FFC83D"/><rect x="4" y="16" width="40" height="3" fill="#FFD66B"/>');
+    case 'explorer': case 'folder': return paint(['#ffdf71','#ffcc44','#ffb72d'],
+      '<path fill="#ee9820" d="M2 11Q2 7 6 7H18L23 12H42Q46 12 46 16V37Q46 41 42 41H6Q2 41 2 37Z"/><rect x="5" y="14" width="38" height="16" rx="2" fill="#fff9db"/><path fill="@paint" d="M2 18H19L24 15H46V38Q46 41 42 41H6Q2 41 2 38Z"/>'+
+      (kind==='explorer'?'<path fill="#178cec" d="M2 29H46V38Q46 42 42 42H6Q2 42 2 38Z"/><rect x="15" y="30" width="18" height="5" rx="2" fill="#064c96"/>':''));
+    case 'zip':return S('<rect x="4" y="8" width="40" height="33" rx="4" fill="#ffca44"/><path stroke="#85501a" stroke-width="6" stroke-dasharray="2 1" d="M24 8V32"/><rect x="20" y="28" width="8" height="9" rx="2" fill="#555"/>');
+    case 'notepad':return paint(['#38caff','#096bc8'],'<rect x="6" y="4" width="36" height="41" rx="5" fill="@paint"/><rect x="9" y="12" width="30" height="30" rx="2" fill="#fff"/><path d="M14 18H34M14 24H34M14 30H34M14 36H26" stroke="#7799ae" stroke-width="2"/><path stroke="#405466" stroke-width="3" stroke-linecap="round" d="M14 3v5m7-5v5m7-5v5m7-5v5"/>');
+    case 'docx': case 'pptx': case 'xlsx': case 'pdf': case 'hwpx': {
+      const [color,letter]={docx:['#185abd','W'],pptx:['#cc4628','P'],xlsx:['#107c41','X'],pdf:['#d62121','PDF'],hwpx:['#1977cc','한']}[kind];
+      return S(page('<path stroke="#aebaca" d="M16 17H33M16 21H33M16 25H33M16 29H33M16 33H33"/><rect x="2" y="18" width="25" height="21" rx="3" fill="'+color+'"/><text x="14" y="33" font-family="Segoe UI,sans-serif" font-weight="bold" font-size="'+(kind==='pdf'?10:14)+'" text-anchor="middle" fill="white">'+letter+'</text>'));
+    }
     case 'hwp': return S(page('<rect x="5" y="22" width="27" height="13" rx="2" fill="#1F6FD1"/><text x="18.5" y="31.8" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="700" font-family="Segoe UI,Arial">HWP</text><path d="M15 39h18" stroke="#9AAAC0"/>'));
     case 'txt': return S(page('<path d="M15 19h18M15 24h18M15 29h18M15 34h12" stroke="#5B8BD0" stroke-width="2"/>'));
     case 'jpg': case 'png': return S('<rect x="5" y="9" width="38" height="30" rx="3" fill="#fff" stroke="#8C9CB3"/><rect x="8" y="12" width="32" height="24" fill="#BFE3F2"/><path d="M8 36l10-12 6 7 5-5 11 10z" fill="#5FAF5A"/><circle cx="33" cy="18" r="3" fill="#F7C744"/>');
     case 'exe': return S('<rect x="6" y="9" width="36" height="30" rx="3" fill="#fff" stroke="#7B8794"/><rect x="6" y="9" width="36" height="7" rx="2" fill="#5E6B7D"/><circle cx="24" cy="28" r="7" fill="none" stroke="#8B5CF6" stroke-width="3" stroke-dasharray="4 2.2"/><circle cx="24" cy="28" r="2.5" fill="#8B5CF6"/>');
-    case 'trash': case 'trashfull': return S('<path d="M13 14h22l-2.4 27a2 2 0 0 1-2 1.8H17.4a2 2 0 0 1-2-1.8z" fill="#E4ECF5" stroke="#6E8099" stroke-width="1.4"/><rect x="10" y="10" width="28" height="4.5" rx="1.5" fill="#A8B8CC"/><path d="M20 19v18M24 19v18M28 19v18" stroke="#9FB0C6" stroke-width="1.4"/>' + (kind === 'trashfull' ? '<rect x="16" y="5" width="9" height="11" fill="#fff" stroke="#9AAAC0" transform="rotate(-14 20 10)"/><rect x="24" y="4" width="9" height="11" fill="#FFF4C2" stroke="#C9B26A" transform="rotate(12 28 10)"/>' : ''));
+    case 'trash': case 'trashfull': {
+      const full=kind==='trashfull';
+      return paint(['#b4c7d6','#fff','#e0eef8','#f5faff','#adc2d5'],
+        '<ellipse cx="24" cy="44" rx="14" ry="2" fill="#0c2146" opacity=".22"/><path fill="@paint" stroke="#a6bac9" d="M6 8L10 41Q24 48 38 41L42 8Z"/><ellipse cx="24" cy="8" rx="18" ry="4" fill="#849cac" stroke="#f4fcff" stroke-width="2"/>'+
+        (full?'<path fill="#e7edf6" stroke="#adbdcf" d="M8 9L12 1L20 5L29 1L34 5L39 3L38 12L23 16Z"/><path fill="white" d="M13 8L21 2L27 10L35 7L31 14H14Z"/><path d="M11 13L21 23L27 15L36 20L35 37L14 40Z" fill="#9ab0c4" opacity=".36"/>':'')+
+        '<path d="M8 10L12 40M40 10L36 40" stroke="white" opacity=".8"/>'+
+        [0,120,240].map(a=>'<path transform="rotate('+a+' 24 27)" fill="#1684d5" d="M16 21L20 15Q23 12 26 16L30 22L32 20L31 27L24 24L26 23L22 17L19 23Z"/>').join(''),true);
+    }
     default: return S(page(''));
   }
 }
@@ -576,10 +594,10 @@ function nodeIcon(n, size) {
 const TB_ICONS = {
   start: '<svg width="22" height="22" viewBox="0 0 22 22"><rect x="1" y="1" width="9.5" height="9.5" fill="#1E8CF0"/><rect x="11.5" y="1" width="9.5" height="9.5" fill="#1E8CF0"/><rect x="1" y="11.5" width="9.5" height="9.5" fill="#1E8CF0"/><rect x="11.5" y="11.5" width="9.5" height="9.5" fill="#1E8CF0"/></svg>',
   search: '<svg width="22" height="22" viewBox="0 0 22 22"><circle cx="9.5" cy="9.5" r="6" fill="none" stroke="#333" stroke-width="2"/><path d="M14 14l5 5" stroke="#333" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  explorer: '<svg width="26" height="26" viewBox="0 0 48 48"><path d="M4 12a3 3 0 0 1 3-3h11l4 4h19a3 3 0 0 1 3 3v3H4z" fill="#E3A21A"/><rect x="4" y="16" width="40" height="25" rx="3" fill="#FFC83D"/><rect x="14" y="26" width="20" height="4" rx="2" fill="#3D7BE8"/></svg>',
+  explorer: iconSVG('explorer',26),
   edge: '<svg width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1C9BD8"/><path d="M5 14c1-6 13-7 14 0-2-2-6-2-7 1 0 3 4 4 7 3-3 4-13 3-14-4z" fill="#4FD17A"/></svg>',
   hwp: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#1F6FD1"/><text x="12" y="16.5" text-anchor="middle" font-size="12" fill="#fff" font-weight="700" font-family="Malgun Gothic,sans-serif">한</text></svg>',
-  notepad: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="19" rx="2" fill="#fff" stroke="#3F7FD8" stroke-width="1.6"/><path d="M7.5 9h9M7.5 13h9M7.5 17h6" stroke="#3F7FD8" stroke-width="1.6"/></svg>',
+  notepad: iconSVG('notepad',24),
   photo: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3" fill="#2B88D8"/><path d="M4 18l5-6 3 3 3-3 5 6z" fill="#BDE7FF"/><circle cx="16" cy="8.5" r="2" fill="#FFE07A"/></svg>',
   typing: '<svg width="24" height="24" viewBox="0 0 24 24"><rect x="1" y="6" width="22" height="13" rx="3" fill="#FDB774"/><path d="M4 10h2M8 10h2M12 10h2M16 10h2M6 15h12" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
 };
@@ -590,7 +608,7 @@ const TB_ICONS = {
 let FS = { nodes: {}, seq: 1 };
 let FS_UNDO = [], FS_REDO = [];
 const ROOTS = { pc: '내 PC', desktop: '바탕 화면', docs: '문서', down: '다운로드', pics: '사진', trash: '휴지통' };
-const NAV_ICON = { pc: '💻', desktop: '🖥️', docs: '📄', down: '⬇️', pics: '🖼️', trash: '🗑️' };
+const NAV_ICON = { pc: '💻', desktop: '🖥️', docs: '📄', down: '⬇️', pics: '🖼️', trash: iconSVG('trash',19) };
 
 function resetFS(spec = {}) {
   FS = { nodes: {}, seq: 1 };
@@ -914,7 +932,7 @@ APP.explorer = {
         <button class="cmdb" data-cmd="cut" title="잘라내기 (Ctrl+X)"><span class="ic">✂️</span></button>
         <button class="cmdb" data-cmd="copy" title="복사 (Ctrl+C)"><span class="ic">📄</span></button>
         <button class="cmdb" data-cmd="paste" title="붙여넣기 (Ctrl+V)"><span class="ic">📋</span></button>
-        <button class="cmdb" data-cmd="rename" title="이름 바꾸기 (F2)"><span class="ic">✏️</span></button>
+        <button class="cmdb" data-cmd="rename" title="이름 바꾸기"><span class="ic">✏️</span></button>
         <button class="cmdb" data-cmd="delete" title="삭제 (Delete)"><span class="ic">🗑️</span></button>
         <span class="cmdsep"></span><span class="ex-tr" style="display:flex;gap:2px"></span>
       </div>
@@ -943,7 +961,7 @@ function renderExplorer(w) {
   if (!f) return;
   setTitle(w, f.name);
   const crumbs = v.folder === 'trash' ? ['trash'] : pathIds(v.folder);
-  $('.crumbs', w.body).innerHTML = (v.folder === 'trash' ? '🗑️ ' : '💻 ') + crumbs.map(id => `<span class="sep">›</span><span class="c" data-go="${id}">${esc(N(id).name)}</span>`).join('');
+  $('.crumbs', w.body).innerHTML = (v.folder === 'trash' ? nodeIcon({id:'trash'},18) : '💻 ') + crumbs.map(id => `<span class="sep">›</span><span class="c" data-go="${id}">${esc(N(id).name)}</span>`).join('');
   $$('[data-go]', w.body).forEach(s => s.onclick = () => navigate(v, s.dataset.go));
   $('[data-nav=back]', w.body).disabled = !v.back.length;
   $('[data-nav=fwd]', w.body).disabled = !v.fwd.length;
@@ -1176,7 +1194,7 @@ function startRename(v, id, isNew) {
     const b2 = baseOf(val);
     if (/^[a-z]+$/i.test(b2) && TARGET_NAMES.some(t => qwertyOf(t) === b2)) {
       const t = TARGET_NAMES.find(t => qwertyOf(t) === b2);
-      panelTip(`앗! 영어로 써졌어요 (<b>${esc(b2)}</b>). 키보드 오른쪽 아래 <b>한/영</b> 키를 눌러 한글로 바꾼 뒤, <b>F2</b>로 다시 '${esc(t)}'라고 써 보세요.`);
+      panelTip(`앗! 영어로 써졌어요 (<b>${esc(b2)}</b>). 키보드 오른쪽 아래 <b>한/영</b> 키를 눌러 한글로 바꾼 뒤, 파일 이름을 천천히 두 번 눌러 다시 '${esc(t)}'라고 써 보세요.`);
     }
     emit('rename', { id, name: val });
   };
@@ -1219,14 +1237,15 @@ function setupScreenMouse() {
     if (!v) return;
     if (item && !item.querySelector('.ren')) {
       const id = item.dataset.id;
+      const nameClick = v.sel.size===1 && v.sel.has(id) && !e.ctrlKey && e.target.closest('.nm');
       clearOtherSel(v);
       if (e.ctrlKey) { v.sel.has(id) ? v.sel.delete(id) : v.sel.add(id); renderSel(v); }
       else if (!v.sel.has(id) || e.button === 0) { if (!(v.sel.has(id) && v.sel.size > 1 && e.button === 0)) selectOnly(v, id); }
       if (e.button === 0) {
         const now = Date.now();
-        if (LASTCLICK.id === id && now - LASTCLICK.t > 520 && now - LASTCLICK.t < 1500) panelTip('조금 더 <b>빠르게 두 번</b> 눌러야 열려요! 딸깍-딸깍!');
-        LASTCLICK = { id, t: now };
-        DRAG = { id, v, x: e.clientX, y: e.clientY, on: false };
+        const rename = nameClick && LASTCLICK.item===item && now-LASTCLICK.t>520;
+        LASTCLICK = { item, t: now };
+        DRAG = { id, v, rename, x: e.clientX, y: e.clientY, on: false };
       }
     } else if (e.target.closest('.ex-items') || (v === DESK && e.target.closest('#desk'))) {
       if (e.button === 0 && !e.ctrlKey) { v.sel.clear(); renderSel(v); }
@@ -1254,7 +1273,7 @@ function setupScreenMouse() {
         { label: '열기', ic: '📂', sc: 'Enter', tid: 'm-open', act: () => openNode(id, v) }, '-',
         { label: '잘라내기', ic: '✂️', sc: 'Ctrl+X', act: () => doClip(v, 'cut') },
         { label: '복사', ic: '📄', sc: 'Ctrl+C', act: () => doClip(v, 'copy') },
-        { label: '이름 바꾸기', ic: '✏️', sc: 'F2', act: () => startRename(v, id) },
+        { label: '이름 바꾸기', ic: '✏️', act: () => startRename(v, id) },
         { label: '삭제', ic: '🗑️', sc: 'Delete', act: () => doDelete(v, false) },
       ];
       showMenu(x, y, items);
@@ -1294,7 +1313,10 @@ function setupScreenMouse() {
   document.addEventListener('mouseup', e => {
     if (!DRAG) return;
     const dr = DRAG; DRAG = null;
-    if (!dr.on) return;
+    if (!dr.on) {
+      if(dr.rename && e.target.closest('.nm')){LASTCLICK={};startRename(dr.v,dr.id);}
+      return;
+    }
     dr.g.remove();
     $$('.drop-over').forEach(el => el.classList.remove('drop-over'));
     const t = document.elementFromPoint(e.clientX, e.clientY);
@@ -1877,6 +1899,7 @@ function onKey(e) {
       else toast('수업 진행을 지키기 위해 새로고침을 막았어요.');
     }
   }
+  if(e.target.closest?.('.workshop'))return;
   if (GAME.mode === 'typing' && !GAME.done) return typingKey(e);
   if (GAME.mode === 'quiz') return quizKey(e);
   if (GAME.mode === 'lang' && !GAME.done) return langKey(e);
@@ -2014,7 +2037,7 @@ function startTyping(lesson, opts = {}) {
   $('.ty-kb', w.body).innerHTML = keyboardHTML({ blind: TY.blind, shiftLabels: lesson.shiftLabels });
   loadLine();
   GAME.mode = 'typing';
-  setTimeout(() => { document.activeElement && document.activeElement.blur && document.activeElement.blur(); }, 30);
+  setTimeout(() => { if(GAME.mode==="typing" && TY?.w===w)document.activeElement?.blur(); }, 30);
 }
 function loadLine() { TY.seq = buildSeq(TY.lesson.lines[TY.li]); TY.pos = 0; renderTyping(); }
 function stopTyping() { if (TY) { if (!TY.w.closed) closeWin(TY.w, true); TY = null; } if (GAME.mode === 'typing') GAME.mode = 'normal'; }
@@ -2706,9 +2729,9 @@ const STAGES = [
       learn: '이제 "저장할까요?" 창이 떠도 당황하지 않겠죠?',
     },
     {
-      lv: 'guide', title: '이름 바꾸기 F2',
-      text: '<b>수행평가</b> 폴더의 <b>수행평가_완성.hwp</b>를 한 번 클릭하고 <b>F2</b> → 이름을 <b>수행평가_제출용</b>으로 바꾸고 Enter!',
-      keys: [key('F2', 'L4')],
+      lv: 'guide', title: '천천히 두 번 눌러 이름 바꾸기',
+      text: '<b>수행평가</b> 폴더의 <b>수행평가_완성.hwp</b>를 한 번 클릭하고 1초 뒤 파일 이름을 다시 눌러요. 이름을 <b>수행평가_제출용</b>으로 바꾸고 Enter!',
+      keys: [key('🖱 왼쪽 버튼', 'R2')],
       info: '파일 이름에 쓸 수 없는 글자<br><b>\\ / : * ? " &lt; &gt; |</b><br><span class="sub">.hwp 꼬리(확장자)는 지우지 마세요!</span>',
       target: () => { const n = findAll('수행평가_완성.hwp')[0]; return n && guideTo(n.id); },
       setup() {
@@ -2717,7 +2740,7 @@ const STAGES = [
         if (n) { const w = exWin(); if (w) navigate(w.view, n.parent); else openExplorer(n.parent); }
       },
       check: () => findAll('수행평가_제출용.hwp').length > 0,
-      learn: '이름 바꾸기는 <b>F2</b> 또는 우클릭 → 이름 바꾸기. 제출할 땐 <b>학번_이름_과제명</b>처럼 알아보기 쉽게!',
+      learn: '빠르게 두 번 누르면 파일이 열려요. 천천히 이름을 다시 누르면 이름을 바꿔요. 제출할 땐 <b>학번_이름_과제명</b>처럼 알아보기 쉽게!',
     },
     {
       lv: 'guide', title: '삭제 Delete',
@@ -2985,7 +3008,7 @@ const COPY = {
     '다른 이름으로 저장 (원본 지키기)': { text: '양식은 깨끗하게 남기고,<br>내 것은 <b>새 파일</b>로 저장해요.', todo: ['한글 메뉴 <b>파일</b><br>→ <b>다른 이름으로 저장하기</b><br><span class="sub">단축키: Alt + V</span>', '파일 이름을 <b>수행평가_완성</b>으로', '<b>저장</b> 버튼 클릭'] },
     '그냥 저장 Ctrl + S': { text: '이번엔 그냥 저장해 볼까요?', todo: ['<b>내용:</b> 옆에 한 줄 더 써요', '<b>Ctrl + S</b>'] },
     '"저장할까요?" 창 읽기': { text: '저장하지 않고 닫으면<br>컴퓨터가 물어봐요.', todo: ['글을 조금 더 써요', '저장하지 <b>않은 채로</b> 한글 창의 <b>✕</b>', '질문 창을 읽고 <b>저장</b>을 골라요'] },
-    '이름 바꾸기 F2': { text: '제출용으로 이름을 바꿔요.', todo: ['<b>수행평가_완성.hwp</b>를 한 번 클릭', '<b>F2</b>를 눌러요', '<b>수행평가_제출용</b>으로 고치고 <b>Enter</b>'] },
+    '천천히 두 번 눌러 이름 바꾸기': { text: '빠르게 두 번 누르면 파일이 열려요.', todo: ['<b>수행평가_완성.hwp</b>를 한 번 클릭', '1초 기다렸다가 <b>파일 이름</b>을 다시 클릭', '<b>수행평가_제출용</b>으로 고치고 <b>Enter</b>'] },
     '삭제 Delete': { text: '<b>게임설치.exe</b>는<br>누가 받았는지 모르는 프로그램이에요.', todo: ['<b>다운로드</b>에서 게임설치.exe를 클릭', '<b>Delete</b> 키로 지워요'] },
     '휴지통에서 복원': { text: '앗! 휴지통의 <b>일기.hwp</b>는<br>필요한 파일이에요.', todo: ['왼쪽 목록의 <b>휴지통</b>을 클릭', '<b>일기.hwp</b>를 오른쪽 클릭', '<b>복원</b>!'] },
     '영구 삭제는 신중하게': { text: '휴지통에서도 완전히 지워 볼게요.', todo: ['휴지통의 <b>게임설치.exe</b>를 오른쪽 클릭', '<b>영구 삭제</b> → <b>예</b>'] },
@@ -3062,6 +3085,11 @@ function toast2(msg) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
 const SHEET = [
+  ['Chrome 새 탭', ['Ctrl','T'], 'var(--sky)', '닫기 Ctrl+W'],
+  ['닫은 탭 복구', ['Ctrl','Shift','T'], 'var(--sky)', '마지막으로 닫은 탭'],
+  ['주소창 선택', ['Ctrl','L'], 'var(--sky)', '뒤로 Alt+←'],
+  ['페이지에서 찾기', ['Ctrl','F'], 'var(--sky)', 'Esc로 닫기'],
+  ['Chrome 배율 초기화', ['Ctrl','0'], 'var(--sky)', '확대 Ctrl + / 축소 Ctrl −'],
   ['웹페이지 새로고침 (F5도 가능)', ['Ctrl', 'R'], 'var(--sky)', '새 내용 확인'],
   ['바탕 화면에서 종료 창 열기', ['Alt', 'F4'], 'var(--peach)', '앱에서는 창 닫기'],
   ['창을 왼쪽 또는 오른쪽에 맞추기', ['⊞', '← / →'], 'var(--sky)', '창을 먼저 선택'],
@@ -3077,7 +3105,6 @@ const SHEET = [
   ['실행 취소', ['Ctrl', 'Z'], 'var(--pink)', '새끼 + 약지'],
   ['실행 취소 번복', ['Ctrl', 'Shift', 'Z'], 'var(--pink)', '= Ctrl + Y'],
   ['좌우 이동', ['Shift', '🖱 휠'], 'var(--coral)', '왼손 새끼 + 오른손 검지'],
-  ['이름 바꾸기', ['F2'], '#fff', '파일 선택 후'],
   ['삭제 (휴지통)', ['Delete'], '#fff', 'Shift+Delete = 영구 삭제'],
   ['파일 탐색기 열기', ['⊞', 'E'], '#fff', '엄지 + 중지'],
   ['다른 이름으로 저장 (한글)', ['Alt', 'V'], '#fff', '엄지 + 검지'],
@@ -3175,11 +3202,13 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <script src="lab-stages.js?v=10"></script>
 <script>
 </script>
-<link rel="stylesheet" href="coach.css?v=keys5">
-<script src="coach.js?v=keys7"></script>
+<link rel="stylesheet" href="coach.css?v=12">
+<script src="coach.js?v=12"></script>
 <script src="capture.js?v=keys5"></script>
-<script src="reviews.js?v=10"></script>
-<script src="practice.js?v=10"></script>
+<script src="reviews.js?v=12"></script>
+<script src="practice.js?v=12"></script>
+<link rel="stylesheet" href="workshop.css">
+<script src="workshop.js"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

@@ -3,7 +3,7 @@ const task=(title,text,hint,setup,on,learn)=>({title,text,hint,setup,on,learn});
 const reviews=[
   task('두 번 눌러 열기','바탕 화면에서 <b>연습메모.txt</b>를 열어 주세요.','파일 위에서 왼쪽 버튼을 빠르게 두 번 눌러요.',null,(t,d)=>t==='open'&&d.id==='lab-memo','한 번은 선택, 두 번은 열기예요.'),
   task('문장 복사하기','메모장의 글을 전부 선택하고 복사하세요.','글자 칸을 클릭하고 Ctrl+A, Ctrl+C 순서로 눌러요.',()=>openNode('lab-memo'),(t,d)=>t==='copy'&&d.win.file==='lab-memo'&&d.text===N('lab-memo').content,'전체 선택과 복사를 연결했어요.'),
-  task('파일 이름 바꾸기','문서 폴더의 연습과제 파일 이름을 <b>복습.txt</b>로 바꿔 보세요.','파일을 선택하고 F2를 눌러요. 확장자 .txt는 한 번만 남겨요.',()=>openExplorer('docs'),(t,d)=>t==='rename'&&d.id==='lab-report'&&d.name==='복습.txt','파일 형식을 유지하면서 이름을 바꿨어요.'),
+  task('파일 이름 바꾸기','문서 폴더의 연습과제 파일 이름을 <b>복습.txt</b>로 바꿔 보세요.','파일을 한 번 누르고 1초 뒤 이름을 다시 클릭해요. 빠르게 두 번 누르면 열려요. 확장자 .txt는 한 번만 남겨요.',()=>openExplorer('docs'),(t,d)=>t==='rename'&&d.id==='lab-report'&&d.name==='복습.txt','파일 형식을 유지하면서 이름을 바꿨어요.'),
   task('영어로 바꾸기','화면 키보드에서 한글을 영어로 바꾸는 키를 찾아 눌러 보세요.','긴 스페이스 바의 바로 오른쪽을 보세요.',()=>{language.setup();$('.language-board .next').classList.remove('next');$('.language-board b').hidden=true;},t=>t==='lang','한/영 키로 입력 언어를 바꿨어요.'),
   null, // The final mission uses one continuous desktop.
   task('시작 메뉴 탐험','시작 메뉴에서 <b>파일 탐색기</b>를 검색해 실행해 보세요.','시작 버튼을 누르고 파일 탐색기를 입력한 뒤 결과를 클릭해요.',null,labAction('app-launch',d=>d.app==='explorer'&&d.query.replaceAll(' ','')==='파일탐색기'),'검색으로 원하는 앱을 찾았어요.'),
@@ -135,7 +135,7 @@ function updateTestCount(){
   if(GAME.step.review&&count>1){
     const number=GAME.si-GAME.stage.steps.findIndex(s=>s.review)+1;
     const solved=GAME.stage.steps.filter((s,i)=>s.review&&GAME.completed.has(i)).length;
-    $('#p-lvl').textContent='실습 테스트';
+    $('#p-lvl').textContent=GAME.stage.id==='rescue'?'응급실':'실습 테스트';
     $('#p-count').textContent=number+' / '+count+'문제 · '+solved+'개 성공';
   }else if(GAME.reviewOnly){
     $('#p-count').textContent='별 3개 도전';
@@ -156,7 +156,9 @@ function goToStep(i){
     GAME.stage.init();
     GAME.si=i;
     GAME.reviewOnly=!!GAME.stage.steps[i].review;
-    if(i&&!GAME.reviewOnly)prepareStep(GAME.stageIdx,i);
+    const step=GAME.stage.steps[i];
+    if(GAME.stage.id==='s5'&&i)prepareStep(4,step.legacyIndex??(step.independent&&i<7?0:10));
+    else if(i&&!GAME.reviewOnly&&!step.independent)prepareStep(GAME.stageIdx,step.originalIndex??i);
   }finally{GAME.settingUp=false;}
   startStep();
 }
@@ -206,6 +208,7 @@ function prepareStep(stage,i){
       break;
     }
     case 4:{
+      if(!i)break;
       if(i===1){openExplorer('docs');break;}
       const dir=mk('docs',{name:'최종과제',folder:true});
       if(i>=3)N('pres').parent=dir.id;
