@@ -37,13 +37,31 @@ const boot=lesson(5,'boot','노트북 켜기','가상 노트북의 전원을 켜
   closeAllWins();LAB.state.powered=false;openWin('power',{max:true});
 },labAction('power-on'));
 
-function laptop(r){
-  r.innerHTML=`<div class="laptop">
-   <button data-part="screen">바탕 화면<span>▰ 18%</span></button>
-   <div class="deck"><button data-part="charge" title="전원 어댑터 단자">◉ DC</button>
-   <button data-part="keys">Q W E R T Y U I O P<br>A S D F G H J K L<br>▰ ▰ ▰ ▰ ▰ ▰ ▰</button>
-   <button data-part="usb" title="USB 단자">▭ USB</button>
-   <button data-part="pad" aria-label="터치패드"></button></div></div><output aria-live="polite"></output>`;
+function laptop(r,id='parts'){
+  const rows=['Esc F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 Del Home End ⏻',
+    '~ 1 2 3 4 5 6 7 8 9 0 - = Back Num / × −','Tab Q W E R T Y U I O P [ ] ₩ 7 8 9 +',
+    'Caps A S D F G H J K L ; ” Enter 4 5 6 +','Shift Z X C V B N M , . ? Shift ↑ 1 2 3 ↵',
+    'Ctrl Fn ⊞ Alt 한자 Space 한/영 Ctrl ← ↓ → 0 . ↵'];
+  const keys=rows.map(row=>'<span>'+row.split(' ').map(k=>'<i style="flex:'+(k==='Space'?6:k.length>3?1.8:1)+'">'+(k==='Space'?'':k)+'</i>').join('')+'</span>').join('');
+  r.innerHTML=`<div class="book-view ${id==='parts'?'front-only':''}">
+    <div class="laptop">
+      <div class="lid"><button data-part="screen" aria-label="화면"><span class="book-status">▰ 18%</span></button><b>SAMSUNG</b></div>
+      <div class="deck"><button data-part="keys" aria-label="키보드">${keys}</button>
+        <button data-part="pad" aria-label="터치패드"></button></div>
+    </div></div>
+    ${id==='parts'?'':sides(GAME.step.review)}
+    <output class="book-out" aria-live="polite"></output>`;
+  if(id==='parts')$('output',r).textContent='화면 → 키보드 → 터치패드';
+}
+function sides(test){
+  const labels={c:'USB-C',a:'USB-A',audio:'이어폰',sd:'microSD',lan:'랜 포트',hdmi:'HDMI'};
+  let number=0;
+  const side=(name,ids)=>'<section><b>'+name+' 옆면</b><div class="edge-view">'+ids.map(id=>{
+    const shape=ports.find(p=>p[0]===id)[4];
+    const part=id==='c'?'charge':id==='a'?'usb':id;
+    return `<button data-port="${id}" data-part="${part}" title="${test?'단자 '+(++number):labels[id]}"><svg viewBox="0 0 100 40" aria-hidden="true">${shape}</svg><span>${test?number:labels[id]}</span></button>`;
+  }).join('')+'</div></section>';
+  return '<div class="side-pair">'+side('왼쪽',['c','lan','hdmi','a','c'])+side('오른쪽',['sd','audio','a'])+'</div>';
 }
 station(5,'parts','노트북 탐색','노트북 그림에서 화면, 키보드, 터치패드를 차례로 눌러요.','위쪽 화면 → 글자 키 → 아래쪽 네모판','터치패드는 손가락으로 마우스 화살표를 움직이는 곳이에요.',(r,done)=>{
   laptop(r);
@@ -57,30 +75,41 @@ station(5,'parts','노트북 탐색','노트북 그림에서 화면, 키보드, 
   };
 });
 for(const [id,title,goal,hint,learn] of [
- ['charge','배터리가 18%예요','배터리 잔량을 보고 충전기를 전원 단자에 연결하세요.','충전기 선택 → 왼쪽 DC 단자','충전 표시가 켜졌어요. 실제 노트북은 기종에 따라 USB-C로 충전하기도 해요.'],
- ['usb','마우스 연결하기','유선 마우스를 알맞은 단자에 연결하세요.','마우스 선택 → 오른쪽 USB 단자','모양과 방향을 맞춰요. 들어가지 않을 때는 억지로 밀지 마세요.'],
- ['pack','이동 전 정리','꺼진 노트북에서 연결된 충전기와 마우스를 모두 분리하고 덮개를 닫으세요.','양쪽 단자 클릭 → 화면 클릭','선을 잡아당기지 말고 플러그를 잡아요. 덮개를 닫고 두 손으로 들고 이동해요.']
+ ['charge','배터리가 18%예요','배터리 잔량을 보고 노트북 옆면에 충전기를 연결하세요.','충전기를 선택하고 왼쪽 옆면의 둥글고 납작한 USB-C 단자를 눌러요.','USB-C로 충전 중이에요. 화면의 번개 표시를 확인해요.'],
+ ['usb','마우스 연결하기','유선 마우스를 알맞은 단자에 연결하세요.','마우스를 고르고 양쪽 옆면 중 한 곳의 직사각형 USB-A 단자를 눌러요.','모양과 방향을 맞춰요. 들어가지 않을 때는 억지로 밀지 마세요.'],
+ ['pack','이동 전 정리','꺼진 노트북에서 연결된 충전기와 마우스를 모두 분리하고 덮개를 닫으세요.','연결 표시가 있는 단자 두 곳을 누른 뒤 화면을 눌러요.','선을 잡아당기지 말고 플러그를 잡아요. 덮개를 닫고 두 손으로 들고 이동해요.']
 ])station(5,id,title,goal,hint,learn,(r,done)=>{
-  laptop(r);
+  laptop(r,id);
   const screen=$('[data-part=screen]',r),out=$('output',r);
   if(id==='pack'){
+    screen.classList.add('off');
     screen.textContent='전원 꺼짐 · 덮개 닫기';
-    const plugs=$$('[data-part=charge],[data-part=usb]',r);
-    plugs.forEach(b=>{b.classList.add('connected');b.onclick=()=>{b.disabled=true;b.classList.remove('connected');out.textContent=b.title+' 분리 완료';};});
+    const plugs=[$('[data-part=charge]',r),$$('[data-part=usb]',r).at(-1)];
+    plugs.forEach((b,i)=>{
+      b.classList.add('connected');
+      $('span',b).textContent=i?'마우스':'충전기';
+      b.onclick=()=>{
+        b.disabled=true;b.classList.remove('connected');
+        $('span',b).textContent=i?'USB-A':'USB-C';
+        out.textContent=plugs.every(p=>p.disabled)?'화면을 눌러 덮개를 닫아요.':(i?'마우스':'충전기')+' 분리 완료';
+      };
+    });
     screen.onclick=()=>{if(plugs.every(b=>b.disabled)){screen.textContent='덮개 닫힘';done();}else out.textContent='연결된 선부터 분리해요.';};
   }else{
     out.innerHTML='<button>충전기</button> <button>유선 마우스</button>';
     const plugs=$$('button',out);
-    plugs.forEach((b,i)=>b.onclick=()=>plugs.forEach(p=>p.classList.toggle('connected',p===b)));
-    for(const part of ['charge','usb'])$('[data-part='+part+']',r).onclick=()=>{
-      if(id!==part||!plugs[id==='charge'?0:1].classList.contains('connected'))return panelTip('연결할 기기와 단자를 확인해요.');
-      screen.textContent=id==='charge'?'⚡ 18% 충전 중':'마우스 연결됨';done();
+    plugs.forEach(b=>b.onclick=()=>plugs.forEach(p=>p.classList.toggle('connected',p===b)));
+    for(const port of $$('[data-port]',r))port.onclick=()=>{
+      if(GAME.done)return;
+      if(id!==port.dataset.part||!plugs[id==='charge'?0:1].classList.contains('connected'))return panelTip('연결할 기기와 단자 모양을 확인해요.');
+      port.classList.add('connected');
+      $('.book-status',r).textContent=id==='charge'?'⚡ 18% 충전 중':'마우스 연결됨';done();
     };
   }
 });
 // Front views of the sockets. The positions vary across laptop models.
 const ports=[
- ['c','USB-C (C타입)','C타입 케이블로 태블릿 연결','끝이 둥근 타원형이에요. 위아래 구분이 없어요. 충전이나 화면 출력 지원 여부는 기종마다 달라요.','<rect x="20" y="8" width="60" height="24" rx="12"/><path d="M33 20H67"/>'],
+ ['c','USB-C (C타입)','노트북에 C타입 충전기 연결','끝이 둥근 타원형이에요. 위아래 구분이 없어요. 이 노트북은 USB-C로 충전해요.','<rect x="20" y="8" width="60" height="24" rx="12"/><path d="M33 20H67"/>'],
  ['a','USB-A (일반 USB)','납작한 직사각형 플러그가 달린 마우스 연결','네모난 구멍 안에 판이 한쪽에 있어요. 방향을 맞추고 억지로 밀지 않아요.','<rect x="16" y="5" width="68" height="30" rx="2"/><path stroke-width="7" d="M21 13H79"/>'],
  ['audio','이어폰 단자','둥근 3.5mm 이어폰 연결','동그란 구멍이에요. 이어폰을 꽂고 소리를 작게 맞춘 뒤 들어요.','<circle cx="50" cy="20" r="17"/><circle cx="50" cy="20" r="11" stroke="#65788f"/>'],
  ['sd','microSD 카드 슬롯','작은 microSD 메모리 카드에서 사진 읽기','얇고 긴 틈이에요. 카드 방향 표시를 보고 넣고, 파일을 옮기는 중에는 빼지 않아요.','<rect x="10" y="15" width="80" height="10" rx="2"/><path d="M37 8H63"/>'],
@@ -90,7 +119,7 @@ const ports=[
 station(5,'ports','노트북 옆면의 단자 6종','단자는 기기를 꽂는 곳이에요. 위에 나온 기기에 맞는 단자를 하나씩 눌러 보세요.','단자 위치는 노트북마다 달라요. 모양을 살펴보세요.','여섯 가지 연결 성공! 실제로 꽂을 때는 모양과 방향을 확인해요.',(r,done)=>{
  const test=GAME.step.review,order=test?shuffle(ports):ports;
  let i=0;
- r.innerHTML='<strong class="plug-task"></strong><div class="port-grid"></div><p class="plug-tip" role="status"></p>';
+ r.innerHTML='<strong class="plug-task"></strong>'+sides(test)+'<p class="plug-tip" role="status"></p>';
  const task=$('.plug-task',r),tip=$('.plug-tip',r);
  function ask(){
    const [id,name,goal,how]=order[i];
@@ -98,19 +127,15 @@ station(5,'ports','노트북 옆면의 단자 6종','단자는 기기를 꽂는 
    task.textContent=(i+1)+' / 6 · '+goal;
    tip.textContent=test?'맞는 단자의 모양을 찾아보세요.':name+' · '+how;
  }
- for(const [id,name,,how,shape] of (test?shuffle(ports):ports)){
-   const b=document.createElement('button');
-   b.dataset.port=id;
-   b.innerHTML='<svg aria-hidden="true" viewBox="0 0 100 40">'+shape+'</svg><span></span>';
-   const label=$('span',b);
-   label.textContent=test?'단자 '+($('.port-grid',r).childElementCount+1):name;
+ for(const b of $$('[data-port]',r)){
+   const [id,name,,how]=ports.find(p=>p[0]===b.dataset.port);
    b.onclick=()=>{
      if(id!==order[i][0]){tip.textContent=name+' · '+how+' 다시 찾아보세요.';return;}
-     label.textContent='✓ '+name;b.disabled=true;
+     $$('[data-port='+id+']',r).forEach(p=>{p.disabled=true;$('span',p).textContent='✓';});
      if(++i===ports.length){task.textContent='6 / 6 · 연결 완료';tip.textContent=how;done();}
      else ask();
    };
-   $('.port-grid',r).append(b);
+
  }
  ask();
 });

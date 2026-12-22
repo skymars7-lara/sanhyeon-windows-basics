@@ -185,7 +185,7 @@ const cases={
      if(await js('GAME.done'))throw Error('premature port pass');
      await click('[data-port='+id+']');
    }
- },hidden:tb('explorer'),boot:lab('power-on'),parts:flow(part('screen'),part('keys'),part('pad')),charge:flow(button('충전기'),part('charge')),usb:flow(button('유선 마우스'),part('usb')),pack:flow(part('usb'),part('charge'),part('screen')),light:()=>field('.workshop input',75),
+ },hidden:tb('explorer'),boot:lab('power-on'),parts:flow(part('screen'),part('keys'),part('pad')),charge:flow(button('충전기'),part('usb'),async()=>{if(await js('GAME.done'))throw Error('USB-A accepted a charger');},part('charge')),usb:flow(button('유선 마우스'),part('usb')),pack:flow('[data-part=usb].connected','[data-part=charge].connected',part('screen')),light:()=>field('.workshop input',75),
  sound:flow(lab('mute'),()=>field(lab('volume'),45)),speaker:()=>field(lab('output'),'스피커'),quiet:lab('mute'),wifi:network,frozen:flow(()=>wait(1900),button('저장')),
  touch:async()=>{const p=await js("(()=>{const r=document.querySelector('.touch-pad').getBoundingClientRect();return {x:r.right-14,y:r.top+25}})()");await mouse('mouseMoved',p);},scroll:wheel('.scroll-pad',0,220,2),
  char:()=>select('중'),word:async()=>{const p=await js("(()=>{const e=document.querySelector('.workshop textarea'),r=e.getBoundingClientRect();return {x:r.left+14+parseFloat(getComputedStyle(e).fontSize)*3.3,y:r.top+18};})()");for(const clickCount of [1,2])for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount});},line:flow(ta,press('a')),shift:flow(ta,end,()=>key('ArrowLeft',8),()=>key('ArrowLeft',8)),
