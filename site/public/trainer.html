@@ -784,10 +784,10 @@ function winByFile(id) { return WM.wins.find(w => w.file === id && !w.closed); }
 const TB_APPS = [['start', '시작'], ['search', '검색'], ['explorer', '파일 탐색기'], ['edge', 'Google Chrome'], ['hwp', '한글'], ['notepad', '메모장']];
 function renderTaskbar() {
   const c = $('#tb-center');
-  const extra = [...new Set(WM.wins.map(w => w.app))].filter(a => !TB_APPS.some(t => t[0] === a)).map(a => [a, APP[a].name || a]);
+  const extra = [...new Set(WM.wins.map(w => w.taskApp || w.app))].filter(a => !TB_APPS.some(t => t[0] === a)).map(a => [a, APP[a].name || a]);
   c.innerHTML = [...TB_APPS, ...extra].map(([a, label]) => {
-    const ws = WM.wins.filter(w => w.app === a);
-    const act = WM.active && WM.active.app === a && !WM.active.min;
+    const ws = WM.wins.filter(w => (w.taskApp || w.app) === a);
+    const act = WM.active && (WM.active.taskApp || WM.active.app) === a && !WM.active.min;
     return `<div class="tbi${ws.length ? ' open' : ''}${act ? ' act' : ''}" data-tb="${a}" title="${label}">${TB_ICONS[a] || TB_ICONS[(APP[a] || {}).icon] || ''}</div>`;
   }).join('');
 }
@@ -1328,7 +1328,7 @@ function setupScreenMouse() {
       emit('drop', { ids: dr.ids, folder: target });
     }
   });
-  $('#tb-center').addEventListener('click', e => { const t = e.target.closest('[data-tb]'); if (t) onTaskbarClick(t.dataset.tb); });
+  $('#tb-center').addEventListener('click', e => { const t = e.target.closest('[data-tb]'); if (t) onTaskbarClick(WM.wins.some(w=>w.taskApp===t.dataset.tb)?'workshop':t.dataset.tb); });
 }
 
 /* =========================================================
@@ -3202,13 +3202,13 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <script src="lab-stages.js?v=10"></script>
 <script>
 </script>
-<link rel="stylesheet" href="coach.css?v=12">
-<script src="coach.js?v=12"></script>
+<link rel="stylesheet" href="coach.css?v=13">
+<script src="coach.js?v=13"></script>
 <script src="capture.js?v=keys5"></script>
-<script src="reviews.js?v=12"></script>
-<script src="practice.js?v=12"></script>
-<link rel="stylesheet" href="workshop.css">
-<script src="workshop.js"></script>
+<script src="reviews.js?v=13"></script>
+<script src="practice.js?v=13"></script>
+<link rel="stylesheet" href="workshop.css?v=13">
+<script src="workshop.js?v=13"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

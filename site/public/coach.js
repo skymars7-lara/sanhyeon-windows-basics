@@ -155,7 +155,7 @@ startStep=function(){
   $$('.language-board,.shortcut-board').forEach(el=>el.remove());
   document.querySelectorAll('[data-result-note]').forEach(el=>el.removeAttribute('data-result-note'));
   baseStep();
-  const desktop=GAME.stage.id==='lab-screen'&&!GAME.step.review;
+  const desktop=GAME.stage.id==='lab-screen'&&!GAME.step.review&&!GAME.step.independent;
   $('#screen').classList.toggle('tour',desktop&&(GAME.step.originalIndex??GAME.si)===0);
   $('#screen').classList.toggle('find-folder',desktop&&(GAME.step.originalIndex??GAME.si)===1);
   if(GAME.step.lang)$('#ime').textContent='가';

@@ -100,3 +100,6 @@
 .lab-boot button{display:grid;place-items:center;color:white;background:transparent;border:none;gap:8px}
 .lab-boot button:before{content:'⏻';display:grid;place-items:center;width:76px;height:76px;background:linear-gradient(#455166,#182330);border:2px solid #86cdff;border-radius:50%;font-size:40px;box-shadow:0 0 14px #67c9ff5c}
 .lab-boot button:hover:before{background:#155e9d}
+
+#screen:has(.lab-boot) #taskbar,.win:has(.lab-boot) .titlebar{display:none}
+#wins:has(.lab-boot){bottom:0}

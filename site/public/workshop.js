@@ -14,6 +14,7 @@ function station(unit,id,title,text,hint,learn,build){
     build(root,done);
     const app=root.querySelector('.file-list')?'explorer':root.querySelector('.mini-browser,.avatar')?'chrome':root.querySelector('textarea')?'notepad':'';
     if(app){
+      w.taskApp=app;renderTaskbar();
       const label={explorer:'문서 - 파일 탐색기',chrome:'Google Chrome',notepad:'연습 메모 - 메모장'}[app];
       const bar=w.el.querySelector('.titlebar');
       const icon=bar.querySelector('svg');
