@@ -57,7 +57,7 @@ const LAB = {
   openStart() {
     if(LAB.startMenu){LAB.closeStart();return;}
     const panel=document.createElement('div');panel.className='lab-start';
-    panel.innerHTML='<label>시작 메뉴 검색<input data-lab="app-search" placeholder="앱 이름을 입력하세요" autocomplete="off"></label><h3>앱</h3><div class="lab-start-apps"></div><div class="lab-start-bottom"><span>공용 노트북 · 암호 없음</span><button type="button" data-lab="power-menu">전원</button></div><div class="lab-power-menu" hidden><button type="button" data-lab="shutdown">종료</button><button type="button" data-lab="restart">다시 시작</button></div>';
+    panel.innerHTML='<label>시작 메뉴 검색<input data-lab="app-search" placeholder="앱 이름을 입력하세요" autocomplete="off"></label><h3>앱</h3><div class="lab-start-apps"></div><div class="lab-start-bottom"><span>공용 노트북 · 암호 없음</span><button type="button" data-lab="power-menu">⏻ 전원</button></div><div class="lab-power-menu" hidden><button type="button" data-lab="shutdown">시스템 종료</button><button type="button" data-lab="restart">다시 시작</button></div>';
     $('#overlay').appendChild(panel);LAB.startMenu=panel;
     const apps=[['notepad','메모장'],['explorer','파일 탐색기'],['chrome','Google Chrome'],['settings','설정']];
     const show=()=>{
@@ -69,7 +69,7 @@ const LAB = {
     search.oninput=()=>{show();emit('lab',{action:'app-search',query:LAB.state.startQuery});};
     search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('[data-app]',panel)?.click();}};
     $('[data-lab=power-menu]',panel).onclick=()=>{$('.lab-power-menu',panel).hidden=!$('.lab-power-menu',panel).hidden;emit('lab',{action:'power-menu'});};
-    $('[data-lab=shutdown]',panel).onclick=()=>{LAB.closeStart();LAB.state.powered=false;closeAllWins();openWin('power',{poweredOff:true});emit('lab',{action:'shutdown'});};
+    $('[data-lab=shutdown]',panel).onclick=LAB.shutdown;
     $('[data-lab=restart]',panel).onclick=()=>{LAB.closeStart();closeAllWins();LAB.state.powered=true;emit('lab',{action:'restart'});};
     show();search.focus();emit('lab',{action:'start-open'});
   }
@@ -91,8 +91,35 @@ onTaskbarClick=function(app){
 };
 document.addEventListener('pointerdown',e=>{if(LAB.startMenu&&!e.target.closest('.lab-start')&&!e.target.closest('[data-tb=start]')&&!e.target.closest('[data-tb=search]'))LAB.closeStart();},true);
 
+LAB.shutdown=()=>{
+  LAB.closeStart();
+  LAB.state.powered=false;
+  $('.power-keys')?.remove();
+  closeAllWins();
+  openWin('power',{poweredOff:true,max:true});
+  emit('lab',{action:'shutdown'});
+};
+LAB.powerKeys=()=>{
+  const panel=document.createElement('section');
+  panel.className='power-keys';
+  panel.innerHTML='<b>바탕 화면에서 종료 창 열기</b><div><button data-lab="alt" aria-pressed="false">Alt</button> + <button data-lab="f4">F4</button></div>화면 속 키를 왼쪽부터 눌러요.';
+  $('#overlay').append(panel);
+  const alt=$('[data-lab=alt]',panel);
+  alt.onclick=()=>alt.setAttribute('aria-pressed',String(alt.getAttribute('aria-pressed')!=='true'));
+  $('[data-lab=f4]',panel).onclick=async()=>{
+    if(alt.getAttribute('aria-pressed')!=='true')return panelTip('먼저 화면 속 Alt를 눌러요.');
+    alt.setAttribute('aria-pressed','false');
+    if(WM.wins.length)return panelTip('열린 창을 먼저 닫고 바탕 화면에서 시도해요.');
+    const pending=dialog({title:'Windows 종료',html:'<div class="db"><label>컴퓨터가 수행할 작업을 선택하세요.<br><select data-lab="power-choice"><option value="off">시스템 종료</option><option value="restart">다시 시작</option></select></label></div>',buttons:[{label:'확인',value:true,pri:true},{label:'취소',value:false}]});
+    const choice=$('[data-lab=power-choice]');
+    if(!await pending||!panel.isConnected)return;
+    if(choice.value==='off')LAB.shutdown();
+    else panelTip('다시 시작하면 컴퓨터가 다시 켜져요. 시스템 종료를 선택해요.');
+  };
+};
+
 APP.power={name:'노트북 전원',geo:{w:.72,h:.7,x:.1,y:.08},title:()=> '가상 노트북',mount(w){
-  w.body.innerHTML=`<div class="lab-boot"><h2>${w.poweredOff?'종료되었습니다':'가상 노트북'}</h2><p>${w.poweredOff?'작업과 계정 정리를 마치고 종료했어요.':'화면 속 전원 버튼을 눌러 노트북을 켜 보세요.'}</p><button type="button" data-lab="power-on">전원 켜기</button><small>이 수업 노트북에는 윈도우 비밀번호가 없어요.<br>실제 노트북 전원이 아닌 가상 화면에서 연습해요.</small></div>`;
+  w.body.innerHTML=`<div class="lab-boot"><h2>${w.poweredOff?'종료되었습니다':'가상 노트북'}</h2><p>${w.poweredOff?'가상 노트북의 전원을 껐어요.':'화면 속 전원 버튼을 눌러 노트북을 켜 보세요.'}</p><button type="button" data-lab="power-on">전원 켜기</button><small>이 수업 노트북에는 윈도우 비밀번호가 없어요.<br>실제 노트북 전원이 아닌 가상 화면에서 연습해요.</small></div>`;
   $('[data-lab=power-on]',w.body).onclick=()=>{LAB.state.powered=true;closeWin(w,true);emit('lab',{action:'power-on'});};
 }};
 

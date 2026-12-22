@@ -56,7 +56,7 @@
     LAB.state.browserUrl = tab.url;
     w.body.innerHTML = `<div class="lab-chrome">
       <div class="lab-tabs" role="tablist" aria-label="브라우저 탭">${w.chrome.tabs.map((t, i) => `<div class="lab-tab${i === w.chrome.active ? ' active' : ''}"><button role="tab" aria-selected="${i === w.chrome.active}" data-tab="${i}" tabindex="${i === w.chrome.active ? '0' : '-1'}">${esc(label(t.url))}</button><button data-close-tab="${i}" aria-label="${esc(label(t.url))} 탭 닫기">×</button></div>`).join('')}<button class="lab-new-tab" data-lab="tab-new" aria-label="새 탭 열기">＋</button></div>
-      <form class="lab-address"><button type="button" data-lab="back" aria-label="뒤로" ${tab.index === 0 ? 'disabled' : ''}>←</button><button type="button" data-lab="home" aria-label="새 탭 페이지">⌂</button><input data-lab="address" aria-label="주소 또는 검색어" autocomplete="off" spellcheck="false" value="${esc(tab.url === 'newtab' ? '' : tab.url)}" placeholder="주소 또는 검색어 입력"><button type="submit">이동</button><button type="button" data-lab="account-open" aria-expanded="false">계정</button></form>
+      <form class="lab-address"><button type="button" data-lab="back" aria-label="뒤로" ${tab.index === 0 ? 'disabled' : ''}>←</button><button type="button" data-lab="reload" title="새로고침 (F5 또는 Ctrl+R)" aria-label="새로고침">↻</button><button type="button" data-lab="home" aria-label="새 탭 페이지">⌂</button><input data-lab="address" aria-label="주소 또는 검색어" autocomplete="off" spellcheck="false" value="${esc(tab.url === 'newtab' ? '' : tab.url)}" placeholder="주소 또는 검색어 입력"><button type="submit">이동</button><button type="button" data-lab="account-open" aria-expanded="false">계정</button></form>
       <div class="lab-profile" hidden><strong>${LAB.state.signedIn ? esc(LAB.state.email) : '로그인하지 않았어요'}</strong><button data-lab="account-page">${LAB.state.signedIn ? '계정 보기' : '연습 계정 로그인'}</button>${LAB.state.signedIn ? '<button data-lab="logout">로그아웃</button>' : ''}</div>
       <div class="lab-practice-label">연습용 Chrome · 실제 가입과 전송은 되지 않아요. 연습용 정보만 입력하세요.</div>
       <main class="lab-web" aria-label="웹 페이지"></main></div>`;
@@ -80,6 +80,12 @@
       LAB.state.browserUrl = tab.url;
       LAB.chromeRender(w);
       event('back', { url: tab.url });
+    };
+    body.querySelector('[data-lab=reload]').onclick = () => {
+      const notice=host(tab.url)==='class.example.invalid';
+      if(notice) LAB.state.refreshed=true;
+      LAB.chromeRender(w);
+      if(notice) event('notice-refresh');
     };
     const addTab = () => {
       w.chrome.tabs.push({ url: 'newtab', history: ['newtab'], index: 0 });

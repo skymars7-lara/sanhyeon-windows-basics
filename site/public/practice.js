@@ -2,7 +2,7 @@
 function practiceFrom(unit,index,goal){
   const source=STAGES[unit].steps[index];
   return {
-    title:source.title,text:goal,hint:source.hint||source.text,learn:source.learn||'스스로 해냈어요!',
+    refresh:source.refresh,title:source.title,text:goal,hint:source.hint||source.text,learn:source.learn||'스스로 해냈어요!',
     lv:'real',review:true,allowHint:true,on:source.on,check:source.check,
     setup(){
       setupBoard();LAB.reset();STAGES[unit].init();
@@ -16,7 +16,6 @@ function extra(unit,items){
     STAGES[unit].steps.push(Array.isArray(item)?practiceFrom(unit,...item):reviewStep(item,unit));
   }
 }
-const noteWeb=web('mail.google.com');
 
 const openReport=()=>openNode('lab-report');
 const saveReport=(title,how,word)=>task(title,'문서 맨 끝에 <b>'+word+'</b>를 덧붙이고 '+(how==='menu'?'파일 메뉴':'Ctrl+S')+'로 저장하세요.',
@@ -50,58 +49,6 @@ extra(6,[
   [1,'메모장에 <b>나는 컴퓨터를 배운다.</b>를 입력하세요.'],
   saveReport('메뉴로 저장하기','menu','과학'),saveReport('단축키로 저장하기','key','국어')
 ]);
-extra(7,[
-  [0,'학교 계정 사이트 <b>goedu.kr</b>로 이동하세요.'],[2,'실명 대신 연습 닉네임으로 가상 계정을 만드세요.'],
-  [3,'가입한 연습 계정으로 로그인할 화면을 여세요.'],
-  task('가입과 로그인 연결','가상 가입을 마치고 연습 계정으로 로그인하세요. 실제 비밀번호는 쓰지 마세요.','회원가입 → 닉네임 → 안내 확인 → 가입 → 왼쪽 로그인',web('goedu.kr'),labAction('login',()=>LAB.state.portalJoined),'가입 후 로그인까지 했어요.')
-]);
-extra(8,[
-  [0,'화면에 나온 연습용 이메일과 연습 비밀번호로 로그인하세요.'],
-  [1,'지금 로그인한 계정의 이메일을 확인할 메뉴를 여세요.'],
-  [3,'로그아웃한 상태입니다. 크롬 창을 닫아 주세요.'],
-  task('자리 비우기','가상 Gmail에서 로그아웃한 뒤 크롬 창까지 닫으세요.','계정 → 로그아웃 → 창 닫기',noteWeb,
-    (t,d)=>t==='close'&&d.app==='chrome'&&!LAB.state.signedIn,'공용 노트북을 정리했어요.')
-]);
-extra(9,[
-  [0,'도서관 안내 페이지에서 연습과제를 내려받으세요.'],[1,'내려받은 파일이 있는 다운로드 폴더를 여세요.'],
-  task('내려받은 파일 정리','다운로드의 메모.txt를 문서 폴더로 옮기세요.','파일 선택 → Ctrl+X → 문서 → Ctrl+V',
-    ()=>{LAB.download('메모.txt','정리 연습');openExplorer('down');},
-    (t,d)=>['paste','move'].includes(t)&&N(LAB.state.lastDownloadId)?.parent==='docs','다음에 찾기 좋게 옮겼어요.'),
-  task('과제 올리기','문서 폴더의 산현중_연습과제.txt를 드라이브에 업로드하세요.','파일 업로드 → 문서 → 파일 선택',web('drive.google.com'),labAction('drive-upload',d=>d.id==='lab-report'),'파일을 온라인 공간에 올렸어요.')
-]);
-extra(10,[
-  [1,'받는 사람에 <b>teacher@example.invalid</b>를 입력하세요.'],
-  [2,'제목에 <b>연습</b>이 들어가게 쓰세요.'],[4,'작성된 편지를 가상으로 보내세요.'],
-  [5,'방금 전송한 편지를 확인할 보관함을 여세요.']
-]);
-extra(11,[
-  [1,'받는 사람에 teacher@example.invalid를 입력하고, 제목을 쓴 뒤 본문을 10자 이상 쓰세요.'],
-  [2,'문서 폴더의 산현중_연습과제.txt를 첨부하세요.'],[3,'첨부된 과제를 확인하고 가상 전송하세요.'],
-  task('첫 편지부터 첨부까지','teacher@example.invalid로 제목과 10자 이상의 본문을 쓰고 문서의 연습과제를 첨부해 보내세요.','편지쓰기 → 수신자·제목·본문 → 파일 첨부 → 보내기',noteWeb,
-    labAction('mail-send',d=>d.mail.body.trim().length>=10&&d.mail.attachments.some(f=>f.id==='lab-report')),'새 편지에 파일을 첨부했어요.')
-]);
-extra(12,[
-  [1,'과제 공지의 양식을 내려받으세요.'],[2,'다운로드 폴더에서 과제양식.txt를 골라 첨부하세요.'],
-  [3,'첨부한 양식을 업로드하세요.'],[4,'업로드를 마친 과제를 최종 제출하세요.']
-]);
-extra(13,[
-  [0,'문서 폴더의 산현중_연습과제.txt를 드라이브에 올리세요.'],
-  [1,'내 드라이브에서 과제를 열어 내용을 확인하세요.'],[2,'과제의 공유 창을 여세요.'],
-  [3,'teacher@example.invalid에만 보기 권한을 주세요.']
-]);
-extra(14,[
-  [0,'시작 메뉴에서 설정 앱을 찾아 실행하세요.'],[1,'스피커 음소거를 풀고 볼륨을 30 이상으로 설정하세요.'],
-  [2,'산현중_실습WiFi에 연결하세요.'],[3,'가상 화면의 글자를 120% 이상으로 키우세요.']
-]);
-extra(4,[
-  [0,'문서에 최종과제 폴더를 만드세요.'],[1,'다운로드의 발표자료.hwp를 문서의 최종과제 폴더로 옮기세요.'],
-  [2,'최종과제 폴더의 발표자료.hwp에 <b>끝!</b>을 추가하고 저장하세요.'],
-  task('발표자료 첨부하기','문서의 최종과제 폴더에 있는 발표자료.hwp를 teacher@example.invalid에 첨부해 보내세요. 제목과 10자 이상의 본문도 쓰세요.',
-    '메일 작성 → 파일 첨부 → 문서 → 최종과제 → 발표자료.hwp → 열기 → 보내기',
-    ()=>{STAGES[4].init();prepareStep(4,7);},
-    labAction('mail-send',d=>d.mail.body.trim().length>=10&&d.mail.attachments.some(f=>f.id==='pres')),
-    '최종과제 폴더에서 발표자료를 찾아 전송했어요.')
-]);
 function shuffle(items){
   const a=[...items];
   for(let i=a.length-1;i>0;i--){
@@ -110,7 +57,14 @@ function shuffle(items){
   }
   return a;
 }
+const essentials=[
+  practiceFrom(5,4,'가상 Chrome에서 공지를 새로고침해 변경된 수업 장소를 확인하세요.'),
+  reviewStep(task('학교 아이디 찾기','산현냥이의 학교 계정을 열고 예시 아이디 전체를 입력해 확인하세요.','내 계정 → @goedu.kr까지 포함해 입력 → 확인',schoolPage,labAction('check-id'),'이메일 주소 전체가 이 학교 계정의 아이디예요.')),
+  reviewStep(task('두 창으로 정리하기','자료 창은 왼쪽, 메모 창은 오른쪽 절반에 맞추세요. 자료를 보고 메모에 발표 장소만 입력하세요.',splitSteps[0].hint,splitPractice,splitSteps[1].on,splitSteps[1].learn))
+];
 const bank=STAGES.slice(0,-1).map(stage=>shuffle(stage.steps.filter(step=>step.review)));
+STAGES[5].steps.push(essentials[0],essentials[1]);
+STAGES[1].steps.push(essentials[2]);
 const sample=bank.flatMap((questions,i)=>questions.splice(0,i===1?6:1));
 // Keep all three keyboard tasks outside the random draw so each appears exactly once.
 const shortcutGoals=[
@@ -123,5 +77,6 @@ const shortcutTests=shortcuts.map((source,i)=>({
   os:true,keys:source.keys,hint:source.text
 }));
 STAGES[1].steps.push(...shortcutTests);
-const required=[...sample,...finalQuestions,...shortcutTests];
-finalTest.steps=shuffle([...required,...shuffle(bank.flat()).slice(0,33-required.length)]);
+const required=[...sample,...essentials,...finalQuestions,...shortcutTests];
+finalTest.steps=shuffle([...required,...shuffle(bank.flat()).slice(0,32-required.length)]);
+finalTest.steps.push(powerTest);

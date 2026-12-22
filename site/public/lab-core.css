@@ -11,3 +11,41 @@
 .lab-help-content .info{font-size:15px}
 @media(max-width:700px){.lab-help-content{grid-template-columns:1fr}.lab-help-hand svg{max-height:140px}}
 @media(max-width:900px){#panel{width:240px;min-width:240px}#p-title{font-size:21px}.lab-settings{grid-template-columns:96px minmax(0,1fr)}.lab-setting-page{padding:15px}.lab-picker-body{grid-template-columns:95px minmax(0,1fr)}}
+
+.lab-address button[data-lab=reload]{font:700 22px/1 sans-serif;border:0;background:transparent}
+.school-board{margin:0 auto;padding:clamp(12px,3vh,28px);max-width:680px;color:#192f55}
+.school-board>strong{color:#1663c0}
+.lab-web .school-board h1{margin:10px 0;font-size:clamp(17px,3vh,24px)}
+.school-board>div{background:#edf4ff;padding:14px;border-radius:12px;border-left:5px solid #3371cf}
+.school-board>div.updated{background:#d9faeb;color:#065748;border-color:#12b085}
+.lab-chrome .school-board button{background:#1657ba;color:white;border:0;border-radius:20px;font-size:14px}
+.lab-chrome .school-board button:hover:not(:disabled){background:#144492}
+.school-board [data-lab=student-profile]{float:right}
+.school-board strong{user-select:text}
+.school-board form{display:flex;align-items:center;gap:8px}
+.school-board label{flex:1;font-size:13px}
+.lab-web .school-board input[data-lab=student-id]{margin:4px 0 0;padding:6px}
+.school-board form button{align-self:end;flex:none}
+.school-board [role=status]{font-size:14px}
+.school-board [role=status] b{font-size:19px}
+.school-board p{word-break:keep-all;font-size:14px;margin:6px 0}
+.power-keys{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#f4f8ff;color:#1c355e;padding:18px 24px;border-radius:14px;box-shadow:0 8px 24px #10305844;text-align:center;white-space:nowrap;font-size:14px;pointer-events:auto}
+.power-keys b{display:block;font-size:18px}
+.power-keys button,.split-key{padding:8px 15px;background:white;border:1px solid #8ea5c2;color:#143674;border-radius:7px;box-shadow:0 3px #92a4bd;cursor:pointer;margin:12px 5px;font-weight:bold}
+.power-keys button[aria-pressed=true],.power-keys button:hover,.split-key:hover{background:#91ebc9}
+.lab-power-menu{position:absolute;bottom:56px;right:12px;flex-direction:column;gap:2px;background:white;padding:5px;border-radius:8px;box-shadow:0 2px 14px #183d6544}
+.lab-power-menu button{border:0;padding:10px 24px}
+.lab-power-menu button:hover{background:#e5efff}
+[data-lab=power-choice]{padding:6px;font:inherit;width:100%;margin-top:10px}
+.win[data-paper]{min-width:0}
+.win[data-paper] .capb{width:26px;flex:none}
+.win[data-paper] .np-status{display:none}
+.win[data-paper] .np-menu{height:auto;padding:4px 6px}
+.win[data-paper] .split-key{margin:1px 0 4px;padding:4px 14px;background:#e5efff}
+.win[data-snapped]:not(.max){top:0!important;height:100%!important;width:50%!important;border-radius:0}
+.win[data-snapped=left]:not(.max){left:0!important}
+.win[data-snapped=right]:not(.max){left:50%!important}
+@media(max-height:570px){.school-board{padding:9px}.school-board>div{padding:8px}.lab-web .school-board h1{margin:4px 0;font-size:16px}.school-board p{font-size:12px}}
+
+#wins[data-preview]::after{content:"";position:absolute;inset:2px 50% 2px 2px;border:3px solid #fff;background:#bee5ff66;z-index:9998;pointer-events:none;border-radius:10px}
+#wins[data-preview=right]::after{inset:2px 2px 2px 50%}

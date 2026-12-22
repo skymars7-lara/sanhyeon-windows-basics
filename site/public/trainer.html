@@ -735,8 +735,28 @@ function dragWin(w) {
   tb.addEventListener('mousedown', e => {
     if (e.button !== 0 || e.target.closest('.capb') || w.max) return;
     const sx = e.clientX, sy = e.clientY, ox = w.el.offsetLeft, oy = w.el.offsetTop;
-    const mv = ev => { w.el.style.left = (ox + ev.clientX - sx) + 'px'; w.el.style.top = Math.max(0, oy + ev.clientY - sy) + 'px'; };
-    const up = () => { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); emit('move-win', { win: w }); };
+    const mv = ev => {
+      w.el.style.left = (ox + ev.clientX - sx) + 'px';
+      w.el.style.top = Math.max(0, oy + ev.clientY - sy) + 'px';
+      if(w.paper){
+        const r=winsEl().getBoundingClientRect();
+        if(ev.clientX<=r.left+22)winsEl().dataset.preview='left';
+        else if(ev.clientX>=r.right-22)winsEl().dataset.preview='right';
+        else delete winsEl().dataset.preview;
+      }
+    };
+    const up = ev => {
+      document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up);
+      delete winsEl().dataset.preview;
+      if(w.paper&&Math.abs(ev.clientX-sx)>4){
+        const r=winsEl().getBoundingClientRect();
+        if(ev.clientX<=r.left+22||ev.clientX>=r.right-22)return placePaper(w,ev.clientX<=r.left+22?'left':'right');
+        delete w.el.dataset.snapped;
+        w.el.style.left=Math.max(0,Math.min(w.el.offsetLeft,r.width-w.el.offsetWidth))+'px';
+        w.el.style.top=Math.min(w.el.offsetTop,r.height-40)+'px';
+      }
+      emit('move-win', { win: w });
+    };
     document.addEventListener('mousemove', mv); document.addEventListener('mouseup', up);
   });
 }
@@ -1373,7 +1393,7 @@ function noteMenus(w){
     if(!e.ctrlKey||e.altKey||e.shiftKey)return;
     const action={KeyC:'copy',KeyX:'cut',KeyV:'paste'}[e.code];
     if(!action)return;
-    if(GAME.step?.review||action==='paste'&&menuClip&&noteClip){
+    if(GAME.step?.review||GAME.stage?.id==='s5'||action==='paste'&&menuClip&&noteClip){
       e.preventDefault();noteCommand(w,action,'key');
     }
   });
@@ -1852,7 +1872,10 @@ function onKey(e) {
   if (!$('#play').classList.contains('active')) return;
   if (e.key === 'F5' || (e.ctrlKey && ['KeyR', 'KeyD', 'KeyP', 'KeyO', 'KeyU', 'KeyF', 'KeyH', 'KeyJ', 'KeyG', 'KeyE', 'KeyK', 'KeyL'].includes(e.code))) {
     e.preventDefault();
-    if (e.key === 'F5' || e.code === 'KeyR') toast('새로 고침은 막아 두었어요 (진행이 사라지지 않게)');
+    if (e.key === 'F5' || e.code === 'KeyR') {
+      if (GAME.step?.refresh && !GAME.done) LAB.webTarget('[data-lab=reload]')?.click();
+      else toast('수업 진행을 지키기 위해 새로고침을 막았어요.');
+    }
   }
   if (GAME.mode === 'typing' && !GAME.done) return typingKey(e);
   if (GAME.mode === 'quiz') return quizKey(e);
@@ -2213,6 +2236,11 @@ const EXT_TABLE = `<h4>🏷️ 확장자 = 파일의 종류</h4>
 /* =========================================================
    스테이지 정의
    ========================================================= */
+const reportTemplate='발표 주제: 윈도우\n제목: ★\n학교: ';
+const reportWithSchool=reportTemplate+'산현중';
+const reportComplete=reportWithSchool.replace('★','윈도우');
+const reportInFolder=()=>!!N('pres')&&N('pres').parent===folderNamed('docs','최종과제')?.id;
+const savedReport=()=>reportInFolder()&&N('pres').content===reportComplete;
 const STAGES = [
 /* ---------------- 1. 마우스와 창 ---------------- */
 {
@@ -2803,42 +2831,89 @@ const STAGES = [
   ],
 },
 
-/* ---------------- 5. 보스 미션 ---------------- */
+/* 1~6단원 종합 미션 */
 {
-  id: 's5', name: '보스 미션', color: 'var(--pink)', icon: '👑', time: '약 4분',
-  desc: '힌트 없이 4분 안에!<br>지금까지 배운 것을<br>한 번에 총동원',
-  real: ['진짜 컴퓨터 <b>문서</b> 폴더에 내 폴더 만들기', '과제 파일을 그 폴더로 <b>옮기고</b>, 열어서 <b>저장</b>하기', '필요 없는 파일은 <b>휴지통</b>으로, 필요하면 <b>복원</b>', '끝나면 창을 모두 닫기 (저장 확인!)'],
-  init() {
+  id:'s5', name:'최종 정복 미션', color:'var(--pink)', icon:'👑', time:'11단계',
+  desc:'산현냥이의 발표 자료를 완성해요.', real:['발표 자료를 정리하고 저장한 뒤 다시 열어 확인하기'],
+  init(){
     resetFS({
-      docs: [{ id: 'f_kor', name: '국어', kids: [] }, { id: 'f_sci', name: '과학', kids: [] }, { name: '자기소개.hwp', content: '자기소개' }],
-      down: [
-        { id: 'pres', name: '발표자료.hwp', content: '우리 모둠 발표 자료\n\n1. 주제: 컴퓨터 잘 쓰는 법\n2. 조사한 내용:\n' },
-        { id: 'sus', name: '수상한파일.exe' },
-        { name: '가정통신문.hwp', content: '가정통신문' },
-      ],
-      pics: [{ name: '소풍.jpg' }],
-      trash: [{ id: 'p1', name: '사진1.jpg', from: 'pics' }],
-      desktop: [],
+      docs:[{name:'국어',kids:[]},{name:'과학',kids:[]}],
+      down:[{id:'pres',name:'발표자료.txt',content:reportTemplate},{name:'가정통신문.hwp',content:'가정통신문'}],
+      pics:[{name:'소풍.jpg'}],trash:[{id:'p1',name:'사진1.jpg',from:'pics'}],desktop:[]
     });
     refreshViews();
   },
-  steps: [
+  steps:[
     {
-      lv: 'real', title: '보스 미션! 4분 안에', time: 240, allowHint: true,
-      text: '지금까지 배운 걸 모두 써요. 순서는 자유! 막히면 힌트를 볼 수 있지만 도장이 하나 줄어요.',
-      hint: '① 문서 빈 곳 우클릭 → 새로 만들기 → 폴더<br>② 발표자료.hwp 클릭 → Ctrl+X → 최종과제 폴더 → Ctrl+V<br>③ 더블클릭으로 열기 → 맨 아래에 끝! 쓰기 → Ctrl+S<br>④ 휴지통 → 사진1.jpg 우클릭 → 복원<br>⑤ 수상한파일.exe 클릭 → Delete<br>⑥ 모든 창의 ✕',
-      setup() { closeAllWins(); },
-      checklist: [
-        { t: "<b>문서</b> 폴더에 <b>최종과제</b> 폴더 만들기", test: () => !!folderNamed('docs', '최종과제') },
-        { t: "다운로드의 <b>발표자료.hwp</b>를 <b>최종과제</b> 폴더로 이동", test: () => { const f = folderNamed('docs', '최종과제'); return f && N('pres') && N('pres').parent === f.id; } },
-        { t: "<b>발표자료.hwp</b>를 열어 맨 아래에 <b>끝!</b> 이라고 쓰고 저장", test: () => N('pres') && N('pres').content.includes('끝!') },
-        { t: "휴지통의 <b>사진1.jpg</b> 복원하기", test: () => N('p1') && N('p1').parent === 'pics' },
-        { t: "다운로드의 <b>수상한파일.exe</b>를 휴지통으로 삭제", test: () => !N('sus') || N('sus').parent === 'trash' },
-        { t: "마지막으로 열린 창을 <b>모두 닫기</b>", test: () => WM.wins.length === 0 && !!folderNamed('docs', '최종과제') && N('pres') && N('pres').content.includes('끝!') && N('p1') && N('p1').parent === 'pics' && (!N('sus') || N('sus').parent === 'trash') },
-      ],
-      learn: '보스를 물리쳤어요! 여러분은 이제 <b>산현중 윈도우 기본기능 정복하기</b>입니다! 🎓',
+      title:'발표 준비 시작!',text:'내일은 산현냥이의 발표 날이에요. 자료를 찾으려면 먼저 <b>작업 표시줄</b>에서 <b>파일 탐색기</b>를 여세요.',
+      hint:'화면 아래 노란 폴더를 한 번 클릭해요.',on:(t,d)=>t==='open-win'&&d.app==='explorer',
+      learn:'파일 탐색기를 열었어요. 이제 자료를 모을 곳을 만들어요.'
     },
-  ],
+    {
+      title:'발표 폴더 만들기',text:'<b>문서</b> 안에 새 폴더를 만들고 이름을 <b>최종과제</b>로 정하세요.',
+      hint:'왼쪽 문서 → 새로 만들기 → 폴더 → 최종과제 입력 → Enter',check:()=>!!folderNamed('docs','최종과제'),
+      learn:'문서에 최종과제 폴더가 생겼어요.'
+    },
+    {
+      title:'발표 자료 옮기기',text:'<b>다운로드</b>의 <b>발표자료.txt</b>를 <b>문서 → 최종과제</b>로 옮기세요. 원래 폴더에 파일을 남기지 마세요.',
+      hint:'다운로드에서 파일 선택 → Ctrl+X → 문서의 최종과제 폴더 열기 → Ctrl+V',check:reportInFolder,
+      learn:'파일이 다운로드에서 최종과제 폴더로 이동했어요.'
+    },
+    {
+      title:'메모장에서 열기',text:'최종과제 폴더의 <b>발표자료.txt</b>를 더블클릭해 여세요.',
+      hint:'파일 이름 위에서 마우스 왼쪽 버튼을 빠르게 두 번 눌러요.',on:(t,d)=>t==='open'&&d.id==='pres'&&reportInFolder(),
+      learn:'메모장에서 발표 자료를 읽을 수 있어요.'
+    },
+    {
+      title:'학교 이름 입력하기',text:'마지막 줄의 <b>학교:</b> 뒤에 <b>산현중</b>을 입력하세요. 다른 글자는 그대로 두세요.',
+      hint:'마지막 줄 맨 끝을 클릭해요. 영어가 나오면 한/영 키로 바꿔요.',
+      on:(t,d)=>t==='edit'&&d.win?.file==='pres'&&d.value===reportWithSchool,
+      learn:'학교 이름을 넣었어요. 다음은 제목을 채울 차례예요.'
+    },
+    {
+      title:'복사해서 제목 채우기',text:'첫 줄의 <b>윈도우</b>만 복사하세요. 둘째 줄의 <b>★</b> 하나만 선택하고 그 위에 붙여넣으세요.',
+      hint:'윈도우 세 글자 선택 → Ctrl+C → ★만 선택 → Ctrl+V',
+      on(t,d,flags){
+        if(d.win?.file!=='pres')return false;
+        if(t==='copy'||t==='cut')flags.copied=t==='copy'&&d.text==='윈도우';
+        return t==='paste'&&flags.copied&&d.text==='윈도우'&&d.win.ta.value===reportComplete;
+      },
+      learn:'첫 줄의 원본을 남기고 제목에도 같은 글자를 넣었어요.'
+    },
+    {
+      title:'완성한 문서 저장하기',text:'제목과 학교 이름을 확인하고 <b>발표자료.txt</b>를 저장하세요. 메뉴와 단축키 중 편한 방법을 써 보세요.',
+      hint:'파일 → 저장 또는 Ctrl+S',on:(t,d)=>t==='save'&&d.id==='pres'&&d.content===reportComplete&&reportInFolder(),
+      learn:'제목 표시줄의 별표가 사라졌어요. 파일에 저장됐다는 뜻이에요.'
+    },
+    {
+      title:'닫고 다시 확인하기',text:'메모장 창을 <b>닫고</b> 최종과제 폴더에서 <b>발표자료.txt</b>를 다시 열어 보세요.',
+      hint:'메모장 오른쪽 위 × → 발표자료.txt 더블클릭',
+      on(t,d,flags){
+        if(t==='close'&&d.file==='pres')flags.closed=true;
+        return t==='open'&&d.id==='pres'&&flags.closed&&savedReport();
+      },
+      learn:'다시 열어도 제목과 학교 이름이 남아 있어요.'
+    },
+    {
+      title:'잃어버린 사진 찾기',text:'발표 사진을 실수로 지웠어요. 메모장을 닫고 <b>휴지통</b>에서 <b>사진1.jpg</b>를 복원하세요.',
+      hint:'파일 탐색기 왼쪽 휴지통 → 사진1.jpg 오른쪽 클릭 → 복원',
+      check:()=>N('p1')?.parent==='pics'&&!winByFile('pres'),
+      learn:'사진이 원래 있던 사진 폴더로 돌아갔어요.'
+    },
+    {
+      title:'발표 준비 완료!',text:'문서와 사진을 모두 챙겼어요. <b>가상 윈도우 안에 열린 창</b>을 모두 닫으세요.',
+      hint:'각 창의 오른쪽 위 ×를 눌러요. 최소화한 창도 다시 열어서 닫아요.',
+      check:()=>!WM.wins.length&&savedReport()&&N('p1')?.parent==='pics',
+      learn:'산현냥이의 발표 준비를 마쳤어요! 파일을 정리하고 문서와 사진까지 지켰어요.'
+    },
+    {
+      title:'가상 노트북 종료하기',text:'<b>시작 → 전원 → 시스템 종료</b>를 눌러요. 또는 화면 속 <b>Alt → F4</b>를 눌러 시스템 종료를 확인해요. 실제 키를 누르면 Chrome이 닫힐 수 있어요.',
+      hint:'실제 Windows에서는 먼저 저장하고 Win+D로 바탕 화면을 표시해요. 바탕 화면에서 Alt+F4를 누르면 종료 창이 열려요.',
+      setup:()=>LAB.powerKeys(),
+      on:(t,d)=>t==='lab'&&d.action==='shutdown'&&!LAB.state.powered&&savedReport()&&N('p1')?.parent==='pics',
+      learn:'가상 노트북을 껐어요. 실제 노트북은 선생님 안내에 따라 종료하세요.'
+    }
+  ].map(step=>({...step,lv:'real',allowHint:true}))
 },
 ];
 /* 타자 레슨 목록 (스테이지에서 사용) */
@@ -2928,9 +3003,6 @@ const COPY = {
     '미션: 영어 낱말': { text: '빨간 테두리 없이<br>영어 낱말을 쳐요.<br><span class="sub">정확도 85% 이상이면 통과</span>' },
     '실전! 보지 않고 치기': { text: '화면 키보드의 글자가 <b>사라졌어요</b>.<br>손가락 자리를 믿고 2분 30초 안에!<br>대문자와 <b>!</b>는 <b>Shift</b>와 함께.<br><span class="sub">정확도 85% 이상 · 진짜 컴퓨터라면<br>영어 줄 앞에서 한/영 키!</span>' },
   },
-  s5: {
-    '보스 미션! 4분 안에': { text: '지금까지 배운 걸 모두 써요.<br>순서는 자유!<br><span class="sub">막히면 힌트를 볼 수 있지만 도장이 하나 줄어요.</span>' },
-  },
 };
 for (const S of STAGES) for (const st of S.steps) { const c = (COPY[S.id] || {})[st.title]; if (c) Object.assign(st, c); }
 </script>
@@ -2990,6 +3062,9 @@ function toast2(msg) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
 }
 const SHEET = [
+  ['웹페이지 새로고침 (F5도 가능)', ['Ctrl', 'R'], 'var(--sky)', '새 내용 확인'],
+  ['바탕 화면에서 종료 창 열기', ['Alt', 'F4'], 'var(--peach)', '앱에서는 창 닫기'],
+  ['창을 왼쪽 또는 오른쪽에 맞추기', ['⊞', '← / →'], 'var(--sky)', '창을 먼저 선택'],
   ['창 전환', ['Alt', 'Tab'], 'var(--yellow)', '엄지 + 약지'],
   ['바탕 화면 보기 (모든 창 내리기/올리기)', ['⊞', 'D'], 'var(--peach)', '엄지 + 중지'],
   ['화면 캡처', ['⊞', 'Shift', 'S'], 'var(--orange)', '엄지 + 새끼 + 약지'],
@@ -3091,20 +3166,20 @@ for(const stage of STAGES){for(const step of stage.steps){if(step.lv==='real'){d
 const oldRenderButtons=renderButtons;
 renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-hint');if(b)b.textContent='산현냥이의 힌트 보기';};
 </script>
-<link rel="stylesheet" href="lab-core.css">
-<link rel="stylesheet" href="lab-browser.css?v=9">
-<link rel="stylesheet" href="lab-services.css?v=9">
-<script src="lab-core.js?v=8"></script>
-<script src="lab-browser.js?v=9"></script>
-<script src="lab-services.js?v=9"></script>
-<script src="lab-stages.js?v=9"></script>
+<link rel="stylesheet" href="lab-core.css?v=10">
+<link rel="stylesheet" href="lab-browser.css?v=10">
+<link rel="stylesheet" href="lab-services.css?v=10">
+<script src="lab-core.js?v=10"></script>
+<script src="lab-browser.js?v=10"></script>
+<script src="lab-services.js?v=10"></script>
+<script src="lab-stages.js?v=10"></script>
 <script>
 </script>
 <link rel="stylesheet" href="coach.css?v=keys5">
 <script src="coach.js?v=keys7"></script>
 <script src="capture.js?v=keys5"></script>
-<script src="reviews.js?v=9"></script>
-<script src="practice.js?v=9"></script>
+<script src="reviews.js?v=10"></script>
+<script src="practice.js?v=10"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

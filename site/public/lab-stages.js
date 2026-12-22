@@ -12,84 +12,109 @@ const labAction=(action,test=()=>true)=>(type,data)=>type==='lab'&&data.action==
 const labGuide=(title,text,action,options={})=>Object.assign({lv:'guide',title,text,on:labAction(action),learn:'직접 조작해서 해냈어요. 다음 미션도 도전해 봐요.'},options);
 const labStage=(id,name,steps,extra={})=>Object.assign({id,name,color:'var(--mint)',icon:'',time:'내 속도로 연습',desc:'가상 윈도우 직접 실습',real:['이 화면에서 연습한 뒤 실제 노트북에서도 선생님 안내에 따라 해 보세요.'],init(){LAB.seed();},steps},extra);
 const startTarget=()=>$('#tb-center [data-tb=start]');
-const draftReady=()=>{const d=LAB.state.mailDraft;return d&&d.recipient.trim().toLowerCase()==='teacher@example.invalid'&&d.subject.trim()&&d.body.trim().length>=10;};
-
-
-
 
 STAGES.push(
   labStage('lab-screen','윈도우 화면 지도',[
     {lv:'guide',title:'바탕 화면에서 선택하기',text:'안녕, 나는 산현냥이야! 파란 공간이 <b>바탕 화면</b>이야. 왼쪽 위 <b>휴지통</b> 그림에 화살표를 올리고 마우스 <b>왼쪽 버튼을 한 번</b> 눌러 봐.',target:'#dicons [data-id=trash]',on:(t,d)=>t==='select'&&d.ids.includes('trash'),learn:'한 번 클릭은 선택이에요. 아이콘 주변의 표시가 달라졌어요.'},
     {lv:'guide',title:'작업 표시줄에서 앱 열기',text:'맨 아래 긴 줄이 <b>작업 표시줄</b>이야. 파일을 찾으려면 노란 폴더 모양의 <b>파일 탐색기</b>를 한 번 눌러 봐.',target:'#tb-center [data-tb=explorer]',on:(t,d)=>t==='open-win'&&d.app==='explorer',learn:'작업 표시줄의 아이콘으로 프로그램을 실행했어요.'},
     {lv:'guide',title:'숨긴 창 다시 꺼내기',text:'파일 탐색기 창의 <b>최소화</b>를 누르고, 작업 표시줄의 파일 탐색기를 다시 클릭하세요.',target:()=>exWin()?.min?$('#tb-center [data-tb=explorer]'):exWin()?.el.querySelector('[data-cap=min]'),on(t,d,f){if(t==='min'&&d.app==='explorer')f.hidden=true;return f.hidden&&t==='restore'&&d.app==='explorer';},learn:'최소화는 창 닫기가 아니에요. 작업 표시줄에서 다시 꺼냈어요.'},
-    labGuide('시작 메뉴에서 메모장 검색','<b>시작</b>을 눌러 검색 칸에 <b>메모장</b>을 입력하고, 검색된 <b>메모장</b>을 클릭해 실행하세요.','app-launch',{on:labAction('app-launch',d=>d.app==='notepad'&&d.query.includes('메모장')),target:()=>document.querySelector('[data-lab=app-search]')||startTarget(),learn:'바탕 화면에 아이콘이 없어도 시작 메뉴에서 앱을 검색할 수 있어요.'})
+    labGuide('시작 메뉴에서 메모장 검색','<b>시작</b>을 눌러 검색 칸에 <b>메모장</b>을 입력하고, 검색된 <b>메모장</b>을 클릭해 실행하세요.','app-launch',{on:labAction('app-launch',d=>d.app==='notepad'&&d.query.includes('메모장')),target:()=>document.querySelector('[data-lab=app-search]')||startTarget(),learn:'바탕 화면에 아이콘이 없어도 시작 메뉴에서 앱을 검색할 수 있어요.'}),
+    labGuide('새로고침으로 공지 확인','<b>새로고침</b>은 지금 페이지를 다시 불러오는 기능이에요. 수업 장소가 바뀌었대요. 가상 Chrome의 주소창 왼쪽 <b>↻</b>를 눌러 보세요.','notice-refresh',{
+      refresh:true,setup:noticePage,target:()=>LAB.webTarget('[data-lab=reload]'),
+      learn:'교실에서 컴퓨터실로 바뀌었어요! F5나 Ctrl+R도 새로고침이에요. 입력하던 글은 먼저 저장하세요. 바탕 화면에서 F5는 아이콘 목록을 다시 보여 줘요.'}),
+    labGuide('학교 계정이란?','<b>계정</b>은 서비스가 나를 구분하고 내 자료와 설정을 연결하는 사용자 정보예요. 오른쪽 위 <b>산현냥이 · 내 계정</b>을 눌러 보세요.','profile-open',{
+      setup:schoolPage,target:()=>LAB.webTarget('[data-lab=student-profile]'),
+      learn:'우리 학교에서는 @goedu.kr로 끝나는 Google 학교 계정을 써요. 개인 Gmail로 들어가면 학교 과제나 파일이 보이지 않을 수 있어요.'}),
+    labGuide('아이디와 계정 구분하기','<b>아이디(ID)</b>는 어떤 계정인지 찾는 이름이에요. 산현냥이의 예시 주소를 <b>@goedu.kr</b>까지 입력하고 확인을 눌러요.','check-id',{
+      target:()=>LAB.webTarget('[data-lab=student-id]'),
+      learn:'cat01은 사용자 이름, goedu.kr은 학교 계정의 도메인이에요. 비밀번호는 본인 확인용 비밀이에요. 공용 노트북에서는 로그아웃해야 다음 사람이 내 자료를 볼 수 없어요.'})
   ]),
   labStage('lab-document','문서 작성과 저장',[
     {lv:'guide',title:'문서 열기',text:'문서 폴더의 <b>산현중_연습과제.txt</b>를 더블클릭해 메모장으로 여세요.',setup(){openExplorer('docs');},target:()=>guideTo('lab-report'),on:(t,d)=>t==='open'&&d.id==='lab-report',learn:'파일을 열면 그 파일을 다루는 프로그램이 실행돼요.'},
     {lv:'guide',title:'입력 커서를 놓고 쓰기',text:'메모장의 글자 칸을 클릭한 뒤 <b>나는 컴퓨터를 배운다.</b>를 입력하세요. 커서가 있는 곳에 글자가 들어가요.',target:()=>winByFile('lab-report')?.ta,on:(t,d)=>t==='edit'&&d.win?.file==='lab-report'&&d.value.includes('나는 컴퓨터를 배운다.'),learn:'입력할 칸을 직접 선택하고 문장을 썼어요.'},
     {lv:'guide',title:'Ctrl+S로 저장',text:'메모장 안을 한 번 클릭한 뒤 <b>Ctrl+S</b>를 눌러 저장하세요.',target:()=>winByFile('lab-report')?.ta,on:(t,d)=>t==='save'&&d.how==='key'&&d.id==='lab-report'&&d.content.includes('나는 컴퓨터를 배운다.'),learn:'창에 보이는 글과 파일에 저장한 내용은 다를 수 있어요. 저장을 확인해요.'},
     {lv:'guide',title:'닫았다 다시 열어 확인',text:'파일을 다시 열어 보세요. <b>산현중_연습과제.txt</b>를 더블클릭하면 저장한 문장이 남아 있어요.',setup(){const w=winByFile('lab-report');if(w)closeWin(w,true);const e=exWin();if(!e)openExplorer('docs');},target:()=>guideTo('lab-report'),on:(t,d)=>t==='open'&&d.id==='lab-report'&&N('lab-report').content.includes('나는 컴퓨터를 배운다.'),learn:'저장한 파일을 다시 열어 결과까지 확인했어요.'}
-  ]),
-  labStage('lab-account','계정·ID·PW 알아보기',[
-    labGuide('가입 사이트 찾아가기','Chrome 주소창에 <b>goedu.kr</b>을 입력해 교육용 계정 사이트를 여세요.','navigate',{setup(){LAB.startBrowser('newtab');},target:()=>LAB.webTarget('[data-lab=address]'),on:labAction('navigate',d=>LAB.browserHelpers.host(d.url)==='goedu.kr')}),
-    labGuide('회원가입 찾기','처음이라면 새 계정이 필요해요. 가운데 흰색 <b>회원가입</b>이나 왼쪽 파란 메뉴의 <b>회원가입</b>을 눌러 봐요.','navigate',{target:()=>LAB.webTarget('[data-lab=join-open]'),on:labAction('navigate',d=>d.url==='https://goedu.kr/join'),learn:'회원가입은 처음 계정을 만들 때, 로그인은 이미 만든 계정으로 들어갈 때 눌러요.'}),
-    labGuide('연습 계정 만들기','<b>ID(아이디)</b>는 나를 구분하는 이름, <b>PW(패스워드)</b>는 비밀암호예요. <b>연습용 닉네임</b>을 쓰고 안내를 확인한 뒤 <b>Google Workspace 연습 가입</b>을 누르세요.','portal-join',{target:()=>LAB.webTarget('[data-lab=join-name]'),learn:'가입은 새 계정을 만드는 일이에요. 실제 학교 계정 가입은 선생님 안내에 따라 해요.'}),
-    labGuide('로그인 화면으로 이동','왼쪽 파란 영역의 <b>로그인</b>을 누르세요. 이미 있는 계정으로 들어가는 것이 로그인이에요.','navigate',{target:()=>LAB.webTarget('[data-url="https://accounts.google.com"]'),on:labAction('navigate',d=>LAB.state.portalJoined&&LAB.browserHelpers.host(d.url)==='accounts.google.com'),learn:'회원가입과 로그인의 차이를 직접 해 보며 익혔어요. 실제 학교 Google 계정은 @goedu.kr 전체 주소를 확인해요.'})
-  ]),
-  labStage('lab-login','안전하게 로그인',[
-    labGuide('연습 계정으로 로그인','화면에 표시된 가짜 계정 <b>practice@example.invalid</b>, 연습 비밀번호 <b>Hello123!</b>를 입력해 로그인하세요. 실제 비밀번호는 입력하지 마세요.','login',{setup(){LAB.startBrowser('https://accounts.google.com');},target:()=>LAB.webTarget('[data-lab=login-email]'),learn:'ID와 비밀번호를 각 칸에 입력했어요. 틀리면 한/영, 대문자, 공백을 살펴봐요.'}),
-    labGuide('내 계정 확인하기','Chrome 오른쪽 위의 <b>계정</b> 버튼을 눌러 로그인한 전체 이메일 주소를 확인하세요.','account-open',{target:()=>LAB.webTarget('[data-lab=account-open]')}),
-    labGuide('로그아웃하기','계정 메뉴의 <b>로그아웃</b>을 클릭하세요. 창을 최소화하는 것과 달라요.','logout',{target:()=>LAB.webTarget('.lab-profile [data-lab=logout]')||LAB.webTarget('[data-lab=account-open]')}),
-    {lv:'guide',title:'브라우저 창 닫기',text:'로그아웃한 뒤 가상 Chrome 창 오른쪽 위의 <b>닫기</b>를 누르세요.',target:()=>LAB.browserWindow()?.el.querySelector('[data-cap=close]'),on:(t,d)=>t==='close'&&d.app==='chrome'&&!LAB.state.signedIn,learn:'공용 노트북에서는 계정에서 나온 다음 창과 파일을 정리해요.'}
-  ]),
-  labStage('lab-download','다운로드와 업로드',[
-    labGuide('인터넷에서 파일 받기','가상 학교 안내의 <b>산현중_연습과제.txt 다운로드</b>를 누르세요. 파일은 가상 다운로드 폴더에 들어가요.','download',{setup(){LAB.startBrowser('https://school.example.invalid/library');},target:()=>LAB.webTarget('[data-lab=download]')}),
-    {lv:'guide',title:'다운로드 폴더 찾아가기',text:'작업 표시줄에서 <b>파일 탐색기</b>를 열고 왼쪽의 <b>다운로드</b>를 클릭하세요.',target:()=>exWin()?.el.querySelector('[data-nv=down]')||$('#tb-center [data-tb=explorer]'),check:()=>!!exWin('down'),learn:'받은 파일을 찾을 때 다운로드 폴더를 먼저 확인해요.'},
-    {lv:'guide',title:'받은 파일 열기',text:'다운로드 폴더의 <b>산현중_연습과제.txt</b>를 더블클릭해 여세요.',target:()=>guideTo(LAB.state.lastDownloadId),on:(t,d)=>t==='open'&&d.id===LAB.state.lastDownloadId,learn:'다운로드한 파일을 직접 찾아 열었어요. 업로드 연습은 첨부와 과제 단원에서 이어져요.'}
-  ]),
-  labStage('lab-mail','Gmail로 첫 편지',[
-    labGuide('새 메일 쓰기','Gmail 왼쪽 위에서 연필 모양의 <b>편지쓰기</b>를 눌러 봐요. 오른쪽 아래에 새 메일 창이 열려요.','mail-compose',{setup(){LAB.startBrowser('https://mail.google.com');},target:()=>LAB.webTarget('[data-action=mail-compose]')}),
-    {lv:'guide',title:'받는 사람 입력',text:'<b>받는 사람</b> 칸에 연습 주소 <b>teacher@example.invalid</b>를 입력하세요.',target:()=>LAB.webTarget('[data-mail-recipient]'),check:()=>LAB.state.mailDraft?.recipient.trim().toLowerCase()==='teacher@example.invalid',learn:'이메일 주소는 받는 사람 칸에 정확하게 입력해요.'},
-    {lv:'guide',title:'제목 쓰기',text:'<b>제목</b> 칸에 <b>컴퓨터 수업 연습</b>이라고 입력하세요.',target:()=>LAB.webTarget('[data-mail-subject]'),check:()=>LAB.state.mailDraft?.subject.includes('연습'),learn:'제목에는 무엇을 보내는지 드러내요.'},
-    {lv:'guide',title:'인사와 용건 쓰기',text:'본문에 <b>선생님 안녕하세요. 컴퓨터 수업 연습입니다.</b>처럼 인사와 용건을 10글자 이상 써 보세요.',target:()=>LAB.webTarget('[data-mail-body]'),check:()=>LAB.state.mailDraft?.body.trim().length>=10,learn:'메일 본문에 필요한 내용을 직접 작성했어요.'},
-    labGuide('메일 보내기','받는 사람·제목·본문을 확인하고 <b>보내기</b>를 누르세요. 실제 메일은 발송되지 않아요.','mail-send',{target:()=>LAB.webTarget('[data-mail-send]')}),
-    labGuide('보낸편지함 확인','왼쪽의 <b>보낸편지함</b>을 눌러 방금 작성한 메일이 있는지 확인하세요.','mail-open-sent',{target:()=>LAB.webTarget('[data-mail-sent]'),learn:'작성만 한 것과 보낸 것은 달라요. 보낸 기록도 상대방의 읽음과는 구분해요.'})
-  ],{init(){LAB.seed({signedIn:true});}}),
-  labStage('lab-attachment','파일을 첨부해 보내기',[
-    labGuide('첨부할 편지 만들기','<b>편지쓰기</b>를 눌러 새 메일을 여세요.','mail-compose',{setup(){LAB.startBrowser('https://mail.google.com');},target:()=>LAB.webTarget('[data-action=mail-compose]')}),
-    {lv:'guide',title:'편지 내용 준비',text:'받는 사람 <b>teacher@example.invalid</b>, 제목 <b>첨부 연습</b>, 인사와 용건을 10글자 이상 입력하세요.',target:()=>LAB.webTarget('[data-mail-recipient]'),check:draftReady,learn:'첨부하기 전에도 수신자와 용건을 확인해요.'},
-    labGuide('파일 선택 창에서 찾기','<b>파일 첨부</b>를 누르고 가상 파일 선택 창의 <b>문서</b>에서 <b>산현중_연습과제.txt</b>를 골라 <b>열기</b>를 누르세요.','mail-attach',{target:()=>LAB.webTarget('[data-mail-attach]'),on:labAction('mail-attach',d=>d.id==='lab-report'),learn:'파일 이름만 본문에 쓰는 것이 아니라 실제 파일을 첨부했어요.'}),
-    labGuide('첨부 파일 확인 후 전송','첨부 영역의 파일 이름을 확인한 다음 <b>보내기</b>를 누르세요.','mail-send',{target:()=>LAB.webTarget('[data-mail-send]'),on:labAction('mail-send',d=>d.mail.attachments.some(f=>f.id==='lab-report'))}),
-    labGuide('보낸 편지 다시 보기','<b>보낸편지함</b>을 열어 전송 결과를 확인하세요.','mail-open-sent',{target:()=>LAB.webTarget('[data-mail-sent]')})
-  ],{init(){LAB.seed({signedIn:true});}}),
-  labStage('lab-assignment','학교 과제 제출',[
-    labGuide('과제 공지 열기','가상 클래스룸에서 <b>나의 학교생활 계획</b> 과제를 클릭해 내용을 확인하세요.','assignment-open',{setup(){LAB.startBrowser('https://classroom.google.com');},target:()=>LAB.webTarget('[data-action=assignment-open]')}),
-    labGuide('과제 양식 내려받기','과제 안내의 <b>과제양식.txt 다운로드</b>를 눌러 양식을 받으세요.','assignment-download',{target:()=>LAB.webTarget('[data-action=assignment-sample]')}),
-    labGuide('제출할 파일 고르기','<b>파일 추가</b>를 눌러 가상 파일 선택 창의 <b>다운로드</b>에서 <b>과제양식.txt</b>를 선택하고 <b>열기</b>를 누르세요.','assignment-attach',{target:()=>LAB.webTarget('[data-assignment-attach]'),on:labAction('assignment-attach',d=>d.name.includes('과제양식'))}),
-    labGuide('파일 업로드하기','첨부한 파일 이름을 확인하고 <b>업로드</b>를 누르세요. 아직 최종 제출은 아니에요.','assignment-upload',{target:()=>LAB.webTarget('[data-assignment-upload]')}),
-    labGuide('최종 제출하기','<b>제출</b>을 누르고 <b>제출 완료</b> 표시를 확인하세요.','assignment-submit',{target:()=>LAB.webTarget('[data-assignment-submit]'),learn:'파일 선택, 업로드, 최종 제출을 직접 구분해 완료했어요.'})
-  ],{init(){LAB.seed({signedIn:true});}}),
-  labStage('lab-drive','Drive와 안전한 공유',[
-    labGuide('Drive에 파일 업로드','<b>파일 업로드</b>를 눌러 가상 문서 폴더의 <b>산현중_연습과제.txt</b>를 선택하고 여세요.','drive-upload',{setup(){LAB.startBrowser('https://drive.google.com');},target:()=>LAB.webTarget('[data-drive-upload]'),on:labAction('drive-upload',d=>d.id==='lab-report')}),
-    labGuide('업로드한 파일 열기','내 드라이브의 <b>산현중_연습과제.txt</b> 파일 이름을 클릭해 내용을 확인하세요.','drive-open-file',{target:()=>LAB.webTarget('[data-drive-file]')}),
-    labGuide('공유 설정 열기','파일 옆의 <b>공유</b>를 클릭하세요.','drive-share-open',{target:()=>LAB.webTarget('[data-drive-share]')}),
-    labGuide('필요한 사람에게 보기 권한','사용자에 <b>teacher@example.invalid</b>를 입력하고, 권한은 <b>뷰어</b>, 일반 액세스는 <b>제한됨</b>으로 두고 저장하세요.','share',{target:()=>LAB.webTarget('[data-share-email]'),on(t,d){if(t!=='lab'||d.action!=='share')return false;if(d.role==='viewer'&&d.audience==='specific')return true;panelTip('이번 미션은 선생님에게 <b>보기 권한</b>만 주는 일이에요. 공유 설정을 다시 열어 확인해 보세요.');return false;},learn:'누가 볼 수 있는지와 무엇을 할 수 있는지를 직접 설정했어요.'})
-  ],{init(){LAB.seed({signedIn:true});}}),
-  labStage('lab-settings','막혔을 때 해결하기',[
-    labGuide('설정 앱 검색해 열기','시작 메뉴에서 <b>설정</b>을 검색한 뒤 설정 앱을 실행하세요.','app-launch',{target:()=>document.querySelector('[data-lab=app-search]')||startTarget(),on:labAction('app-launch',d=>d.app==='settings')}),
-    {lv:'guide',title:'소리 안 들림 해결',text:'가상 설정의 <b>소리</b>에서 출력 장치를 <b>스피커</b>로 두고, <b>음소거</b>를 끈 다음 볼륨을 <b>30 이상</b>으로 올리세요.',target:'[data-lab=volume]',check:()=>LAB.state.output==='스피커'&&!LAB.state.muted&&LAB.state.volume>=30,learn:'출력 장치·음소거·볼륨을 순서대로 확인했어요.'},
-    labGuide('네트워크 연결하기','설정의 <b>네트워크</b>를 열어 <b>Wi-Fi 사용</b>을 켜고 <b>산현중_실습WiFi</b>에 연결하세요.','network-connect',{target:()=>document.querySelector('[data-lab=network-connect]')||document.querySelector('[data-setting-tab=network]')}),
-    {lv:'guide',title:'작은 글자 크게 보기',text:'설정의 <b>화면</b>을 열어 글자 크기를 <b>120% 이상</b>으로 조절하세요.',target:()=>document.querySelector('[data-lab=text-size]')||document.querySelector('[data-setting-tab=display]'),check:()=>LAB.state.zoom>=120,learn:'읽기 어려운 글자 크기를 직접 바꿨어요. 실제 노트북 설정은 선생님 안내에 따라 조절해요.'}
   ])
 );
 
-STAGES[4].name='최종 정복 미션';
-const finalFiles=STAGES[4].steps[0];
-const finalTitles=['내 과제 폴더 만들기','발표자료 옮기기','문서 수정하고 저장하기','휴지통에서 복원하기','불필요한 파일 삭제하기','열린 창 마무리하기'];
-STAGES[4].steps=finalFiles.checklist.map((task,index)=>({lv:'real',title:finalTitles[index],text:task.t,check:task.test,allowHint:true,hint:finalFiles.hint,learn:'직접 조작해 완료했어요. 다음 작업도 이어서 해 봐요.'}));
-STAGES[4].steps.push(
-  labGuide('정리한 과제를 메일로 보내기','가상 Gmail의 <b>편지쓰기</b>를 누르세요. 앞 미션에서 정리한 발표자료를 보낼 거예요.','mail-compose',{setup(){LAB.state.signedIn=true;LAB.startBrowser('https://mail.google.com');},target:()=>LAB.webTarget('[data-action=mail-compose]')}),
-  labGuide('최종과제 폴더에서 파일 첨부','수신자 <b>teacher@example.invalid</b>, 제목과 용건을 쓰고 <b>파일 첨부</b>를 누르세요. 문서의 <b>최종과제</b> 폴더에서 <b>발표자료.hwp</b>를 골라 첨부한 뒤 보내세요.','mail-send',{target:()=>LAB.webTarget('[data-mail-attach]'),on:labAction('mail-send',d=>d.mail.attachments.some(f=>f.id==='pres')),learn:'폴더 정리부터 문서 저장, 파일 첨부와 전송까지 연결했어요.'}),
-  labGuide('보낸편지함 확인','<b>보낸편지함</b>을 눌러 전송한 메일을 확인하세요.','mail-open-sent',{target:()=>LAB.webTarget('[data-mail-sent]')}),
-  labGuide('내 계정에서 나오기','Chrome의 <b>계정</b> 메뉴를 열고 <b>로그아웃</b>을 누르세요.','logout',{target:()=>LAB.webTarget('.lab-profile [data-lab=logout]')||LAB.webTarget('[data-lab=account-open]'),learn:'공용 노트북에서의 작업 마무리까지 직접 해냈어요!'})
-);
+function noticePage(){
+  closeAllWins();
+  LAB.state.refreshed=false;
+  LAB.startBrowser('https://class.example.invalid');
+}
+LAB.routes['class.example.invalid']=(w,page)=>{
+  const updated=LAB.state.refreshed;
+  page.innerHTML=`<section class="school-board"><strong>산현중학교 · 1학년 공지</strong>
+    <h1>오늘의 컴퓨터 수업</h1><div role="status" class="${updated?'updated':''}">
+    <b>${updated?'변경된 장소 · 컴퓨터실':'수업 장소 · 1학년 교실'}</b>
+    <p>${updated?'오전 9시 10분 · 장소가 바뀌었어요.':'오전 9시 · 수업 전에 장소를 다시 확인하세요.'}</p></div></section>`;
+};
+const schoolID='cat01@goedu.kr';
+function schoolPage(){
+  closeAllWins();
+  LAB.startBrowser('https://profile.example.invalid');
+}
+LAB.routes['profile.example.invalid']=(w,page)=>{
+  page.innerHTML=`<section class="school-board"><button data-lab="student-profile">산현냥이 · 내 계정</button>
+    <h1>Google 학교 계정 연습</h1>
+    <div data-profile-card hidden>
+      <b>산현냥이</b> · 학교 계정 <strong>${schoolID}</strong>
+      <p>드라이브 · 발표자료.txt　|　클래스룸 · 1학년</p>
+      <form autocomplete="off"><label>예시 아이디만 입력<input data-lab="student-id" autocomplete="off" spellcheck="false" maxlength="40" placeholder="실제 내 정보는 쓰지 않아요"></label>
+      <button>확인</button></form><span role="status"></span>
+    </div><p data-intro>우리 학교는 경기도교육청의 교육용 Google 계정(@goedu.kr)을 써요. 선생님이 허용한 클래스룸에서 과제를 받고 드라이브에 내 자료를 보관해요.</p></section>`;
+  const card=page.querySelector('[data-profile-card]');
+  const profile=page.querySelector('[data-lab=student-profile]');
+  profile.onclick=()=>{
+    card.hidden=false;
+    page.querySelector('[data-intro]').hidden=true;
+    emit('lab',{action:'profile-open'});
+  };
+  page.querySelector('form').onsubmit=e=>{
+    e.preventDefault();
+    const input=page.querySelector('[data-lab=student-id]');
+    const correct=input.value.trim().toLowerCase()===schoolID;
+    page.querySelector('[role=status]').textContent=correct?'학교 아이디를 확인했어요.':'산현냥이의 예시 주소를 @goedu.kr까지 넣으세요.';
+    if(correct)emit('lab',{action:'check-id'});
+    else input.select();
+  };
+};
+
+
+function splitPractice(){
+  closeAllWins();
+  for(const [side,label,text] of [['right','메모',''],['left','자료','발표 장소는 컴퓨터실입니다.']]){
+    const w=openWin('notepad',{text,geo:{x:side==='right' ? .51 : 0,y:side==='right' ? .28 : .04,w:.46,h:.54}});
+    w.el.dataset.paper=side;
+    if(side==='left')w.el.style.left='2%';
+    w.paper=side;
+    setTitle(w,label);
+    w.ta.readOnly=side==='left';
+    w.ta.setAttribute('aria-label',label);
+    w.ta.placeholder='발표 장소 입력';
+    const button=document.createElement('button');
+    button.className='split-key';
+    button.textContent=side==='left'?'⊞ + ←':'⊞ + →';
+    button.title=side==='left'?'왼쪽 절반에 맞추기':'오른쪽 절반에 맞추기';
+    button.onclick=()=>placePaper(w,side);
+    $('.np-menu',w.body).replaceChildren(button);
+  }
+}
+function placePaper(w,side){
+  if(w.max)toggleMax(w);
+  w.el.dataset.snapped=side;
+  focusWin(w);
+  emit('snap-window',{side});
+}
+function bothVisible(){
+  return ['left','right'].every(side=>WM.wins.some(w=>w.paper===side&&!w.min&&!w.max&&w.el.dataset.snapped===side));
+}
+const splitSteps=[
+  {title:'두 창 나란히 놓기',text:'<b>자료</b> 창의 제목 표시줄을 가상 화면 왼쪽 끝까지 끌어 놓고, <b>메모</b> 창은 오른쪽 끝으로 옮기세요. 화면 속 <b>Win+←</b>, <b>Win+→</b> 버튼도 쓸 수 있어요.',
+   hint:'실제 Windows에서는 창을 선택하고 윈도우 키를 누른 채 왼쪽 또는 오른쪽 방향키를 눌러요. 여기서는 각 창의 ⊞ 버튼을 클릭해요.',
+   setup:splitPractice,check:bothVisible,learn:'Win + ←는 왼쪽, Win + →는 오른쪽 절반에 창을 맞춰요.'},
+  {splitMemo:true,title:'자료를 보면서 메모하기',text:'왼쪽 자료에서 발표 장소를 찾아 오른쪽 메모에 <b>장소만</b> 입력하세요.',
+   hint:'두 창을 좌우에 맞춘 뒤 오른쪽 흰 칸에 컴퓨터실을 입력해요.',
+   on:(t,d)=>t==='edit'&&d.win?.paper==='right'&&bothVisible()&&d.value.trim()==='컴퓨터실',learn:'창을 번갈아 열지 않고 자료를 보면서 메모했어요.'}
+];
+STAGES[1].steps.push(...splitSteps.map(s=>({...s,lv:'real',allowHint:true})));

@@ -77,7 +77,7 @@ async function drag(from,to){
 async function key(k,modifiers=0){
   const letter=k.length===1;
   const a={key:letter?k.toLowerCase():k,code:letter?'Key'+k.toUpperCase():k,modifiers,
-    windowsVirtualKeyCode:letter?k.toUpperCase().charCodeAt(0):({Enter:13,Delete:46,F2:113,End:35,Home:36,Escape:27})[k]};
+    windowsVirtualKeyCode:letter?k.toUpperCase().charCodeAt(0):({Enter:13,Delete:46,F2:113,F5:116,End:35,Home:36,Escape:27})[k]};
   await call('Input.dispatchKeyEvent',{type:'rawKeyDown',...a});
   if(k==='Enter')await call('Input.dispatchKeyEvent',{type:'char',...a,text:'\r'});
   await call('Input.dispatchKeyEvent',{type:'keyUp',...a});
@@ -98,7 +98,6 @@ const flow=(...actions)=>async()=>{for(const a of actions)await (typeof a==='fun
 const app=(name,id)=>flow(tb('start'),()=>fill(lab('app-search'),name),'.lab-start-apps [data-app="'+id+'"]');
 const openFile=id=>()=>dbl(file(id));
 const press=k=>()=>ctrl(k);
-const address=url=>()=>submit(lab('address'),url);
 const end=()=>key('End',2);
 const edit=text=>flow(ta,end,()=>insert(text));
 const menu=cmd=>flow('[data-note='+(cmd==='save'?'file':'edit')+']',tid('note-'+cmd));
@@ -108,45 +107,28 @@ const rename=(s,name)=>flow(s,()=>key('F2'),turn,()=>submit('.ren',name));
 const saveAs=name=>flow('[data-m=file]',tid('hwp-saveas'),turn,()=>fill('.sa-name',name),tid('sa-save'));
 const restore=id=>flow(nav('trash'),()=>right(file(id)),tid('m-restore'));
 const cutTo=(id,folder,...path)=>flow(file(id),press('x'),nav(folder),...path,press('v'),()=>wait(180));
-const joinAccount=flow(()=>fill(lab('join-name'),'산현냥이'),lab('join-agree'),lab('join-submit'));
-const accountLink='[data-url="https://accounts.google.com"]';
-const login=flow(()=>fill(lab('login-email'),'practice@example.invalid'),()=>fill(lab('login-password'),'Hello123!'),lab('login-submit'));
-const account=lab('account-open'),logout=flow(account,'.lab-profile '+lab('logout'));
-const recipient='teacher@example.invalid';
-const mail=(name,text)=>()=>fill('[data-mail-'+name+']',text);
-const to=mail('recipient',recipient),subject=mail('subject','컴퓨터 수업 연습'),body=mail('body','선생님 안녕하세요. 컴퓨터 수업 연습입니다.');
-const compose=act('mail-compose'),send=act('mail-send'),sent=act('mail-sent'),message=act('mail-open-message');
-const pick=(s,folder='docs',id='lab-report')=>flow(s,'[data-folder='+folder+']',...(id==='pres'? [()=>clickText('[data-file]','최종과제')]:[]),id==='sample'?()=>clickText('[data-file]','과제양식.txt'):'[data-file='+id+']','.wb.pri',turn);
-async function clickText(selector,str){
- const idx=await js(`[...document.querySelectorAll(${quote(selector)})].findIndex(el=>el.innerText.includes(${quote(str)}))`);
- if(idx<0)throw Error('missing '+str);
- await click(selector+':nth-child('+(idx+1)+')');
+const profileID=()=>submit(lab('student-id'),'cat01@goedu.kr');
+const powerMenu=flow(tb('start'),lab('power-menu'),lab('shutdown'));
+const powerKeys=flow(lab('alt'),lab('f4'),'.dlg .wb.pri');
+const split=flow('[data-paper=left] .split-key','[data-paper=right] .split-key');
+async function dragPaper(side){
+  const a=await pos('[data-paper='+side+'] .titlebar .tt');
+  const b=await js("(()=>{const r=document.querySelector('#wins').getBoundingClientRect();return {x:r."+ (side==='left'?'left+3':'right-3')+",y:r.top+90}})()");
+  await mouse('mousePressed',a,{button:'left',buttons:1,clickCount:1});
+  await mouse('mouseMoved',b,{buttons:1});
+  await mouse('mouseReleased',b,{button:'left',clickCount:1});
 }
-const attach=pick(act('mail-attach')),assign=act('assignment-open'),upload=act('assignment-upload'),handIn=act('assignment-submit');
-const drive=pick(act('drive-upload')),share='[data-drive-share]',viewer=flow(()=>fill('[data-share-email]',recipient),act('share-save'));
-const sound=flow(()=>field(lab('output'),'스피커'),lab('mute'),()=>field(lab('volume'),'40'));
-const wifi=flow('[data-setting-tab=network]',lab('wifi'),lab('network-connect'));
-const size=flow('[data-setting-tab=display]',()=>field(lab('text-size'),'120'));
-const downloads=flow(tb('explorer'),nav('down'));
+const memoPlace=()=>fill('[data-paper=right] textarea','컴퓨터실');
 const lang='.language-board [data-code=Lang1]';
 const type=letters=>async()=>{for(const l of letters)await key(l);await wait(650)};
 const minimize=flow(cap('min'),tb('explorer')),openMemo=flow(()=>right(file('memo')),tid('m-open')),drop=()=>drag(file('doodle'),file('trash'));
 const review={
-5:[app('파일 탐색기','explorer'),file('trash'),tb('explorer'),minimize,app('메모장','notepad')],
+5:[app('파일 탐색기','explorer'),file('trash'),tb('explorer'),minimize,app('메모장','notepad'),press('r'),flow(lab('student-profile'),profileID)],
 0:[openFile('lab-memo'),cap('max'),tb('explorer'),openMemo,drop],
 3:[lang,type('fj'),type('rk'),type('hi'),type('fj')],
-1:[flow(ta,press('a'),press('c')),flow(()=>select('과학'),press('c')),flow(()=>select('도서관'),menu('copy')),flow(ta,end,press('v')),flow(()=>select('★'),press('v')),flow(()=>select('임시'),press('x')),flow(()=>select('취소'),menu('cut')),flow(()=>select('산현중'),press('c'),end,press('v')),flow(()=>select('실천'),press('x'),end,press('v')),flow(()=>select('독서록'),press('x'),end,press('v')),menu('save'),flow(ta,press('s'))],
+1:[flow(ta,press('a'),press('c')),flow(()=>select('과학'),press('c')),flow(()=>select('도서관'),menu('copy')),flow(ta,end,press('v')),flow(()=>select('★'),press('v')),flow(()=>select('임시'),press('x')),flow(()=>select('취소'),menu('cut')),flow(()=>select('산현중'),press('c'),end,press('v')),flow(()=>select('실천'),press('x'),end,press('v')),flow(()=>select('독서록'),press('x'),end,press('v')),menu('save'),flow(ta,press('s')),flow(split,memoPlace)],
 2:[rename(file('lab-report'),'복습.txt'),newFolder('수행평가'),flow(nav('down'),cutTo('letter','docs')),flow(nav('down'),file('game'),()=>key('Delete')),restore('diary')],
 6:[flow(edit('오늘의 기록'),press('s')),openFile('lab-report'),edit('나는 컴퓨터를 배운다.'),flow(edit('과학'),menu('save')),flow(edit('국어'),press('s'))],
-7:[login,address('goedu.kr'),joinAccount,accountLink,flow(lab('join-menu'),joinAccount,accountLink,login)],
-8:[logout,login,account,cap('close'),flow(logout,cap('close'))],
-9:[flow(lab('download'),downloads,()=>dbl(icon('산현중_연습과제.txt'))),lab('download'),downloads,flow(icon('메모.txt'),press('x'),nav('docs'),press('v'),()=>wait(180)),drive],
-10:[flow(message,act('mail-reply'),mail('body','준비했습니다'),send),to,subject,send,sent],
-11:[flow(message,act('mail-download')),flow(to,subject,body),attach,send,flow(compose,to,subject,body,attach,send)],
-12:[flow(assign,pick(act('assignment-attach')),upload,handIn),act('assignment-sample'),pick(act('assignment-attach'),'down','sample'),upload,handIn],
-13:[flow(drive,share,viewer),drive,'[data-drive-file]',share,viewer],
-14:[sound,app('설정','settings'),sound,wifi,size],
-4:[flow(compose,to,subject,body,attach,send,logout),flow(tb('explorer'),nav('docs'),newFolder('최종과제')),cutTo('pres','docs',()=>dbl(icon('최종과제'))),flow(openFile('pres'),edit('끝!'),press('s')),flow(to,subject,body,pick(act('mail-attach'),'docs','pres'),send)]
 };
 const wheel=(selector,modifiers,deltaY,n)=>async()=>{
   const p=await pos(selector);
@@ -156,7 +138,7 @@ const wheel=(selector,modifiers,deltaY,n)=>async()=>{
 const deleteItem=id=>flow(file(id),()=>key('Delete'));
 const folders=()=>dbl(icon('수행평가'));
 const guides={
-  5:review[5].slice(1),
+  5:[...review[5].slice(1,5),lab('reload'),lab('student-profile'),profileID],
   0:[file('trash'),openFile('f_hw'),cap('max'),cap('min'),tb('explorer'),cap('close'),openMemo,drop,
     flow(openFile('f_tr'),openFile('map')),flow(cap('max'),cap('close')),
     flow(()=>drag(file('junk'),file('trash')),openFile('f_hw'),cap('max'))],
@@ -165,7 +147,7 @@ const guides={
     flow(()=>select('바나나'),press('x')),flow(ta,()=>key('Home',2),press('v')),menu('save'),flow(ta,press('s')),
     wheel('.ph-body',2,-120,5),wheel('.ph-body',2,120,5),wheel('.pano-body',8,1000,6),
     null,null,null,flow('.snip-paper button',press('v')),press('s'),flow(nav('pics'),openFile('snips'),openFile('notice-png')),
-    flow(ta,press('z')),flow(()=>select('숙제: 수학 익힘책 23쪽','.win.inactive textarea'),press('c'),'.win.inactive textarea',press('v'),press('s'))],
+    flow(ta,press('z')),flow(()=>select('숙제: 수학 익힘책 23쪽','.win.inactive textarea'),press('c'),'.win.inactive textarea',press('v'),press('s')),split,memoPlace],
   2:[tb('explorer'),nav('down'),file('cat'),nav('docs'),newFolder('수행평가'),flow(nav('down'),file('form'),press('c')),
     flow(nav('docs'),folders,press('v'),()=>wait(180)),flow(nav('down'),cutTo('letter','docs')),
     flow(folders,()=>dbl(icon('수행평가_양식.hwp')),edit('산현중')),saveAs('수행평가_완성'),flow(edit('수행평가'),press('s')),
@@ -175,23 +157,16 @@ const guides={
     flow(nav('docs'),openFile('intro'),edit('저는 학생입니다.'),saveAs('자기소개_최종')),
     flow(tb('explorer'),nav('pics'),newFolder('체험학습'),nav('down'),cutTo('cat','pics',()=>dbl(icon('체험학습'))),nav('down'),deleteItem('ad'))],
   6:[openFile('lab-report'),edit('나는 컴퓨터를 배운다.'),flow(ta,press('s')),openFile('lab-report')],
-  7:[address('goedu.kr'),lab('join-open'),joinAccount,accountLink],
-  8:[login,account,'.lab-profile '+lab('logout'),cap('close')],
-  9:[lab('download'),downloads,()=>dbl(icon('산현중_연습과제.txt'))],
-  10:[compose,to,subject,body,send,sent],
-  11:[compose,flow(to,subject,body),attach,send,sent],
-  12:[assign,...review[12].slice(1)],
-  13:review[13].slice(1),
-  14:review[14].slice(1),
-  4:[review[4][1],flow(nav('down'),review[4][2]),review[4][3],flow(cap('close'),restore('p1')),flow(nav('down'),deleteItem('sus')),cap('close'),compose,review[4][4],sent,logout]
+  4:[tb('explorer'),flow(nav('docs'),newFolder('최종과제')),flow(nav('down'),cutTo('pres','docs',()=>dbl(icon('최종과제')))),openFile('pres'),edit('산현중'),flow(()=>select('윈도우'),press('c'),()=>select('★'),press('v')),menu('save'),flow(cap('close'),turn,openFile('pres')),flow(cap('close'),turn,restore('p1')),cap('close'),powerMenu]
 };
 if(process.argv[2]==='jump'){
   guides[1][1]=flow(ta,press('a'));
   guides[1][4]=flow(ta,press('z'));
   guides[1][5]=flow(ta,press('y'));
   guides[2][8]=flow(()=>dbl(icon('수행평가_양식.hwp')),edit('산현중'));
-  guides[4][1]=review[4][2];
-  guides[4][3]=restore('p1');
+  guides[4][10]=powerKeys;
+  guides[5][4]=()=>key('F5');
+  guides[1][21]=flow(()=>dragPaper('left'),()=>dragPaper('right'));
 }
 let pass=0,failed=0;
 async function wrongAnswers(){
@@ -203,13 +178,8 @@ async function wrongAnswers(){
     [1,10,flow(ta,press('s'))],[1,11,menu('save')],
     [2,0,rename(file('lab-report'),'다른이름.txt')],
     [6,3,flow(edit('과학'),press('s'))],
-    [7,0,flow(()=>fill(lab('login-email'),'practice@example.invalid'),()=>fill(lab('login-password'),'incorrect'),lab('login-submit'))],
-    [8,0,cap('close')],[9,0,lab('download')],[10,0,flow(message,act('mail-reply'),mail('body','확인'),send)],
-    [11,4,flow(compose,to,subject,mail('body','확인'),attach,send)],
-    [12,0,flow(assign,pick(act('assignment-attach')),upload)],
-    [13,0,flow(drive,share,()=>field('[data-share-role]','editor'),viewer)],
-    [14,0,flow(()=>field(lab('volume'),'40'))],
-    [4,4,flow(to,subject,mail('body','확인'),pick(act('mail-attach'),'docs','pres'),send)]
+    [5,6,flow(lab('student-profile'),()=>submit(lab('student-id'),'cat01'))],
+    [1,12,memoPlace]
   ];
   for(const [s,j,action] of cases){
     await js('startStage('+s+');goToStep(GAME.stage.steps.findIndex(q=>q.review)+'+j+')');
@@ -217,7 +187,12 @@ async function wrongAnswers(){
     await wait(120);
     if(await js("GAME.done||GAME.completed.size||document.querySelector('.stars-earned').textContent!=='★ 0'"))throw Error('False positive '+s+'.'+j);
   }
-  console.log('Wrong answers rejected:',cases.length);
+  await js('startStage(4);goToStep(10)');
+  for(const wrong of [flow(lab('f4')),flow(lab('alt'),lab('f4'),'.dlg .wb:not(.pri)'),flow(lab('alt'),lab('f4'),()=>field(lab('power-choice'),'restart'),'.dlg .wb.pri'),flow(tb('start'),lab('power-menu'),lab('restart'))]){
+    await wrong();await wait(80);
+    if(await js('GAME.done||!LAB.state.powered||GAME.completed.size'))throw Error('False shutdown');
+  }
+  console.log('Wrong answers rejected:',cases.length+4);
 }
 async function exercise(stage,index,id,action){
   const title=await js("GAME.step.title");
@@ -242,15 +217,15 @@ async function main(){
   const mode=process.argv[2]||'review';
   if(mode==='negative')return wrongAnswers();
   if(mode==='final'){
-    // In this throwaway tab, exercise every eligible item in the final trainer, including both final-only items.
-    await js("finalTest.steps=[...STAGES.slice(0,-1).flatMap(s=>s.steps.filter(q=>q.review&&!q.os)),...finalQuestions];startStage(STAGES.length-1)");
+    // In this throwaway tab, exercise every eligible item in the final trainer, including the final-only items.
+    await js("finalTest.steps=[...STAGES.slice(0,-1).flatMap(s=>s.steps.filter(q=>q.review&&!q.os)),...finalQuestions,powerTest];startStage(STAGES.length-1)");
     const all=await js("finalTest.steps.map(q=>[STAGES.slice(0,-1).findIndex(s=>s.steps.includes(q)),STAGES.slice(0,-1).flatMap(s=>[s.steps.filter(x=>x.review).indexOf(q)]).find(i=>i>=0)])");
     for(const [i,[s,j]] of all.entries()){
       if(i){
         if(await js("GAME.done && GAME.si+1==="+i))await click('#b-next');
         else await js('goToStep('+i+')');
       }
-      await exercise(lessons.length,i,'final '+s+'.'+j,s<0?(i===all.length-1?press('s'):press('v')):review[s][j]);
+      await exercise(lessons.length,i,'final '+s+'.'+j,s<0?[powerKeys,press('s'),press('v')][all.length-1-i]:review[s][j]);
     }
   }else for(const s of units){
     await js('startStage('+s+')');

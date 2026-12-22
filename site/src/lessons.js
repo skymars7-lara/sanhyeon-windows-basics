@@ -48,74 +48,11 @@ export const lessons = [
     "simulator": 6
   },
   {
-    "id": 9,
-    "title": "계정·ID·PW 알아보기",
-    "group": "Chrome과 계정",
-    "desc": "goedu.kr 계정과 가입·로그인 구분",
-    "badge": "계정 탐험가",
-    "simulator": 7
-  },
-  {
-    "id": 10,
-    "title": "안전하게 로그인",
-    "group": "Chrome과 계정",
-    "desc": "입력 오류를 고치고 내 계정 지키기",
-    "badge": "계정 지킴이",
-    "simulator": 8
-  },
-  {
-    "id": 11,
-    "title": "다운로드와 업로드",
-    "group": "메일과 과제",
-    "desc": "파일을 받고 올리는 방향 구분하기",
-    "badge": "파일 운송가",
-    "simulator": 9
-  },
-  {
-    "id": 12,
-    "title": "Gmail로 첫 편지",
-    "group": "메일과 과제",
-    "desc": "받는 사람·제목·본문 쓰기",
-    "badge": "메일 전달자",
-    "simulator": 10
-  },
-  {
-    "id": 13,
-    "title": "파일을 첨부해 보내기",
-    "group": "메일과 과제",
-    "desc": "정확한 파일 선택과 첨부 확인",
-    "badge": "첨부 전문가",
-    "simulator": 11
-  },
-  {
-    "id": 14,
-    "title": "학교 과제 제출",
-    "group": "메일과 과제",
-    "desc": "업로드 다음에 최종 제출 확인하기",
-    "badge": "과제 해결사",
-    "simulator": 12
-  },
-  {
-    "id": 15,
-    "title": "Drive와 안전한 공유",
-    "group": "메일과 과제",
-    "desc": "온라인 저장과 보기·편집 권한",
-    "badge": "협력 탐험가",
-    "simulator": 13
-  },
-  {
-    "id": 16,
-    "title": "막혔을 때 해결하기",
-    "group": "마무리",
-    "desc": "입력·소리·파일 문제를 순서대로",
-    "badge": "문제 해결사",
-    "simulator": 14
-  },
-  {
     "id": 17,
+    "mission": true,
     "title": "최종 정복 미션",
     "group": "마무리",
-    "desc": "배운 기능을 실제 수업에서 연결하기",
+    "desc": "1~6단원에서 배운 기능으로 발표 준비부터 노트북 종료까지",
     "badge": "윈도우 탐험가",
     "simulator": 4
   }
