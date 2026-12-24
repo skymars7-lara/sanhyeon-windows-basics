@@ -188,7 +188,6 @@ const cases={
    }
  },hidden:tb('explorer'),boot:lab('power-on'),parts:flow(part('screen'),part('keys')),charge:flow(button('충전기'),part('usb'),async()=>{if(await js('GAME.done'))throw Error('USB-A accepted a charger');},part('charge')),usb:flow(button('유선 마우스'),part('usb')),light:brightness,
  sound:flow('.sound-tray',()=>field('.quick-sound input',20),async()=>{if(await js('GAME.done'))throw Error('low volume passed');},()=>field('.quick-sound input',45)),speaker:flow(()=>right('.sound-tray'),lab('sound-settings'),()=>field(lab('output'),'스피커')),
- scroll:wheel('.scroll-pad',0,220,2),
  char:()=>select('중'),word:async()=>{const p=await js("(()=>{const e=document.querySelector('.workshop textarea'),r=e.getBoundingClientRect();return {x:r.left+14+parseFloat(getComputedStyle(e).fontSize)*3.3,y:r.top+18};})()");for(const clickCount of [1,2])for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount});},line:flow(ta,press('a')),shift:flow(ta,end,()=>key('ArrowLeft',8),()=>key('ArrowLeft',8)),
  undo:flow(ta,press('z')),backspace:()=>key('Backspace'),delete:()=>key('Delete'),home:()=>key('Home'),end:()=>key('End'),arrow:()=>key('ArrowRight'),tab:()=>key('Tab'),escape:()=>key('Escape'),
  caps:flow(...['Caps Lock','C','A','T'].map(x=>button(x))),lang:flow(button('한/영'),button('R'),button('K')),fn:brightness,

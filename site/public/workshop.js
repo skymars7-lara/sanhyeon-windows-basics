@@ -210,11 +210,6 @@ function trayPractice(outputTask){
 }
 lesson(5,'sound','작업 표시줄에서 음량 조절','오른쪽 아래 스피커를 눌러 볼륨을 30 이상으로 올려요.','스피커를 왼쪽 클릭하고 음량 막대를 오른쪽으로 끌었다 놓아요. 확인음은 작게 시작해요.','막대를 놓으면 설정한 크기로 산현냥이 소리가 나요.',()=>trayPractice(false),t=>t==='tray-volume');
 lesson(5,'speaker','소리 출력 장치 바꾸기','헤드폰에서 노트북 스피커로 출력을 바꾸세요.','오른쪽 아래 스피커를 오른쪽 클릭 → 소리 설정 → 출력 장치에서 스피커 선택','가상 출력 장치를 바꿨어요. 확인음은 현재 노트북의 실제 출력 장치로 나와요.',()=>trayPractice(true),t=>t==='tray-speaker');
-station(0,'scroll','마우스 휠로 스크롤','파란 안내문 아래쪽에서 준비물을 찾아보세요.','안내문 위에 마우스 화살표를 놓고 가운데 휠을 아래로 굴려요.','긴 내용을 볼 때는 휠로 위아래로 이동해요.',(r,done)=>{
-    r.innerHTML='<div class="scroll-pad" tabindex="0"><p>이번 주 수업 안내<br>아래로 내려 보세요 ↓</p><p>준비물 · 노트북과 마우스</p></div>';
-    const pad=r.firstElementChild;pad.onscroll=()=>{if(pad.scrollTop+pad.clientHeight>=pad.scrollHeight-10)done();};
-
-});
 function typingTask(unit,id,title,text,hint,initial,goal,mode=''){
   station(unit,id,title,text,hint,'필요한 부분만 정확하게 조작했어요.',(r,done)=>{
     r.innerHTML='<div class="paper note-paper"><div>파일　　 편집　　 보기</div><label><textarea spellcheck="false"></textarea></label><output>줄 1, 열 1　　　100%　　 Windows (CRLF)　　 UTF-8</output></div>';
@@ -420,12 +415,12 @@ for(const [id,title,goal,hint] of [
 lesson(0,'hidden','창이 사라졌어요','최소화된 파일 탐색기를 작업 표시줄에서 찾아 다시 보이게 하세요.','작업 표시줄의 노란 폴더를 눌러요.','최소화한 창은 작업 표시줄에서 다시 열 수 있어요.',()=>{closeAllWins();minWin(openExplorer('docs'));},(t,d)=>t==='restore'&&d.app==='explorer');
 const byId=id=>workshop.find(q=>q.id===id);
 const reviewOf=q=>({...q,review:true,setup(){setupBoard();LAB.reset();q.setup();}});
-const emergencyIDs='charge usb light sound speaker scroll insert replace blank undo caps lang fn backspace delete reopen back find resetZoom smaller search same unzip size lost download profile stranger password check logout hidden'.split(' ');
+const emergencyIDs='charge usb light sound speaker insert replace blank undo caps lang fn backspace delete reopen back find resetZoom smaller search same unzip size lost download profile stranger password check logout hidden'.split(' ');
 const emergency={id:'rescue',name:'컴퓨터 응급실',color:'var(--coral)',init(){LAB.reset();},steps:[]};
 const symptoms=[
  '배터리가 거의 없어요. 충전 표시가 나오게 해요.','마우스가 연결되지 않았어요.','밝기를 한 번 낮춘 뒤 100%로 올려요.',
  '소리가 안 나요. 볼륨을 30 이상으로 맞추고 소리가 나게 해요.','헤드폰을 뺐는데 스피커에서 소리가 안 나요.',
- '공지 아래쪽 준비물이 안 보여요. 안내문 끝까지 내려요.','학교 이름에서 한 글자가 빠졌어요. 산현중학교로 고쳐요.',
+ '학교 이름에서 한 글자가 빠졌어요. 산현중학교로 고쳐요.',
  '초등학교로 잘못 적었어요. 중학교로 바꿔요.','두 줄 사이에 빈 줄이 생겼어요. 빈 줄만 없애요.','방금 글을 덮어썼어요. 원래 글로 되돌려요.',
  '영어가 자꾸 대문자로 나와요. 화면 속 키로 cat을 입력해요.','가를 입력하려는데 rk로 나와요. 화면 속 키로 해결해요.','Fn을 이용해 화면을 어둡게 한 뒤 밝기를 100%로 맞춰요.',
  '글자가 겹쳤어요. 커서 왼쪽 한 글자를 지워요.','커서 오른쪽에 초가 잘못 들어갔어요. 그 글자만 지워요.',

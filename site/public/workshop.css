@@ -21,9 +21,6 @@
 .mini-browser output{margin:0 8px}
 .workshop .avatar{position:absolute;right:12px;top:12px}
 .workshop .light{display:grid;place-content:center;width:85%;height:150px;background:#246cbc;color:white;filter:brightness(15%);font-size:24px}
-.workshop .scroll-pad{width:min(96%,380px);border-radius:14px;background:#215aab;color:white;text-align:center}
-.workshop .scroll-pad{height:170px;overflow:auto;overscroll-behavior:contain}
-.workshop .scroll-pad p{height:167px;display:grid;place-content:center;margin:0}
 @container(width < 480px){.workshop .paper{padding:10px}.workshop .avatar{position:static;justify-self:end}.workshop .paper h2{font-size:16px}.workshop .file-list button{padding:6px}.workshop output{font-size:13px}}
 .mini-browser button:disabled{color:#8393a9;background:#edf3fa;cursor:default}
 .lab-settings nav button{word-break:keep-all}
