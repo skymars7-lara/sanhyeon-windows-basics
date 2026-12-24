@@ -267,7 +267,7 @@ async function exercise(stage,index,id,action){
   }
 }
 async function voiceTest(){
-  await js("window.spoken=[];speechSynthesis.speak=u=>spoken.push([u.lang,u.text]);speechSynthesis.cancel=()=>{}");
+  await js("window.spoken=[];speechSynthesis.speak=u=>spoken.push([u.lang,u.text,u.pitch,u.rate]);speechSynthesis.cancel=()=>{}");
   await click('#voice-repeat');
   await click(lab('power-on'));
   await wait(1200);
@@ -278,7 +278,7 @@ async function voiceTest(){
   await click('#voice-toggle');
   await click('#voice-repeat');
   const all=await js("spoken.slice()");
-  if(first.length!==2||!first[1][1].includes('성공')||all.length!==4||all[2][1]!==all[3][1]||all.some(([lang,t])=>lang!=='ko-KR'||t.includes('다음 단계')))throw Error('voice mismatch');
+  if(first.length!==2||first[0][2]<=1||first[1][2]<=first[0][2]||first[1][3]<=first[0][3]||!first[1][1].includes('성공')||all.length!==4||all[2][1]!==all[3][1]||all.some(([lang,t])=>lang!=='ko-KR'||t.includes('다음 단계')))throw Error('voice mismatch');
 }
 async function main(){
   await open();

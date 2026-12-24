@@ -21,10 +21,10 @@
     const bubble=success?$('#p-success'):$('#p-text');
     const copy=bubble.cloneNode(true);
     copy.querySelectorAll('.pbtns,button,.big').forEach(el=>el.remove());
-    copy.querySelectorAll('br').forEach(el=>el.replaceWith(' '));
+    copy.querySelectorAll('br').forEach(el=>el.replaceWith(', '));
     copy.querySelectorAll('li,.intro').forEach(el=>el.append(' '));
     const text=((success?'성공했어요! ':'')+copy.textContent).trim()
-      .replaceAll('한/영','한영').replaceAll('⊞','윈도우 키').replaceAll('→',', ')
+      .replace(/([.!?])\s*,/g,'$1').replaceAll('한/영','한영').replaceAll('⊞','윈도우 키').replaceAll('→',', ')
       .replace(/Ctrl/gi,'컨트롤').replace(/Esc\b/g,'이스케이프').replaceAll('Fn','에프엔')
       .replaceAll('@goedu.kr',' 골뱅이 지 오 이 디 유 점 케이 알').replace(/\s+/g,' ');
     if(!text)return;
@@ -35,7 +35,9 @@
     const voices=synth.getVoices().filter(v=>/^ko([-_]|$)/i.test(v.lang));
     const korean=voices.find(v=>v.localService)||voices[0];
     if(korean)speech.voice=korean;
-    speech.lang='ko-KR';speech.rate=.96;
+    speech.lang='ko-KR';
+    speech.pitch=success?1.22:1.14;
+    speech.rate=success?1.04:.98;
     active=speech;
     speech.onend=()=>{if(active===speech)active=null;};
     speech.onerror=e=>{
