@@ -177,6 +177,7 @@ const part=id=>'[data-part='+id+']',f=n=>'.file-list button:nth-child('+n+')';
 const two=flow(f(1),async()=>{const p=await pos(f(3));for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount:1,modifiers:2});});
 const input=v=>()=>fill('.workshop input',v);
 const more='.bar button:last-child',avatar='.avatar';
+const compareKeys=(mode,letters)=>{const seq=[mode,...letters.split('').map(k=>'Key'+k)].map(code=>'[data-hot='+code+']');return flow(...seq,async()=>{if(await js('GAME.done'))throw Error('first line passed');},'[data-hot=Enter]',...seq);};
 const brightness=flow('[data-hot=Fn]','[data-hot=F2]',...Array(5).fill('[data-hot=F3]'),async()=>{if(await js('GAME.done'))throw Error('90 percent passed');},'[data-hot=F3]');
 const cases={
  ports:async()=>{
@@ -189,8 +190,8 @@ const cases={
  },hidden:tb('explorer'),boot:lab('power-on'),parts:flow(part('screen'),part('keys')),charge:flow(button('충전기'),part('usb'),async()=>{if(await js('GAME.done'))throw Error('USB-A accepted a charger');},part('charge')),usb:flow(button('유선 마우스'),part('usb')),light:brightness,
  sound:flow('.sound-tray',()=>field('.quick-sound input',20),async()=>{if(await js('GAME.done'))throw Error('low volume passed');},()=>field('.quick-sound input',45)),speaker:flow(()=>right('.sound-tray'),lab('sound-settings'),()=>field(lab('output'),'스피커')),
  char:()=>select('중'),word:async()=>{const p=await js("(()=>{const e=document.querySelector('.workshop textarea'),r=e.getBoundingClientRect();return {x:r.left+14+parseFloat(getComputedStyle(e).fontSize)*3.3,y:r.top+18};})()");for(const clickCount of [1,2])for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount});},line:flow(ta,press('a')),shift:flow(ta,end,()=>key('ArrowLeft',8),()=>key('ArrowLeft',8)),
- undo:flow(ta,press('z')),backspace:()=>key('Backspace'),delete:()=>key('Delete'),home:()=>key('Home'),end:()=>key('End'),arrow:()=>key('ArrowRight'),tab:()=>key('Tab'),escape:()=>key('Escape'),
- caps:flow(...['Caps Lock','C','A','T'].map(x=>button(x))),lang:flow(button('한/영'),button('R'),button('K')),fn:brightness,
+ undo:flow(ta,press('z')),backspace:()=>key('Backspace'),delete:()=>key('Delete'),home:()=>key('Home'),end:()=>key('End'),arrow:()=>key('ArrowRight'),tab:()=>key('Tab'),escape:async()=>{const content=await js("document.querySelector('.preview-shade article').textContent");await key('Escape');if(await js("!!document.querySelector('.preview-shade')||document.querySelector('.np-ta').value!=="+quote(content)))throw Error('popup did not preserve document');},
+ caps:compareKeys('CapsLock','CAT'),lang:compareKeys('Lang1','RK'),fn:brightness,
  newtab:button('＋'),closeTab:button('×'),reopen:flow(()=>right('.tabs'),button('닫은 탭 다시 열기　Ctrl+Shift+T')),url:()=>submit('.bar input','goedu.kr'),back:button('←'),find:flow(more,button('찾기　Ctrl+F'),()=>fill('.mini-browser section input','컴퓨터실')),
  zoom:flow(more,button('+'),button('+')),smaller:flow(more,button('−'),button('−'),button('−')),resetZoom:flow(more,button('초기화')),
  many:two,zip:flow(two,()=>right(f(1)),button('ZIP 파일로 압축')),unzip:flow(()=>right(f(1)),button('모두 추출'),button('추출')),size:flow(()=>right(f(3)),button('속성')),search:flow(input('소풍'),()=>dbl(f(1))),same:button('새 이름으로 저장'),

@@ -173,3 +173,16 @@
 .fn-board button.aim{background:#ffdf54;outline:2px solid #ff8036}
 .fn-board button[aria-pressed=true]{background:#64e5b5}
 .fn-board button[data-hot]:active{transform:translateY(2px)}
+
+.preview-shade{position:absolute;inset:0;background:#18283930;display:flex;align-items:center;justify-content:flex-end;padding:3%;z-index:10}
+.preview-shade section{width:54%;max-width:540px;height:86%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#d1d6df;border:1px solid #9aaabe;border-radius:10px;overflow:hidden;box-shadow:0 18px 48px #0f1c3540}
+.preview-shade header,.preview-shade footer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f9fafc;font:14px var(--win)}
+.preview-shade article{white-space:pre-wrap;line-height:1.7;aspect-ratio: .72;height:88%;align-self:center;justify-self:center;max-width:86%;padding:8%;background:white;box-shadow:0 2px 8px #152a4c38;font-size:clamp(10px,1.45cqw,16px)}
+.preview-shade button{font:inherit;cursor:pointer;border:0;background:none;font-size:20px}
+.preview-shade footer button{background:#fff;border:1px solid #c4c8d2;border-radius:5px;padding:6px 13px;font-size:14px}
+.workshop .compare-input{grid-template-rows:auto minmax(0,1fr) auto auto}
+.workshop .compare-input textarea{font-size:clamp(22px,5vh,40px);line-height:1.4;min-height:0;padding:8px 20px}
+.compare-input .fn-board{justify-self:center}
+.compare-input output{font-size:15px;color:#164777;text-align:center;font-weight:bold}
+.compare-input .fn-board button:disabled{background:#333843;color:#eee}
+@media(max-height:550px){.compare-input .fn-board button{height:22px}.preview-shade article{padding:6%;line-height:1.4}}

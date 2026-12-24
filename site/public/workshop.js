@@ -122,7 +122,7 @@ station(5,'ports','노트북 옆면의 단자 6종','단자는 기기를 꽂는 
  }
  ask();
 });
-for(const [unit,id] of [[5,'light'],[3,'fn']]){
+function brightnessLesson(unit,id){
   lesson(unit,id,'화면 밝기 조절','가상 화면을 한 번 더 어둡게 한 다음 밝기를 100%까지 올려요.','아래 자판의 Fn을 켜고 F2로 낮춘 뒤 F3을 여러 번 눌러요. 실제 삼성 노트북에서는 Fn을 누른 채 조절해요.','Fn + F2는 어둡게, Fn + F3은 밝게 해요.',()=>{
     closeAllWins();
     const r=document.createElement('div');
@@ -158,6 +158,7 @@ for(const [unit,id] of [[5,'light'],[3,'fn']]){
     paint();
   },t=>t==='brightness-complete');
 }
+brightnessLesson(5,'light');
 function trayPractice(outputTask){
   closeAllWins();
   const state=LAB.state;
@@ -257,24 +258,68 @@ station(3,'tab','다음 입력 칸으로','첫 번째 칸에서 Tab 키로 다�
   r.innerHTML='<label>학년<input value="1"></label><label>반<input></label>';
   const [a,b]=$$('input',r);a.focus();a.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey)setTimeout(()=>{if(document.activeElement===b)done();},0);};
 });
-station(3,'escape','팝업 닫기','팝업은 화면 위에 뜨는 작은 창이에요. Esc로 취소하세요.','실제 키보드 왼쪽 위 Esc를 찾아요.','Esc로 메뉴나 대화 상자를 닫을 수 있어요.',(r,done)=>{
-  r.innerHTML='<div class="paper"><h2>인쇄 미리 보기</h2><button>취소 (Esc)</button></div>';
-  const cancel=()=>{r.textContent='인쇄 취소됨';done();};r.firstElementChild.onkeydown=e=>{if(e.key==='Escape')cancel();};$('button',r).onclick=cancel;$('button',r).focus();
-});
-for(const [id,keyName,desc,initial,result] of [
- ['caps','Caps Lock','영어가 계속 대문자로 나와요. 소문자 cat을 만드세요.','CAT','cat'],
- ['lang','한/영','한글이 안 나와요. 한글 가를 만드세요.','rk','가'],
-])station(3,id,keyName+' 연습',desc,'화면 속 '+keyName+'을 누르고 '+(id==='lang'?'R, K 순서로 눌러요.':'C, A, T 순서로 눌러요.'),'키보드 상태에 따라 같은 키도 다르게 작동해요.',(r,done)=>{
-  r.innerHTML='<h2>'+initial+'</h2><div><button aria-pressed="false">'+keyName+'</button> '+(initial.toUpperCase().split('')).map(k=>'<button>'+k+'</button>').join(' ')+'</div><output>화면 속 키를 사용해요.</output>';
-  const [toggle,...keys]=$$('button',r);let active=false,index=0;
-  toggle.onclick=()=>{active=!active;index=0;toggle.setAttribute('aria-pressed',active);$('h2',r).textContent=active?'…':initial;};
-  keys.forEach((key,i)=>key.onclick=()=>{
-    if(!active||i!==index)return panelTip('먼저 '+keyName+' 상태와 누를 순서를 확인해요.');
-    index++;$('h2',r).textContent=index===keys.length?result:id==='lang'?'ㄱ':result.slice(0,index);
-    if(index===keys.length)done();
-  });
-});
+lesson(3,'escape','팝업 닫기','메모장 위에 작은 창이 떴어요. Esc를 눌러 인쇄 미리 보기만 닫으세요.','키보드 왼쪽 위 Esc를 찾아요. 뒤에 있던 글은 그대로 남아요.','팝업만 닫혔어요. 메모장과 작성 중인 글은 그대로예요.',()=>{
+  closeAllWins();
+  const text='산현중학교 1학년\n\n체험학습 준비물\n필기도구, 물, 모자\n\n모이는 곳은 운동장입니다.';
+  const w=openWin('notepad',{text,max:true});
+  const shade=document.createElement('div');
+  shade.className='preview-shade';
+  shade.innerHTML='<section role="dialog" aria-modal="true" aria-label="인쇄 미리 보기"><header>인쇄 미리 보기<button aria-label="닫기">×</button></header><article></article><footer>1 / 1쪽<button>취소 (Esc)</button></footer></section>';
+  $('article',shade).textContent=text;
+  w.el.append(shade);
+  const cancel=()=>{shade.remove();w.ta.focus();emit('dismiss-preview');};
+  shade.onkeydown=e=>{
+    if(e.key==='Tab')e.preventDefault();
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}
+  };
+  $$('button',shade).forEach(b=>b.onclick=cancel);
+  $('footer button',shade).focus();
+},t=>t==='dismiss-preview');
 
+for(const [id,keyName,toggle,letters,first,second] of [
+ ['caps','Caps Lock','CapsLock','CAT','CAT','cat'],
+ ['lang','한/영','Lang1','RK','가','rk']
+]){
+  const goal='첫 줄은 <b>'+first+'</b>, 둘째 줄은 <b>'+second+'</b>를 입력해요.';
+  const hint='화면 자판에서 '+keyName+' → '+letters.split('').join(' → ')+' → Enter를 눌러요. '+keyName+'을 다시 누른 뒤 같은 글자 키를 눌러요.';
+  station(3,id,keyName+' 연습',goal,hint,'같은 키를 눌러도 '+keyName+' 상태에 따라 '+first+' 또는 '+second+'가 나와요.',(r,done)=>{
+    const keys=letters.split('').map(c=>'Key'+c);
+    const rows=KB_ROWS.map(row=>'<div>'+row.map(([code,k,ko,w])=>{
+      const hot=code===toggle||code==='Enter'||keys.includes(code);
+      return '<button style="flex:'+(w||1)+'" '+(hot?'data-hot="'+code+'"':'disabled')+'>'+esc(k)+(ko?' '+ko:'')+'</button>';
+    }).join('')+'</div>').join('');
+    r.innerHTML='<div class="paper note-paper compare-input"><div>파일　　 편집　　 보기</div><textarea readonly aria-label="입력 결과"></textarea><output aria-live="polite"></output><section class="fn-board">'+rows+'</section></div>';
+    const box=$('textarea',r);
+    let active=false,line=0,index=0;
+    function paint(){
+      const expected=active!==(line===0)?toggle:keys[index]||'Enter';
+      for(const b of $$('[data-hot]',r))b.classList.toggle('aim',!GAME.step.review&&b.dataset.hot===expected&&!(line&&index===keys.length));
+      $('[data-hot='+toggle+']',r).setAttribute('aria-pressed',active);
+      $('output',r).textContent=(line+1)+'번째 줄　·　'+(id==='caps'?(active?'Caps Lock 켜짐 · 대문자':'Caps Lock 꺼짐 · 소문자'):(active?'가 · 한글':'A · 영어'));
+      $('#ime').textContent=id==='lang'&&active?'가':'A';
+    }
+    for(const b of $$('[data-hot]',r))b.onclick=()=>{
+      if(GAME.done)return;
+      const code=b.dataset.hot;
+      if(code===toggle)active=!active;
+      else if(code==='Enter'){
+        if(line||index!==keys.length)return panelTip('첫 줄을 완성하고 Enter를 눌러요.');
+        line=1;index=0;box.value+='\n';
+      }else{
+        if(index===keys.length)return panelTip('Enter로 다음 줄로 내려가요.');
+        if(active!==(line===0))return panelTip(keyName+'을 눌러 입력 상태를 바꿔요.');
+        if(code!==keys[index])return panelTip('글자 키 순서를 확인해요.');
+        index++;
+        box.value=line?first+'\n'+second.slice(0,index):id==='lang'&&index===1?'ㄱ':first.slice(0,index);
+      }
+      paint();
+      if(box.value===first+'\n'+second)done();
+    };
+    paint();
+  });
+}
+
+brightnessLesson(3,'fn');
 const boardURL='https://class.example.invalid/';
 function chromeTask(id,title,text,hint,build){
   station(1,id,title,text,hint,'가상 Chrome에서 성공했어요. 실제 수업에서도 같은 위치를 찾아보세요.',(r,done)=>{
@@ -422,7 +467,7 @@ const symptoms=[
  '소리가 안 나요. 볼륨을 30 이상으로 맞추고 소리가 나게 해요.','헤드폰을 뺐는데 스피커에서 소리가 안 나요.',
  '학교 이름에서 한 글자가 빠졌어요. 산현중학교로 고쳐요.',
  '초등학교로 잘못 적었어요. 중학교로 바꿔요.','두 줄 사이에 빈 줄이 생겼어요. 빈 줄만 없애요.','방금 글을 덮어썼어요. 원래 글로 되돌려요.',
- '영어가 자꾸 대문자로 나와요. 화면 속 키로 cat을 입력해요.','가를 입력하려는데 rk로 나와요. 화면 속 키로 해결해요.','Fn을 이용해 화면을 어둡게 한 뒤 밝기를 100%로 맞춰요.',
+ '첫 줄에 CAT, 둘째 줄에 cat을 만드세요.','첫 줄에는 한글 가, 둘째 줄에는 영어 rk를 입력하세요.','Fn을 이용해 화면을 어둡게 한 뒤 밝기를 100%로 맞춰요.',
  '글자가 겹쳤어요. 커서 왼쪽 한 글자를 지워요.','커서 오른쪽에 초가 잘못 들어갔어요. 그 글자만 지워요.',
  '자료 탭을 실수로 닫았어요. 다시 열어 주세요.','엉뚱한 페이지로 왔어요. 이전 공지로 돌아가요.','긴 공지에서 컴퓨터실을 찾아 강조해요.',
  '웹페이지가 너무 커졌어요. 원래 크기로 돌려요.','화면이 커서 내용이 안 보여요. 90%로 줄여요.',
