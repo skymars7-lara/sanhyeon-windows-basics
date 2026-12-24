@@ -51,7 +51,7 @@ function laptop(r,id='parts'){
     </div></div>
     ${id==='parts'?'':sides(GAME.step.review)}
     <output class="book-out" aria-live="polite"></output>`;
-  if(id==='parts')$('output',r).textContent='화면 → 키보드';
+  if(id==='parts'&&!GAME.step.review)$('output',r).textContent='화면 → 키보드';
 }
 function sides(test){
   const labels={c:'USB-C',a:'USB-A',audio:'이어폰',sd:'microSD',lan:'랜 포트',hdmi:'HDMI'};
@@ -65,12 +65,12 @@ function sides(test){
 }
 station(5,'parts','노트북 탐색','노트북 그림에서 화면과 키보드를 차례로 눌러요.','위쪽 화면 → 글자 키','화면으로 내용을 보고 키보드로 글자를 입력해요.',(r,done)=>{
   laptop(r);
-  const steps=['screen','keys'];
+  const steps=GAME.step.exam?['keys','screen']:['screen','keys'];
   r.onclick=e=>{
     if(e.target.closest('button')?.dataset.part!==steps[0])return;
     e.target.closest('button').disabled=true;
     steps.shift();
-    $('output',r).textContent=steps.length?'다음은 키보드예요.':'두 곳을 찾았어요.';
+    $('output',r).textContent=steps.length?(steps[0]==='keys'?'다음은 키보드예요.':'다음은 화면이에요.'):'두 곳을 찾았어요.';
     if(!steps.length)done();
   };
 });
@@ -139,7 +139,7 @@ function brightnessLesson(unit,id){
     let value=50,lowered=false,held=false;
     function paint(){
       $('.dim-preview',r).style.opacity=1-value/100;
-      $('output',r).textContent='☀ '+value+'%　·　'+(value===100&&lowered?'완료':!held?'Fn을 눌러요':!lowered?'F2로 밝기 낮추기':'F3으로 100%까지 올리기');
+      $('output',r).textContent='☀ '+value+'%　·　'+(value===100&&lowered?'완료':!held?'Fn을 눌러요':!lowered?(GAME.step.exam&&id==='fn'?'F2로 30%까지 낮추기':'F2로 밝기 낮추기'):'F3으로 100%까지 올리기');
       fn.setAttribute('aria-pressed',held);
       for(const key of $$('[data-hot]',r))key.classList.toggle('aim',key.dataset.hot===(!held?'Fn':lowered?'F3':'F2'));
     }
@@ -150,7 +150,7 @@ function brightnessLesson(unit,id){
       else {
         const down=key.dataset.hot==='F2';
         value=Math.max(10,Math.min(100,value+(down?-10:10)));
-        if(down)lowered=true;
+        if(down&&(!GAME.step.exam||id!=='fn'||value===30))lowered=true;
       }
       paint();
       if(lowered&&value===100)done();
@@ -182,7 +182,7 @@ function trayPractice(outputTask){
       audio.volume=state.volume/100;
       $('output',panel).textContent=state.volume+'%';
     };
-    slider.onchange=()=>{slider.oninput();if(state.volume)play();if(!outputTask&&state.volume>=30)emit('tray-volume');};
+    slider.onchange=()=>{slider.oninput();if(state.volume)play();if(!outputTask&&(GAME.step.exam?state.volume>=40&&state.volume<=50:state.volume>=30))emit('tray-volume');};
     $('[data-play]',panel).onclick=()=>state.volume?play():panelTip('볼륨 막대를 오른쪽으로 옮겨요.');
     if(outputTask)panelTip('작업 표시줄의 스피커를 마우스 오른쪽 버튼으로 눌러요.');
   };
@@ -215,17 +215,18 @@ function typingTask(unit,id,title,text,hint,initial,goal,mode=''){
   station(unit,id,title,text,hint,'필요한 부분만 정확하게 조작했어요.',(r,done)=>{
     r.innerHTML='<div class="paper note-paper"><div>파일　　 편집　　 보기</div><label><textarea spellcheck="false"></textarea></label><output>줄 1, 열 1　　　100%　　 Windows (CRLF)　　 UTF-8</output></div>';
     const box=$('textarea',r);
-    box.value=initial;
+    const [source,target]=GAME.step.exam?examText[id]:[initial,goal];
+    box.value=source;
     const status=()=>{const lines=box.value.slice(0,box.selectionStart).split('\n');$('output',r).textContent='줄 '+lines.length+', 열 '+(lines.at(-1).length+1)+'　　　100%　　 Windows (CRLF)　　 UTF-8';};
     box.onkeyup=box.onclick=status;box.addEventListener('input',status);
     const selected=()=>box.value.slice(box.selectionStart,box.selectionEnd).trimEnd();
-    if(mode==='select')box.onselect=()=>{if(selected()===goal)done();};
-    else if(mode==='double')box.ondblclick=()=>{if(selected()===goal)done();};
-    else if(mode==='shift')box.onkeydown=e=>{if(e.shiftKey&&e.key.startsWith('Arrow'))setTimeout(()=>{if(selected()===goal)done();},0);};
+    if(mode==='select')box.onselect=()=>{if(selected()===target)done();};
+    else if(mode==='double')box.ondblclick=()=>{if(selected()===target)done();};
+    else if(mode==='shift')box.onkeydown=e=>{if(e.shiftKey&&e.key.startsWith('Arrow'))setTimeout(()=>{if(selected()===target)done();},0);};
     else if(mode==='undo'){
       box.focus();box.select();document.execCommand('insertText',false,'앗!');
-      box.oninput=e=>{if(e.inputType==='historyUndo'&&box.value===goal)done();};
-    }else box.oninput=()=>{if(box.value===goal)done();};
+      box.oninput=e=>{if(e.inputType==='historyUndo'&&box.value===target)done();};
+    }else box.oninput=()=>{if(box.value===target)done();};
   });
 }
 const phrase='오늘 산현중 발표';
@@ -251,11 +252,34 @@ for(const [id,k,initial,pos,result,title,hint] of [
  ['arrow','ArrowRight','가나다',1,'가나다','오른쪽으로 한 글자 이동해요.','→ 방향키를 한 번 눌러요.']
 ])station(3,id,k+' 키',title,hint,hint,(r,done)=>{
   r.innerHTML='<label>커서 위치를 확인하세요<input></label>';
+  if(GAME.step.exam){
+    const [start,cursor,sequence,answer,end]={
+      backspace:['도서관관관',5,['Backspace','Backspace'],'도서관',3],
+      delete:['체음악육관',1,['Delete','Delete'],'체육관',1],
+      home:['발표 준비',5,['Home','ArrowRight'],'발표 준비',1],
+      end:['발표 준비',0,['End','ArrowLeft'],'발표 준비',4],
+      arrow:['수업 공지',0,Array(3).fill('ArrowRight'),'수업 공지',3]
+    }[id];
+    const field=$('input',r);field.value=start;field.focus();field.setSelectionRange(cursor,cursor);
+    const recent=[];
+    field.onkeyup=e=>{recent.push(e.key);if(recent.slice(-sequence.length).join()===sequence.join()&&field.value===answer&&field.selectionStart===end)done();};
+    return;
+  }
   const input=$('input',r);input.value=initial;input.focus();input.setSelectionRange(pos,pos);
   input.onkeyup=e=>{if(e.key===k&&input.value===result&&input.selectionStart===({Home:0,End:3,ArrowRight:2}[k]??2))done();};
 });
 station(3,'tab','다음 입력 칸으로','첫 번째 칸에서 Tab 키로 다음 칸으로 이동해요.','Tab으로 다음 칸, Shift+Tab으로 이전 칸에 갈 수 있어요.','마우스를 쓰지 않고 입력 칸을 이동했어요.',(r,done)=>{
   r.innerHTML='<label>학년<input value="1"></label><label>반<input></label>';
+  if(GAME.step.exam){
+    r.insertAdjacentHTML('beforeend','<label>번호<input></label>');
+    const [a,b,c]=$$('input',r);a.focus();let phase=0;
+    r.onkeydown=e=>{if(e.key!=='Tab')return;
+      if(e.target===a&&!e.shiftKey)phase=1;
+      else if(e.target===b&&!e.shiftKey&&phase===1)phase=2;
+      else if(e.target===c&&e.shiftKey&&phase===2)setTimeout(()=>{if(document.activeElement===b)done();},0);
+      else phase=0;
+    };return;
+  }
   const [a,b]=$$('input',r);a.focus();a.onkeydown=e=>{if(e.key==='Tab'&&!e.shiftKey)setTimeout(()=>{if(document.activeElement===b)done();},0);};
 });
 lesson(3,'escape','팝업 닫기','메모장 위에 작은 창이 떴어요. Esc를 눌러 인쇄 미리 보기만 닫으세요.','키보드 왼쪽 위 Esc를 찾아요. 뒤에 있던 글은 그대로 남아요.','팝업만 닫혔어요. 메모장과 작성 중인 글은 그대로예요.',()=>{
@@ -267,7 +291,10 @@ lesson(3,'escape','팝업 닫기','메모장 위에 작은 창이 떴어요. Esc
   shade.innerHTML='<section role="dialog" aria-modal="true" aria-label="인쇄 미리 보기"><header>인쇄 미리 보기<button aria-label="닫기">×</button></header><article></article><footer>1 / 1쪽<button>취소 (Esc)</button></footer></section>';
   $('article',shade).textContent=text;
   w.el.append(shade);
-  const cancel=()=>{shade.remove();w.ta.focus();emit('dismiss-preview');};
+  const cancel=()=>{shade.remove();w.ta.focus();
+    if(GAME.step.exam)w.ta.onselect=()=>{if(w.ta.value.slice(w.ta.selectionStart,w.ta.selectionEnd)==='필기도구, 물, 모자')emit('dismiss-preview');};
+    else emit('dismiss-preview');
+  };
   shade.onkeydown=e=>{
     if(e.key==='Tab')e.preventDefault();
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cancel();}
@@ -283,7 +310,8 @@ for(const [id,keyName,toggle,letters,first,second] of [
   const goal='첫 줄은 <b>'+first+'</b>, 둘째 줄은 <b>'+second+'</b>를 입력해요.';
   const hint='화면 자판에서 '+keyName+' → '+letters.split('').join(' → ')+' → Enter를 눌러요. '+keyName+'을 다시 누른 뒤 같은 글자 키를 눌러요.';
   station(3,id,keyName+' 연습',goal,hint,'같은 키를 눌러도 '+keyName+' 상태에 따라 '+first+' 또는 '+second+'가 나와요.',(r,done)=>{
-    const keys=letters.split('').map(c=>'Key'+c);
+    const [top,bottom]=GAME.step.exam?(id==='caps'?['BUS','bus']:['나','sk']):[first,second];
+    const keys=bottom.toUpperCase().split('').map(c=>'Key'+c);
     const rows=KB_ROWS.map(row=>'<div>'+row.map(([code,k,ko,w])=>{
       const hot=code===toggle||code==='Enter'||keys.includes(code);
       return '<button style="flex:'+(w||1)+'" '+(hot?'data-hot="'+code+'"':'disabled')+'>'+esc(k)+(ko?' '+ko:'')+'</button>';
@@ -310,10 +338,10 @@ for(const [id,keyName,toggle,letters,first,second] of [
         if(active!==(line===0))return panelTip(keyName+'을 눌러 입력 상태를 바꿔요.');
         if(code!==keys[index])return panelTip('글자 키 순서를 확인해요.');
         index++;
-        box.value=line?first+'\n'+second.slice(0,index):id==='lang'&&index===1?'ㄱ':first.slice(0,index);
+        box.value=line?top+'\n'+bottom.slice(0,index):id==='lang'&&index===1?(GAME.step.exam?'ㄴ':'ㄱ'):top.slice(0,index);
       }
       paint();
-      if(box.value===first+'\n'+second)done();
+      if(box.value===top+'\n'+bottom)done();
     };
     paint();
   });
@@ -334,32 +362,37 @@ function chromeTask(id,title,text,hint,build){
   });
 }
 chromeTask('newtab','새 탭 열기','한 창 안에서 공지를 남겨 두고 새 탭을 여세요.','탭 옆 +를 눌러요. 실제 단축키는 Ctrl+T예요.',({plus,done,tabs})=>{
-  plus.onclick=()=>{tabs.insertAdjacentHTML('beforeend','<span>새 탭</span>');done();};
+  let count=0;plus.onclick=()=>{tabs.insertAdjacentHTML('beforeend','<span>새 탭</span>');if(++count===(GAME.step.exam?2:1))done();};
 });
 chromeTask('closeTab','필요 없는 탭 닫기','창은 남겨 두고 자료 탭만 닫으세요.','자료 옆 ×를 눌러요. 실제 단축키는 Ctrl+W예요.',({tabs,done})=>{
-  tabs.insertAdjacentHTML('beforeend','<span>자료 <button>×</button></span>');
-  $('span button',tabs).onclick=e=>{e.target.parentElement.remove();done();};
+  const names=GAME.step.exam?['행사','과제','광고']:['자료'];
+  for(const name of names){
+    const tab=document.createElement('span');tab.innerHTML=name+' <button aria-label="'+name+' 닫기">×</button>';tabs.append(tab);
+    $('button',tab).onclick=()=>{if(name==='과제')return panelTip('과제 탭은 남겨 두세요.');tab.remove();if($$('span button',tabs).length===(GAME.step.exam?1:0))done();};
+  }
 });
 chromeTask('reopen','닫은 탭 복구','방금 닫은 자료 탭을 다시 여세요.','실제 Chrome에서 Ctrl+Shift+T예요. 여기서는 탭 줄을 우클릭해요.',({tabs,done,menu})=>{
   tabs.oncontextmenu=e=>{e.preventDefault();menu.hidden=false;menu.innerHTML='<button>닫은 탭 다시 열기　Ctrl+Shift+T</button>';$('button',menu).onclick=()=>{menu.hidden=true;tabs.insertAdjacentHTML('beforeend','<span>자료</span>');done();};};
 });
 chromeTask('url','주소창과 검색창','사이트 주소는 위쪽 주소창에 입력해요. 주소창에 <b>goedu.kr</b>을 입력하고 Enter를 눌러요.','Chrome에서 Ctrl+L은 주소창 선택이에요. 페이지 안 검색창은 검색어를 찾는 곳이에요.',({bar,done,page})=>{
   page.innerHTML='<label>공지 검색<input placeholder="공지에서 검색"></label>';
-  bar.onkeydown=e=>{if(e.key==='Enter'&&LAB.browserHelpers.host(LAB.browserHelpers.normalize(bar.value))==='goedu.kr'){page.textContent='교육용 클라우드 지원시스템 · 가상 화면';done();}};
+  bar.onkeydown=e=>{if(e.key==='Enter'&&LAB.browserHelpers.host(LAB.browserHelpers.normalize(bar.value))===(GAME.step.exam?'mail.google.com':'goedu.kr')){page.textContent=GAME.step.exam?'학교 메일 · 가상 화면':'교육용 클라우드 지원시스템 · 가상 화면';done();}};
 });
 chromeTask('back','이전 페이지로','잘못 연 페이지에서 이전 공지로 돌아가요.','왼쪽 화살표를 눌러요. 실제 단축키는 Alt+←예요.',({back,done,page,bar})=>{
-  page.textContent='학교 행사 사진';bar.value+='photos';back.onclick=()=>{bar.value=boardURL;page.textContent='1학년 수업 공지';done();};
+  page.textContent='학교 행사 사진';bar.value+='photos';let via=GAME.step.exam;back.onclick=()=>{if(via){via=false;bar.value=boardURL+'schedule';page.textContent='일정표';return;}bar.value=boardURL;page.textContent='1학년 수업 공지';done();};
 });
 chromeTask('find','페이지에서 찾기','공지에서 컴퓨터실을 찾아 강조하세요.','⋮ → 찾기 → 컴퓨터실 입력. 실제 단축키는 Ctrl+F예요.',({menu,page,done})=>{
+  const room=GAME.step.exam?'과학실':'컴퓨터실';$('p',page).textContent='수요일 수업 장소는 '+room+'입니다.';
   menu.innerHTML='<button>찾기　Ctrl+F</button>';
-  $('button',menu).onclick=()=>{menu.hidden=true;page.insertAdjacentHTML('afterbegin','<input aria-label="찾기">');const input=$('input',page);input.focus();input.oninput=()=>{if(input.value==='컴퓨터실'){$('p',page).innerHTML='수요일 발표 장소는 <mark>컴퓨터실</mark>입니다.';done();}};};
+  $('button',menu).onclick=()=>{menu.hidden=true;page.insertAdjacentHTML('afterbegin','<input aria-label="찾기">');const input=$('input',page);input.focus();input.oninput=()=>{if(input.value===room){$('p',page).innerHTML='수요일 수업 장소는 <mark>'+room+'</mark>입니다.';done();}};};
 });
 for(const [id,start,goal] of [['zoom',100,120],['smaller',120,90],['resetZoom',160,100]])
  chromeTask(id,'웹페이지 배율','화면 배율을 '+goal+'%로 맞추세요.','⋮에서 +, −, 초기화를 사용해요. 실제 단축키는 Ctrl과 + 또는 −, 원래 크기는 Ctrl+0이에요.',({menu,page,done})=>{
-  let scale=start;
+  let scale=start,ready=!GAME.step.exam||id!=='resetZoom';
+  const target=GAME.step.exam?({zoom:140,smaller:80,resetZoom:100})[id]:goal;
   menu.innerHTML='<button>−</button><output></output><button>+</button><button>초기화</button>';
   const paint=()=>{$('output',menu).textContent=scale+'%';page.style.fontSize=scale+'%';};paint();
-  $$('button',menu).forEach((b,i)=>b.onclick=()=>{scale=Math.min(180,Math.max(50,i===2?100:scale+(i?10:-10)));paint();if(scale===goal)done();});
+  $$('button',menu).forEach((b,i)=>b.onclick=()=>{scale=Math.min(180,Math.max(50,i===2?100:scale+(i?10:-10)));paint();if(scale===120)ready=true;if(scale===target&&ready)done();});
 });
 
 const kinds=[['hwp','한글 문서'],['hwpx','한글 문서'],['docx','워드 문서'],['pptx','발표 자료'],['xlsx','계산표'],['pdf','읽기용 문서'],['jpg','사진'],['png','그림'],['mp3','소리'],['mp4','영상'],['zip','압축 파일'],['exe','실행 프로그램'],['txt','텍스트']];
@@ -369,12 +402,14 @@ function filePane(names){
 for(const [id,start,end] of [['document',0,6],['media',6,10],['other',10,13]]){
   const list=kinds.slice(start,end);
   station(2,id,'파일 종류와 확장자','파일명 끝의 점 뒤가 확장자예요. '+list.map(([ext,name])=>ext+'는 '+name).join(', ')+'. <b>'+list[1][1]+'</b> 파일의 속성을 여세요.','해당 파일을 우클릭한 뒤 속성을 눌러요.','속성에서 파일의 종류와 크기를 확인해요. 출처가 불분명한 exe는 실행하지 마세요.',(r,done)=>{
-    r.innerHTML=filePane(list.map(([ext],i)=>'자료'+(i+1)+'.'+ext));
+    const target=GAME.step.exam?{document:'pptx',media:'mp3',other:'zip'}[id]:list[1][0];
+    const shown=GAME.step.exam?shuffle(list):list;
+    r.innerHTML=filePane(shown.map(([ext],i)=>'자료'+(i+1)+'.'+ext));
     $('input',r).oninput=e=>$$('button',r).forEach(b=>b.hidden=!b.textContent.includes(e.target.value));
     const out=$('output',r);
     $$('button',r).forEach((b,i)=>b.oncontextmenu=e=>{
       e.preventDefault();$$('button',r).forEach(el=>el.classList.toggle('connected',el===b));out.innerHTML='<button>속성</button>';
-      $('button',out).onclick=()=>{out.textContent=list[i][1]+' · '+(20+i*10)+' KB';if(list[i][1]===list[1][1])done();else panelTip('속성에 표시된 파일 종류를 다시 살펴봐요.');};
+      $('button',out).onclick=()=>{out.textContent=shown[i][1]+' · '+(20+i*10)+' KB';if(shown[i][0]===target)done();else panelTip('속성에 표시된 파일 종류를 다시 살펴봐요.');};
     });
   });
 }
@@ -386,10 +421,11 @@ for(const [id,title,goal,hint] of [
  ['search','파일 검색','문서 폴더에서 이름에 소풍이 들어간 파일을 검색하고 여세요.','문서 검색 칸에 소풍 입력 → 결과 더블클릭'],
  ['same','같은 이름의 파일','원래 파일을 보존하면서 두 번째 파일도 저장하세요.','새 이름으로 저장을 눌러요. 덮어쓰면 기존 내용이 바뀌어요.']
 ])station(2,id,title,goal,hint,'내 파일의 이름과 저장 위치를 확인하면 다음에도 쉽게 찾을 수 있어요.',(r,done)=>{
-  const files=id==='unzip'?['체험학습.zip']:['소풍.jpg　400 KB','메모.txt　8 KB','학교.png　2 MB'];
+  const group=GAME.step.exam?'축제':'체험학습';
+  const files=id==='unzip'?[group+'.zip']:GAME.step.exam?['발표.txt　6 KB','축제.jpg　820 KB','풍경.png　3 MB','축제.hwp　12 MB','공연.jpg　1 MB']:['소풍.jpg　400 KB','메모.txt　8 KB','학교.png　2 MB'];
   r.innerHTML=filePane(files);
   const out=$('output',r),items=$$('button',r),input=$('input',r);
-  const photos=()=>items.every((b,i)=>b.classList.contains('connected')===(i!==1));
+  const photos=()=>items.every((b,i)=>b.classList.contains('connected')===/\.(jpg|png)/.test(files[i]));
   if(id==='same'){
     out.innerHTML='메모.txt가 이미 있습니다. <button>덮어쓰기</button> <button>새 이름으로 저장</button>';
     const [overwrite,keep]=$$('button',out);
@@ -403,15 +439,15 @@ for(const [id,title,goal,hint] of [
       b.classList.toggle('connected');
       if(id==='many'&&photos())done();
     };
-    b.ondblclick=()=>{if(id==='search'&&i===0&&input.value.includes('소풍')){out.textContent='소풍.jpg 열림';done();}};
+    b.ondblclick=()=>{if(id==='search'&&i===(GAME.step.exam?1:0)&&input.value.includes(GAME.step.exam?'축제':'소풍')){out.textContent=files[i]+' 열림';done();}};
     b.oncontextmenu=e=>{
       e.preventDefault();if(!b.classList.contains('connected'))b.click();
       out.innerHTML='<button>속성</button> <button>'+(id==='unzip'?'모두 추출':'ZIP 파일로 압축')+'</button>';
       const [info,zip]=$$('button',out);
-      info.onclick=()=>{out.textContent='문서 / '+files[i];if(id==='size'&&i===2)done();};
+      info.onclick=()=>{out.textContent='문서 / '+files[i];if(id==='size'&&i===(GAME.step.exam?3:2))done();};
       zip.onclick=()=>{
-        if(id==='unzip'){out.innerHTML='문서 / 체험학습 <button>추출</button>';$('button',out).onclick=()=>{out.textContent='체험학습 / 소풍.jpg, 학교.png';done();};}
-        else if(id==='zip'&&photos()){out.textContent='체험학습.zip · 사진 2장';done();}
+        if(id==='unzip'){out.innerHTML='문서 / '+group+' <button>추출</button>';$('button',out).onclick=()=>{out.textContent=group+' / 소풍.jpg, 학교.png';done();};}
+        else if(id==='zip'&&photos()){out.textContent=group+'.zip · 사진 '+files.filter(n=>/\.(jpg|png)/.test(n)).length+'장';done();}
         else panelTip('먼저 필요한 파일을 선택해요.');
       };
     };
@@ -419,14 +455,14 @@ for(const [id,title,goal,hint] of [
 });
 lesson(2,'lost','삭제한 파일 찾기','휴지통에서 과제.txt를 문서로 복원하세요.','휴지통에서 파일 우클릭 → 복원','원래 위치로 돌아왔어요.',()=>{
  closeAllWins();resetFS({trash:[{id:'lost',name:'과제.txt',from:'docs'}]});openExplorer('trash',{max:true});
-},()=>N('lost')?.parent==='docs');
+},(t,d)=>N('lost')?.parent==='docs'&&(!GAME.step.exam||t==='open'&&d.id==='lost'));
 lesson(2,'download','다운로드한 파일 찾기','방금 내려받은 안내.txt를 찾아 여세요.','파일 탐색기 → 다운로드 → 안내.txt 더블클릭','파일을 내려받은 폴더를 확인했어요.',()=>{
- closeAllWins();LAB.seed();LAB.download('안내.txt','오늘의 안내');openExplorer('docs',{max:true});
+ closeAllWins();LAB.seed();LAB.download(GAME.step.exam?'시간표.txt':'안내.txt','오늘의 안내');openExplorer('docs',{max:true});
 },(t,d)=>t==='open'&&d.id===LAB.state.lastDownloadId);
 
 lesson(6,'saveas','다른 이름으로 저장','원본 초안.hwp는 그대로 두고 문서 폴더에 <b>발표완성.hwp</b>로 저장하세요.','파일 → 다른 이름으로 저장 → 발표완성 → 저장','저장은 현재 파일을 고치고 다른 이름으로 저장은 새 파일을 만들어요.',()=>{
  closeAllWins();resetFS({docs:[{id:'draft',name:'초안.hwp',content:'산현중 발표'}]});openNode('draft');
-},(t,d)=>t==='saveas'&&d.folder==='docs'&&d.name==='발표완성.hwp'&&!!N('draft'));
+},(t,d)=>t==='saveas'&&d.folder==='docs'&&d.name===(GAME.step.exam?'103_독서록.hwp':'발표완성.hwp')&&!!N('draft'));
 for(const [id,title,goal,hint] of [
  ['profile','학교 계정으로 전환','개인 계정 대신 학교 계정으로 전환하세요.','오른쪽 프로필 → @goedu.kr 계정'],
  ['stranger','다른 학생의 계정','이전 학생의 계정이 열려 있어요. 자료를 열지 말고 계정에서 나오세요.','선생님께 알리고 프로필 → 로그아웃'],
@@ -441,33 +477,128 @@ for(const [id,title,goal,hint] of [
   $('.avatar',r).onclick=()=>profile.hidden=!profile.hidden;
   const [change,leave]=$$('button',profile);
   change.onclick=()=>{if(id==='profile'){$('p',r).textContent=schoolID;profile.hidden=true;done();}};
-  leave.onclick=()=>{if(['logout','stranger'].includes(id)){r.textContent='로그아웃되었습니다.';done();}};
+  leave.onclick=()=>{
+    if(GAME.step.exam&&id==='stranger'){
+      r.innerHTML='<h2>계정 선택</h2><button>cat@example.invalid</button><button>'+schoolID+'</button>';
+      $('button:last-child',r).onclick=done;return;
+    }
+    if(['logout','stranger'].includes(id)||id==='password'&&out.dataset.safe){r.textContent='로그아웃되었습니다.';done();}
+  };
   if(id==='password'){
     out.innerHTML='비밀번호를 저장하시겠습니까?　<button>저장</button> <button>저장 안 함</button>';
-    const [yes,no]=$$('button',out);yes.onclick=()=>panelTip('다음 학생이 사용할 수 있어요. 저장하지 마세요.');no.onclick=()=>{out.textContent='저장하지 않았습니다.';done();};
+    const [yes,no]=$$('button',out);yes.onclick=()=>panelTip('다음 학생이 사용할 수 있어요. 저장하지 마세요.');no.onclick=()=>{out.textContent='저장하지 않았습니다.';out.dataset.safe='1';if(!GAME.step.exam)done();};
   }
   if(id==='check'){
-    out.innerHTML='<button>한/영 · 가</button> <button>Caps Lock 켜짐</button><label>연습 암호 cat!만 입력<input type="password" autocomplete="off" maxlength="4"></label>';
+    const practicePW=GAME.step.exam?'bus#':'cat!';
+    out.innerHTML='<button>한/영 · 가</button> <button>Caps Lock 켜짐</button><label>연습 암호 '+practicePW+'만 입력<input type="password" autocomplete="off" maxlength="4"></label>';
     const [a,b]=$$('button',out);a.onclick=()=>{a.textContent='영문 A';a.disabled=true;};b.onclick=()=>{b.textContent='Caps Lock 꺼짐';b.disabled=true;};
-    $('input',out).oninput=e=>{if(a.disabled&&b.disabled&&e.target.value==='cat!'){e.target.value='';done();}};
+    $('input',out).oninput=e=>{if(a.disabled&&b.disabled&&e.target.value===practicePW){e.target.value='';done();}};
   }
   if(id==='cloud'){
-    out.innerHTML='이 PC　›　문서　›　과제.txt　<button>내 드라이브</button>';
-    $('button',out).onclick=()=>{out.innerHTML='<button>파일 업로드</button>';$('button',out).onclick=()=>{out.innerHTML='<button>과제.txt</button>';$('button',out).onclick=()=>{out.textContent='내 드라이브 / 과제.txt';done();};};};
+    const name=GAME.step.exam?'독서록.txt':'과제.txt';
+    out.innerHTML='이 PC　›　문서　›　'+name+'　<button>내 드라이브</button>';
+    $('button',out).onclick=()=>{
+      out.innerHTML='<button>파일 업로드</button>';
+      $('button',out).onclick=()=>{
+        out.innerHTML=(GAME.step.exam?'<button>독서록_초안.txt</button> ':'')+'<button>'+name+'</button>';
+        $('button:last-child',out).onclick=()=>{out.textContent='내 드라이브 / '+name;done();};
+      };
+    };
   }
 });
 
-lesson(0,'hidden','창이 사라졌어요','최소화된 파일 탐색기를 작업 표시줄에서 찾아 다시 보이게 하세요.','작업 표시줄의 노란 폴더를 눌러요.','최소화한 창은 작업 표시줄에서 다시 열 수 있어요.',()=>{closeAllWins();minWin(openExplorer('docs'));},(t,d)=>t==='restore'&&d.app==='explorer');
+lesson(0,'hidden','창이 사라졌어요','최소화된 파일 탐색기를 작업 표시줄에서 찾아 다시 보이게 하세요.','작업 표시줄의 노란 폴더를 눌러요.','최소화한 창은 작업 표시줄에서 다시 열 수 있어요.',()=>{closeAllWins();minWin(openExplorer('docs'));},(t,d,f)=>{if(t==='restore'&&d.app==='explorer')f.back=true;return f.back&&(!GAME.step.exam||t==='max'&&d.app==='explorer');});
 const byId=id=>workshop.find(q=>q.id===id);
-const reviewOf=q=>({...q,review:true,setup(){setupBoard();LAB.reset();q.setup();}});
-const emergencyIDs='charge usb light sound speaker insert replace blank undo caps lang fn backspace delete reopen back find resetZoom smaller search same unzip size lost download profile stranger password check logout hidden'.split(' ');
+// Assessment examples deliberately differ from the guided files and sentences.
+const examText={
+ char:['수요일 운동장 집합','장','장소를 나타내는 낱말에서 마지막 글자 장만 선택하세요.'],
+ word:['내일 도서관 모임','도서관','더블클릭으로 모임 장소만 선택하세요.'],
+ line:['안내문\n발표 순서 2조\n끝','발표 순서 2조','첫 줄과 끝 줄을 남기고 가운데 줄의 글자만 선택하세요.'],
+ shift:['오늘 체험학습','체험학습','Shift와 방향키로 날짜를 빼고 행사 이름만 선택하세요.'],
+ insert:['준비물: 공책, 자','준비물: 공책, 연필, 자','공책과 자 사이에 연필을 추가하세요. 쉼표 다음은 한 칸씩 띄워요.'],
+ replace:['금요일 2교시 미술실','목요일 3교시 미술실','장소는 두고 일정을 목요일 3교시로 수정하세요.'],
+ blank:['국어\n\n과학\n\n정보','국어\n과학\n정보','빈 줄 두 개만 없애고 세 과목을 한 줄씩 남기세요.'],
+ undo:['발표 장소: 강당','발표 장소: 강당','실수로 덮어쓴 발표 장소를 다시 입력하지 않고 복구하세요.'],
+ address:['','class07@goedu.kr','연습 아이디 class07 뒤에 학교 도메인 @goedu.kr을 붙여 한 주소로 입력하세요.'],
+ symbols:['','A#2! 50%','대문자와 띄어쓰기를 지켜 <b>A#2! 50%</b>를 입력하세요.'],
+ brackets:['','(Team_3)?','발표 파일의 표시 이름 <b>(Team_3)?</b>를 입력하세요.'],
+ capital:['','Blue Cat 07','단어 첫 글자만 대문자로 하여 <b>blue cat 07</b>을 입력하세요.'],
+ newline:['','산현중학교\n1학년 3반\n발표 2조','산현중학교, 1학년 3반, 발표 2조를 쉼표 없이 세 줄에 입력하세요.']
+};
+const examGoals={
+ boot:'수업 전에 꺼져 있는 노트북을 사용할 수 있게 준비하세요.',
+ parts:'글자를 입력하는 곳을 먼저, 결과를 보는 곳을 나중에 선택하세요.',
+ charge:'배터리가 부족해요. 옆면의 다른 연결 기기는 건드리지 말고 전원을 공급하세요.',
+ usb:'외장 마우스를 연결하세요. 충전용 케이블과 구분하세요.',
+ ports:'장비 담당입니다. 제시된 여섯 기기의 연결 위치를 모두 찾아보세요.',
+ light:'화면을 한 번 어둡게 한 뒤 가장 밝은 상태로 맞추세요.',
+ sound:'발표용 음량을 40 이상 50 이하로 맞추세요.',
+ speaker:'개인 헤드폰 대신 학급 모두가 들을 수 있는 장치로 바꾸세요.',
+ hidden:'숨겨진 파일 탐색기를 되찾아 화면 가득 펼치세요.',
+ backspace:'커서 왼쪽에 중복된 글자를 두 번 지워 도서관만 남기세요.',
+ delete:'커서 오른쪽의 잘못된 두 글자를 지워 체육관을 만드세요.',
+ home:'줄 끝에서 맨 앞으로 이동한 뒤 첫 글자 바로 뒤로 한 칸 이동하세요.',
+ end:'줄 처음에서 맨 뒤로 이동한 뒤 마지막 글자 앞으로 한 칸 이동하세요.',
+ arrow:'커서를 오른쪽으로 세 칸 옮겨 두 번째 단어 앞에 놓으세요.',
+ tab:'마우스 없이 학년에서 번호까지 갔다가 반 칸으로 한 칸 돌아오세요.',
+ escape:'인쇄를 취소한 뒤 남아 있는 메모장에서 준비물 세 가지만 한꺼번에 선택하세요.',
+ caps:'첫 줄은 BUS, 둘째 줄은 bus가 되도록 화면 자판을 사용하세요.',
+ lang:'첫 줄에는 나, 둘째 줄에는 sk를 화면 자판으로 입력하세요.',
+ fn:'발표를 시작합니다. 밝기를 30%까지 낮췄다가 100%로 되돌리세요.',
+ newtab:'공지 탭을 남겨 두고 조사용 빈 탭 두 개를 추가하세요.',
+ closeTab:'공지와 과제 탭만 남기고 광고와 행사 탭을 닫으세요.',
+ reopen:'실수로 닫은 자료 탭을 되살리세요.',
+ url:'현재 주소 대신 학교 구글 메일 사이트 mail.google.com으로 이동하세요.',
+ back:'사진에서 한 단계 전의 일정표를 거쳐 학급 공지까지 돌아가세요.',
+ find:'공지에 나온 실험 장소인 과학실을 페이지 내 검색으로 강조하세요.',
+ zoom:'발표 자료가 작아요. 페이지 배율을 140%로 맞추세요.',
+ smaller:'한 화면에 자료가 들어오도록 배율을 80%로 맞추세요.',
+ resetZoom:'배율을 먼저 120%로 바꾼 뒤 기본 배율로 되돌리세요.',
+ document:'발표 슬라이드에 해당하는 파일의 속성을 확인하세요.',
+ media:'음악을 담은 오디오 파일의 속성을 확인하세요.',
+ other:'압축 파일의 속성을 확인하세요. 실행 파일은 열지 마세요.',
+ many:'파일 목록에서 사진 세 장만 한꺼번에 선택하세요.',
+ zip:'메모와 문서를 제외하고 사진 세 장만 한 ZIP 파일로 묶으세요.',
+ unzip:'축제.zip 안의 사진을 쓸 수 있게 풀어 주세요.',
+ size:'KB와 MB를 비교해 가장 큰 파일의 속성을 확인하세요.',
+ search:'이름에 축제가 들어간 파일을 검색하고 그중 사진만 여세요.',
+ same:'이전 모둠의 기록과 내 기록이 둘 다 남도록 저장하세요.',
+ lost:'과제.txt를 원래 위치로 복원한 다음 문서 폴더에서 다시 여세요.',
+ download:'방금 내려받은 시간표.txt를 찾아 열어 보세요.',
+ saveas:'초안.hwp를 보존하고 문서 폴더에 103_독서록.hwp로 제출본을 만드세요.',
+ profile:'개인 계정에서 학교 자료를 볼 수 있는 계정으로 전환하세요.',
+ stranger:'앞 학생의 계정에서 안전하게 나온 뒤 내 학교 계정을 선택하세요.',
+ logout:'다음 사람이 내 자료를 볼 수 없도록 학교 서비스 사용을 끝내세요.',
+ password:'다음 학생에게 내 비밀번호가 남지 않도록 요청을 처리하고 계정에서도 나오세요.',
+ check:'입력 상태 두 가지를 고치고 화면 속 연습 암호만 입력하세요.',
+ cloud:'다른 컴퓨터에서도 열 수 있도록 독서록.txt만 내 드라이브에 올리세요.'
+};
+const examHints={
+ parts:'키보드부터 누르고 화면을 눌러요.', hidden:'작업 표시줄의 폴더를 누른 다음 창 오른쪽 위의 네모를 눌러요.',
+ tab:'Tab을 두 번 누른 다음 Shift를 누른 채 Tab을 눌러요.', escape:'Esc를 누르고 필기도구부터 모자까지 드래그해요.',
+ caps:'Caps Lock을 켜고 B, U, S를 입력해요. Enter로 줄을 바꾸고 Caps Lock을 끈 뒤 같은 키를 눌러요.',
+ lang:'한글로 바꾸고 S, K를 누르면 나가 돼요. Enter로 줄을 바꾸고 영어로 바꿔 같은 키를 눌러요.',
+ closeTab:'광고와 행사 탭의 ×를 각각 눌러요.', find:'Chrome 메뉴에서 찾기를 열고 과학실을 입력해요.',
+ url:'주소 표시줄에 mail.google.com을 입력하고 Enter를 눌러요.',
+ many:'Ctrl을 누른 채 사진 세 장을 차례로 클릭해요.', zip:'Ctrl로 사진 세 장만 선택한 다음 압축해요.',
+ search:'검색 칸에 축제를 입력하고 사진 파일을 열어요.',saveas:'다른 이름으로 저장에서 문서 폴더와 103_독서록이라는 이름을 확인해요.',
+ stranger:'먼저 로그아웃하고 @goedu.kr 계정을 선택해요.',password:'저장을 거절하고 프로필에서 로그아웃해요.',
+ check:'영어로 바꾸고 Caps Lock을 끈 다음 연습 암호를 입력해요.',cloud:'파일 업로드에서 독서록.txt를 선택해요.',
+ lost:'휴지통에서 과제.txt를 복원하고 문서 폴더로 가서 두 번 클릭해요.',
+ sound:'작업 표시줄의 스피커를 누르고 음량 막대를 45 근처로 옮겨요.'
+};
+const reviewOf=(q,exam=true)=>({...q,review:true,exam,
+  ...(exam?{text:examText[q.id]?.[2]||examGoals[q.id],title:'실전 · '+q.title,hint:examText[q.id]?'완성할 내용 또는 선택 범위<br>'+examText[q.id][1].replaceAll('\n','<br>'):examHints[q.id]||q.hint}:{}),
+  setup(){setupBoard();LAB.reset();q.setup();}
+});
+const emergencyIDs='charge usb light sound speaker insert replace blank undo caps lang tab backspace delete reopen back find resetZoom smaller search same unzip size lost download profile stranger password check logout hidden'.split(' ');
 const emergency={id:'rescue',name:'컴퓨터 응급실',color:'var(--coral)',init(){LAB.reset();},steps:[]};
 const symptoms=[
  '배터리가 거의 없어요. 충전 표시가 나오게 해요.','마우스가 연결되지 않았어요.','밝기를 한 번 낮춘 뒤 100%로 올려요.',
  '소리가 안 나요. 볼륨을 30 이상으로 맞추고 소리가 나게 해요.','헤드폰을 뺐는데 스피커에서 소리가 안 나요.',
  '학교 이름에서 한 글자가 빠졌어요. 산현중학교로 고쳐요.',
  '초등학교로 잘못 적었어요. 중학교로 바꿔요.','두 줄 사이에 빈 줄이 생겼어요. 빈 줄만 없애요.','방금 글을 덮어썼어요. 원래 글로 되돌려요.',
- '첫 줄에 CAT, 둘째 줄에 cat을 만드세요.','첫 줄에는 한글 가, 둘째 줄에는 영어 rk를 입력하세요.','Fn을 이용해 화면을 어둡게 한 뒤 밝기를 100%로 맞춰요.',
+ '첫 줄에 CAT, 둘째 줄에 cat을 만드세요.','첫 줄에는 한글 가, 둘째 줄에는 영어 rk를 입력하세요.','입력 칸을 옮기고 싶어요. 키보드로 학년에서 반으로 이동하세요.',
  '글자가 겹쳤어요. 커서 왼쪽 한 글자를 지워요.','커서 오른쪽에 초가 잘못 들어갔어요. 그 글자만 지워요.',
  '자료 탭을 실수로 닫았어요. 다시 열어 주세요.','엉뚱한 페이지로 왔어요. 이전 공지로 돌아가요.','긴 공지에서 컴퓨터실을 찾아 강조해요.',
  '웹페이지가 너무 커졌어요. 원래 크기로 돌려요.','화면이 커서 내용이 안 보여요. 90%로 줄여요.',
@@ -477,7 +608,7 @@ const symptoms=[
  '개인 계정에 들어와서 학교 자료가 안 보여요. 학교 계정으로 바꿔요.','다른 학생의 계정이 열려 있어요. 자료를 열지 말고 계정에서 나와요.',
  '공용 노트북이 비밀번호를 기억하려고 해요. 저장을 막아 주세요.','암호가 계속 틀려요. 입력 상태를 둘 다 고치고 연습 암호만 써요.','다음 학생이 내 계정을 볼 수 있어요. 계정에서 나오세요.','파일 탐색기가 사라졌어요. 작업 표시줄에서 원래 창을 다시 보이게 하세요.'
 ];
-emergency.steps=emergencyIDs.map((id,i)=>({...reviewOf(byId(id)),title:'산현냥이의 구조 요청',text:symptoms[i],learn:'해결했어요! '+byId(id).learn}));
+emergency.steps=emergencyIDs.map((id,i)=>({...reviewOf(byId(id),false),title:'산현냥이의 구조 요청',text:symptoms[i],learn:'해결했어요! '+byId(id).learn}));
 STAGES.splice(STAGES.indexOf(finalTest),0,emergency);
 const baseStart=startStage;
 startStage=function(i){
@@ -487,8 +618,8 @@ startStage=function(i){
 const extraExam=[];
 for(const unit of [5,0,3,1,2,6]){
   const stage=STAGES[unit],activities=workshop.filter(q=>q.unit===unit);
-  const questions=activities.map(reviewOf);
-  const guided=activities.map(q=>({...q,lv:'guide',allowHint:false,text:q.text+(q.hint===q.text?'':'<br><span class="sub">'+q.hint+'</span>')}));
+  const questions=activities.map(q=>reviewOf(q));
+  const guided=activities.filter(q=>!['hidden','fn','lost','stranger'].includes(q.id)).map(q=>({...q,lv:'guide',allowHint:false,text:q.text+(q.hint===q.text?'':'<br><span class="sub">'+q.hint+'</span>')}));
   if(unit===5){
     stage.steps.forEach((q,i)=>q.originalIndex=i);
     stage.steps[0].setup=closeAllWins;
@@ -497,9 +628,10 @@ for(const unit of [5,0,3,1,2,6]){
   }
   stage.steps.splice(stage.steps.findIndex(q=>q.review),0,...guided);
   stage.steps.push(...questions);
-  const normal=shuffle(questions.filter(q=>!emergencyIDs.includes(q.id)));
+  const normal=shuffle(questions.filter(q=>!emergencyIDs.includes(q.id)&&q.id!=='fn'));
   const repair=shuffle(emergency.steps.filter(q=>q.unit===unit));
-  extraExam.push(unit===5?questions.find(q=>q.id==="ports"):normal[0]||questions.find(q=>q.id!==repair[0].id),repair[0]);
+  const selected=unit===5?questions.find(q=>q.id==='ports'):normal[0]||questions.find(q=>q.id!==repair[0].id);
+  extraExam.push(selected,repair.find(q=>q.id!==selected.id&&q.id!=='fn')||repair[0]);
 }
 finalTest.steps=[...shuffle([...finalTest.steps.slice(0,-1),...extraExam]),powerTest];
 

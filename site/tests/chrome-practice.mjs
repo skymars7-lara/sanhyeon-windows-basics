@@ -7,7 +7,7 @@ import {join} from 'node:path';
 const origin=process.env.SCHOOL_URL||'http://127.0.0.1:4173/';
 const dir=mkdtempSync(join(tmpdir(),'lesson-qa-'));
 const chrome=spawn(process.env.CHROME||join(process.env.LOCALAPPDATA,'Google/Chrome/Application/chrome.exe'),
-  ['--headless','--disable-gpu','--disable-extensions','--no-first-run','--disable-background-networking','--user-data-dir='+dir,'--remote-debugging-pipe','--window-size=1280,800','about:blank'],
+  ['--headless','--mute-audio','--disable-gpu','--disable-extensions','--no-first-run','--disable-background-networking','--user-data-dir='+dir,'--remote-debugging-pipe','--window-size=1280,800','about:blank'],
   {stdio:['ignore','ignore','ignore','pipe','pipe']});
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let session,seq=0,buf='';
@@ -125,10 +125,10 @@ const minimize=flow(cap('min'),tb('explorer')),openMemo=flow(()=>right(file('mem
 const review={
 5:[app('파일 탐색기','explorer'),file('trash'),tb('explorer'),minimize,app('메모장','notepad'),press('r'),flow(lab('student-profile'),profileID)],
 0:[openFile('lab-memo'),cap('max'),tb('explorer'),openMemo,drop],
-3:[lang,type('fj'),type('rk'),type('hi'),type('fj')],
+3:[lang,type('sk'),type('rkrk'),type('book'),type('desk')],
 1:[flow(ta,press('a'),press('c')),flow(()=>select('과학'),press('c')),flow(()=>select('도서관'),menu('copy')),flow(ta,end,press('v')),flow(()=>select('★'),press('v')),flow(()=>select('임시'),press('x')),flow(()=>select('취소'),menu('cut')),flow(()=>select('산현중'),press('c'),end,press('v')),flow(()=>select('실천'),press('x'),end,press('v')),flow(()=>select('독서록'),press('x'),end,press('v')),menu('save'),flow(ta,press('s')),flow(split,memoPlace)],
-2:[rename(file('lab-report'),'복습.txt'),newFolder('수행평가'),flow(nav('down'),cutTo('letter','docs')),flow(nav('down'),file('game'),()=>key('Delete')),restore('diary')],
-6:[flow(edit('오늘의 기록'),press('s')),openFile('lab-report'),edit('나는 컴퓨터를 배운다.'),flow(edit('과학'),menu('save')),flow(edit('국어'),press('s'))],
+2:[rename(file('lab-report'),'복습.txt'),newFolder('과학발표'),flow(nav('down'),cutTo('letter','docs')),flow(nav('down'),file('game'),()=>key('Delete')),restore('diary')],
+6:[flow(edit('오늘의 기록'),press('s')),openFile('lab-report'),flow(edit('도서관 모임'),press('s')),flow(edit('과학'),menu('save')),flow(edit('국어'),press('s'))],
 };
 const wheel=(selector,modifiers,deltaY,n)=>async()=>{
   const p=await pos(selector);
@@ -202,6 +202,25 @@ for(const id of ['document','media','other'])cases[id]=flow(()=>right(f(2)),butt
 for(const [id,value] of Object.entries({insert:'산현중학교',replace:'나는 산현중학교 학생입니다.',blank:'첫 줄\n둘째 줄',address:'cat01@goedu.kr',symbols:'!@#%',brackets:'()_?',capital:'Cat 01',newline:'산현중\n1학년'}))cases[id]=()=>fill(ta,value);
 guides[4]=[cases.boot,cases.charge,tb('chrome'),cases.profile,lab('reload'),'.school-board button',flow(split,memoPlace),...guides[4].slice(0,9),null,flow(file('tmp-note'),()=>key('Delete')),cases.logout,...guides[4].slice(9)];
 
+const ctrlFile=i=>async()=>{const p=await pos(f(i));for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount:1,modifiers:2});};
+const photos=flow(f(2),ctrlFile(3),ctrlFile(5));
+const repeatAction=(fn,n)=>flow(...Array(n).fill(fn));
+const examCases={
+ parts:flow(part('keys'),part('screen')),hidden:flow(tb('explorer'),cap('max')),
+ char:()=>select('장'),line:()=>select('발표 순서 2조'),shift:flow(ta,end,repeatAction(()=>key('ArrowLeft',8),4)),
+ backspace:repeatAction(()=>key('Backspace'),2),delete:repeatAction(()=>key('Delete'),2),
+ home:flow(()=>key('Home'),()=>key('ArrowRight')),end:flow(()=>key('End'),()=>key('ArrowLeft')),arrow:repeatAction(()=>key('ArrowRight'),3),
+ tab:flow(()=>key('Tab'),()=>key('Tab'),()=>key('Tab',8)),escape:flow(cases.escape,()=>select('필기도구, 물, 모자')),
+ caps:compareKeys('CapsLock','BUS'),lang:compareKeys('Lang1','SK'),fn:flow('[data-hot=Fn]',repeatAction('[data-hot=F2]',2),repeatAction('[data-hot=F3]',7)),
+ newtab:repeatAction(button('＋'),2),closeTab:flow('[aria-label="광고 닫기"]','[aria-label="행사 닫기"]'),back:repeatAction(button('←'),2),
+ url:()=>submit('.bar input','mail.google.com'),find:flow(more,button('찾기　Ctrl+F'),()=>fill('.mini-browser section input','과학실')),
+ zoom:flow(more,repeatAction(button('+'),4)),smaller:flow(more,repeatAction(button('−'),4)),resetZoom:flow(more,repeatAction(button('−'),4),button('초기화')),
+ many:photos,zip:flow(photos,()=>right(f(2)),button('ZIP 파일로 압축')),size:flow(()=>right(f(4)),button('속성')),search:flow(input('축제'),()=>dbl(f(2))),
+ lost:flow(cases.lost,nav('docs'),openFile('lost')),download:flow(nav('down'),()=>dbl(icon('시간표.txt'))),saveas:saveAs('103_독서록'),
+ stranger:flow(cases.stranger,button('cat01@goedu.kr')),password:flow(cases.password,cases.logout),check:flow(button('한/영 · 가'),button('Caps Lock 켜짐'),input('bus#')),cloud:flow(button('내 드라이브'),button('파일 업로드'),button('독서록.txt'))
+};
+for(const [id,ext] of Object.entries({document:'pptx',media:'mp3',other:'zip'}))examCases[id]=flow(async()=>{const i=await js("[...document.querySelectorAll('.file-list button')].findIndex(b=>b.textContent.endsWith('."+ext+"'))");await right(f(i+1));},button('속성'));
+for(const [id,value] of Object.entries({insert:'준비물: 공책, 연필, 자',replace:'목요일 3교시 미술실',blank:'국어\n과학\n정보',address:'class07@goedu.kr',symbols:'A#2! 50%',brackets:'(Team_3)?',capital:'Blue Cat 07',newline:'산현중학교\n1학년 3반\n발표 2조'}))examCases[id]=()=>fill(ta,value);
 let pass=0,failed=0;
 async function wrongAnswers(){
   const cases=[
@@ -213,7 +232,7 @@ async function wrongAnswers(){
     [2,0,rename(file('lab-report'),'다른이름.txt')],
     [6,3,flow(edit('과학'),press('s'))],
     [5,6,flow(lab('student-profile'),()=>submit(lab('student-id'),'cat01'))],
-    [1,12,memoPlace]
+    [1,12,memoPlace],[5,13,flow('.sound-tray',()=>field('.quick-sound input',35))]
   ];
   for(const [s,j,action] of cases){
     await js('startStage('+s+');goToStep(GAME.stage.steps.findIndex(q=>q.review)+'+j+')');
@@ -231,7 +250,7 @@ async function wrongAnswers(){
 async function exercise(stage,index,id,action){
   const title=await js("GAME.step.title");
   const [activity,original]=await js('[GAME.step.id,GAME.step.originalIndex]');
-  action=cases[activity]||(stage===5&&original!==null&&!await js('GAME.step.review')?guides[5][original]:action);
+  action=(await js('!!GAME.step.exam')&&examCases[activity])||cases[activity]||(stage===5&&original!==null&&!await js('GAME.step.review')?guides[5][original]:action);
   try{
     if(!await js('GAME.stageIdx==='+stage+'&&GAME.si==='+index))throw Error('wrong step');
     if(!action)throw Error('no action');
@@ -247,10 +266,25 @@ async function exercise(stage,index,id,action){
     console.log('FAIL',id,title,e.message.slice(0,140),await js("document.querySelector('#p-tip').innerText.slice(0,35)+' '+[...document.querySelectorAll('.win .titlebar')].map(x=>x.innerText.slice(0,18)).join()"));
   }
 }
+async function voiceTest(){
+  await js("window.spoken=[];speechSynthesis.speak=u=>spoken.push([u.lang,u.text]);speechSynthesis.cancel=()=>{}");
+  await click('#voice-repeat');
+  await click(lab('power-on'));
+  await wait(1200);
+  await click('#voice-toggle');
+  await click('#b-next');
+  await wait(130);
+  const first=await js("spoken.slice()");
+  await click('#voice-toggle');
+  await click('#voice-repeat');
+  const all=await js("spoken.slice()");
+  if(first.length!==2||!first[1][1].includes('성공')||all.length!==4||all[2][1]!==all[3][1]||all.some(([lang,t])=>lang!=='ko-KR'||t.includes('다음 단계')))throw Error('voice mismatch');
+}
 async function main(){
   await open();
   const units=process.argv.slice(3).length?process.argv.slice(3).map(Number):lessons.map(l=>l.simulator);
   const mode=process.argv[2]||'review';
+  if(mode==='voice')return voiceTest();
   if(mode==='negative')return wrongAnswers();
   if(mode==='final'){
     // In this throwaway tab, exercise every eligible item in the final trainer, including the final-only items.

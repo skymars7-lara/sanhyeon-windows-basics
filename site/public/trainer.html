@@ -397,7 +397,7 @@ input,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
       <div id="p-success"></div>
       <div id="p-timer" style="display:none"></div>
       <div id="p-text"></div>
-      <figure class="guide-cat"><img src="assets/moa.webp" alt="태블릿을 든 하얀 페르시안 고양이" class="trainer-cat"><figcaption>산현냥이</figcaption></figure>
+      <figure class="guide-cat"><img src="assets/moa.webp" alt="태블릿을 든 하얀 페르시안 고양이" class="trainer-cat"><figcaption>산현냥이 <button id="voice-toggle" aria-label="산현냥이 음성" aria-pressed="true">🔊 켜짐</button><button id="voice-repeat" aria-label="다시 듣기" title="다시 듣기">↻</button></figcaption></figure>
       <div id="p-keys"></div>
       <div id="hand"></div>
       <div id="p-extra"></div>
@@ -3212,9 +3212,10 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <script src="coach.js?v=15"></script>
 <script src="capture.js?v=keys5"></script>
 <script src="reviews.js?v=13"></script>
-<script src="practice.js?v=13"></script>
-<link rel="stylesheet" href="workshop.css?v=17">
-<script src="workshop.js?v=17"></script>
+<script src="practice.js?v=18"></script>
+<link rel="stylesheet" href="workshop.css?v=18">
+<script src="workshop.js?v=18"></script>
+<script src="voice.js?v=1"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

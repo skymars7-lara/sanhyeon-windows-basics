@@ -186,3 +186,5 @@
 .compare-input output{font-size:15px;color:#164777;text-align:center;font-weight:bold}
 .compare-input .fn-board button:disabled{background:#333843;color:#eee}
 @media(max-height:550px){.compare-input .fn-board button{height:22px}.preview-shade article{padding:6%;line-height:1.4}}
+
+.guide-cat figcaption{display:flex;align-items:center;gap:5px;padding:3px 5px 3px 11px;white-space:nowrap}.guide-cat button{border:0;background:#ffffff22;color:white;border-radius:18px;font:14px var(--round);padding:4px 7px;cursor:pointer}.guide-cat button:hover{background:#ffffff40}.guide-cat button:disabled{opacity:.5}#voice-repeat{font:18px/1 Arial}

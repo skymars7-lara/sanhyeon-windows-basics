@@ -33,20 +33,20 @@ extra(0,[
   [6,'메모.txt를 오른쪽 버튼 메뉴로 여세요.'],
   [7,'낙서.txt를 끌어 휴지통에 넣으세요.']
 ]);
-for(const [lang,letters,hint] of [['ko','ㄹㅓ','왼쪽 F, 오른쪽 J'],['ko','가','ㄱ은 R, ㅏ는 K예요.'],['en','hi','H와 I를 차례로 눌러요.'],['en','fj','검지를 작은 돌기가 있는 키에 올려요.']]){
+for(const [lang,letters,hint] of [['ko','나','ㄴ은 S, ㅏ는 K예요.'],['ko','가가','R과 K를 두 번 반복해요.'],['en','book','o를 두 번 입력해요.'],['en','desk','영문 소문자로 네 글자를 입력해요.']]){
   STAGES[3].steps.push({review:true,lv:'real',title:'짧게 입력하기 · '+letters,
-    text:'실제 키보드로 <b>'+letters+'</b>를 입력하세요. 천천히 해도 돼요.',typing:{lang,title:'기본 입력',mode:'guide',lines:[letters]},
+    text:'실제 키보드로 <b>'+letters+'</b>를 입력하세요. 천천히 해도 돼요.',typing:{lang,title:'기본 입력',mode:'blind',lines:[letters]},
     allowHint:true,hint,learn0:'손가락 자리를 잘 찾았어요.',setup(){setupBoard();}});
 }
 extra(2,[
-  [4,'문서 안에 <b>수행평가</b> 폴더를 만드세요.'],
+  task('발표 자료 분류','문서 안에 <b>과학발표</b>라는 새 폴더를 만드세요.','문서 → 새로 만들기 → 폴더',()=>openExplorer('docs'),()=>kids('docs').some(n=>n.type==='folder'&&n.name==='과학발표'),'다른 과목도 이렇게 정리할 수 있어요.'),
   [7,'가정통신문.hwp를 다운로드에서 문서로 옮기세요.'],
   [13,'다운로드에서 게임설치.exe를 휴지통으로 보내세요.'],
   [14,'휴지통의 <b>일기.hwp</b>를 원래 위치인 문서 폴더로 복원하세요.']
 ]);
 extra(6,[
   [0,'문서에서 산현중_연습과제.txt를 여세요.'],
-  [1,'메모장에 <b>나는 컴퓨터를 배운다.</b>를 입력하세요.'],
+  saveReport('일정 추가','key','도서관 모임'),
   saveReport('메뉴로 저장하기','menu','과학'),saveReport('단축키로 저장하기','key','국어')
 ]);
 function shuffle(items){
