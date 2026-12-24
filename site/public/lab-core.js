@@ -4,7 +4,7 @@ const LAB = {
   state: {}, routes: {}, startMenu: null,
   reset(extra = {}) {
     LAB.closeStart();
-    LAB.state = Object.assign({powered:true,signedIn:false,email:'practice@example.invalid',portalJoined:false,volume:0,muted:true,output:'스피커',wifi:false,networkConnected:false,zoom:100},extra);
+    LAB.state = Object.assign({powered:true,signedIn:false,email:'practice@example.invalid',portalJoined:false,volume:0,output:'스피커',zoom:100},extra);
   },
   closeStart() { if(LAB.startMenu)LAB.startMenu.remove();LAB.startMenu=null; },
   download(name,content) {
@@ -57,17 +57,33 @@ const LAB = {
   openStart() {
     if(LAB.startMenu){LAB.closeStart();return;}
     const panel=document.createElement('div');panel.className='lab-start';
-    panel.innerHTML='<label>시작 메뉴 검색<input data-lab="app-search" placeholder="앱 이름을 입력하세요" autocomplete="off"></label><h3>앱</h3><div class="lab-start-apps"></div><div class="lab-start-bottom"><span>공용 노트북 · 암호 없음</span><button type="button" data-lab="power-menu">⏻ 전원</button></div><div class="lab-power-menu" hidden><button type="button" data-lab="shutdown">시스템 종료</button><button type="button" data-lab="restart">다시 시작</button></div>';
+    panel.innerHTML=`<div class="start-main">
+      <label><input data-lab="app-search" placeholder="앱, 설정 및 문서 검색" aria-label="시작 메뉴 검색" autocomplete="off"></label>
+      <div class="start-head"><b>고정됨</b><button data-expand>모두 표시 ﹀</button></div>
+      <div class="lab-start-apps"></div>
+      <div class="start-recent"><b>최근 항목</b><div><span>📄　연습메모.txt</span><span>📁　문서</span></div><b>모두　　 <small>보기: 간단히 ﹀</small></b><p>📁　7-Zip</p></div>
+      <div class="lab-start-bottom"><span>◉　user</span><button type="button" aria-label="전원" title="전원" data-lab="power-menu">⏻</button></div>
+      <div class="lab-power-menu" hidden><button type="button" data-lab="shutdown">시스템 종료</button><button type="button" data-lab="restart">다시 시작</button></div>
+    </div><aside><i></i><b>모바일에서</b>설정 필요<p>☏　메시지</p><p>♧　통화</p><p>⇥　파일 보내기</p><small>시작에서 통화, 메시지 및 최근 활동을 보려면 모바일 장치를 설정합니다.</small></aside>`;
     $('#overlay').appendChild(panel);LAB.startMenu=panel;
-    const apps=[['notepad','메모장'],['explorer','파일 탐색기'],['chrome','Google Chrome'],['settings','설정']];
+    const apps=[['edge','Microsoft Edge','🌐'],['mail','Outlook','📨'],['store','Microsoft Store','🛍️'],['photo','사진','🏞️'],['settings','설정','⚙️'],['xbox','Xbox','🟢'],['cards','Solitaire','🃏'],['paint','그림판','🎨'],['linkedin','LinkedIn','in'],['calc','계산기','🧮'],['clock','시계','🕘'],['notepad','메모장'],['explorer','파일 탐색기'],['chrome','Google Chrome']];
+    let expanded=false;
     const show=()=>{
       const query=$('[data-lab=app-search]',panel).value.trim().toLowerCase();LAB.state.startQuery=query;
-      $('.lab-start-apps',panel).innerHTML=apps.filter(([id,name])=>`${id} ${name}`.toLowerCase().replaceAll(" ","").includes(query.replaceAll(" ",""))).map(([id,name])=>`<button type="button" data-app="${id}">${TB_ICONS[id]||"⚙"} ${name}</button>`).join('')||'<p>다른 이름으로 찾아보세요.</p>';
+      const results=query?apps.filter(([id,name])=>(id==='chrome'?'크롬':'').concat(id,name).toLowerCase().replaceAll(' ','').includes(query.replaceAll(' ',''))):apps.slice(0,expanded?apps.length:12);
+      $('.start-head b',panel).textContent=query?'검색 결과':'고정됨';
+      $('.start-recent',panel).hidden=!!query||expanded;
+      $('[data-expand]',panel).hidden=!!query;
+      $('.lab-start-apps',panel).innerHTML=results.map(([id,name,icon])=>{
+        const live=['notepad','explorer','settings','chrome'].includes(id);
+        return '<button type="button" '+(live?'data-app="'+id+'"':'disabled')+'><i>'+(live&&TB_ICONS[id]||icon)+'</i>'+name+'</button>';
+      }).join('')||'<p>검색 결과가 없습니다.</p>';
       $$('[data-app]',panel).forEach(b=>b.onclick=()=>LAB.launch(b.dataset.app));
     };
+    $('[data-expand]',panel).onclick=e=>{expanded=!expanded;e.currentTarget.textContent=expanded?'간단히 ︿':'모두 표시 ﹀';show();};
     const search=$('[data-lab=app-search]',panel);
     search.oninput=()=>{show();emit('lab',{action:'app-search',query:LAB.state.startQuery});};
-    search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('[data-app]',panel)?.click();}};
+    search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&search.value.trim()){e.preventDefault();$('[data-app]',panel)?.click();}};
     $('[data-lab=power-menu]',panel).onclick=()=>{$('.lab-power-menu',panel).hidden=!$('.lab-power-menu',panel).hidden;emit('lab',{action:'power-menu'});};
     $('[data-lab=shutdown]',panel).onclick=LAB.shutdown;
     $('[data-lab=restart]',panel).onclick=()=>{LAB.closeStart();closeAllWins();LAB.state.powered=true;emit('lab',{action:'restart'});};
@@ -125,18 +141,13 @@ APP.power={name:'노트북 전원',geo:{w:.72,h:.7,x:.1,y:.08},title:()=> '가�
 
 APP.settings={name:'설정',geo:{w:.86,h:.86,x:.03,y:.02},title:()=> '설정',mount(w){w.settingsTab='sound';LAB.renderSettings(w);}};
 LAB.renderSettings=function(w){
-  w.body.innerHTML=`<div class="lab-settings"><nav>${[['sound','소리'],['network','네트워크'],['display','화면']].map(([id,name])=>`<button type="button" data-setting-tab="${id}" class="${w.settingsTab===id?'selected':''}">${name}</button>`).join('')}</nav><div class="lab-setting-page"></div></div>`;
+  w.body.innerHTML=`<div class="lab-settings"><nav>${[['sound','소리'],['display','화면']].map(([id,name])=>`<button type="button" data-setting-tab="${id}" class="${w.settingsTab===id?'selected':''}">${name}</button>`).join('')}</nav><div class="lab-setting-page"></div></div>`;
   $$('[data-setting-tab]',w.body).forEach(b=>b.onclick=()=>{w.settingsTab=b.dataset.settingTab;LAB.renderSettings(w);emit('lab',{action:'settings-tab',tab:w.settingsTab});});
   const page=$('.lab-setting-page',w.body);
   if(w.settingsTab==='sound'){
-    page.innerHTML=`<h2>소리</h2><label>출력 장치<select data-lab="output"><option ${LAB.state.output==='스피커'?'selected':''}>스피커</option><option ${LAB.state.output==='헤드폰'?'selected':''}>헤드폰</option></select></label><label>볼륨 <output>${LAB.state.volume}%</output><input type="range" data-lab="volume" aria-label="볼륨" min="0" max="100" value="${LAB.state.volume}"></label><label class="lab-setting-toggle"><input type="checkbox" data-lab="mute" ${LAB.state.muted?'checked':''}>음소거</label><p>스피커를 선택하고 음소거를 해제한 뒤 볼륨을 올려 보세요.</p>`;
+    page.innerHTML=`<h2>소리</h2><label>출력 장치<select data-lab="output"><option ${LAB.state.output==='스피커'?'selected':''}>스피커</option><option ${LAB.state.output==='헤드폰'?'selected':''}>헤드폰</option></select></label><label>볼륨 <output>${LAB.state.volume}%</output><input type="range" data-lab="volume" aria-label="볼륨" min="0" max="100" value="${LAB.state.volume}"></label><p>소리를 들을 출력 장치를 선택하세요.</p>`;
     $('[data-lab=output]',page).onchange=e=>{LAB.state.output=e.target.value;emit('lab',{action:'sound-change'});};
     $('[data-lab=volume]',page).oninput=e=>{LAB.state.volume=Number(e.target.value);$('output',page).textContent=LAB.state.volume+'%';emit('lab',{action:'sound-change'});};
-    $('[data-lab=mute]',page).onchange=e=>{LAB.state.muted=e.target.checked;emit('lab',{action:'sound-change'});};
-  }else if(w.settingsTab==='network'){
-    page.innerHTML=`<h2>네트워크</h2><label class="lab-setting-toggle"><input type="checkbox" data-lab="wifi" ${LAB.state.wifi?'checked':''}>Wi-Fi 사용</label><div class="lab-network"><strong>산현중_실습WiFi</strong><p>${LAB.state.networkConnected?'연결됨':'연결되지 않음'}</p><button type="button" data-lab="network-connect" ${LAB.state.wifi?'':'disabled'}>연결</button></div><small>실제 네트워크 설정을 바꾸지 않는 가상 연습이에요.</small>`;
-    $('[data-lab=wifi]',page).onchange=e=>{LAB.state.wifi=e.target.checked;if(!e.target.checked)LAB.state.networkConnected=false;LAB.renderSettings(w);emit('lab',{action:'wifi-change'});};
-    $('[data-lab=network-connect]',page).onclick=()=>{LAB.state.networkConnected=true;LAB.renderSettings(w);emit('lab',{action:'network-connect'});};
   }else{
     page.innerHTML=`<h2>화면과 글자</h2><label>글자 크기 <output>${LAB.state.zoom}%</output><input type="range" data-lab="text-size" aria-label="글자 크기" min="100" max="150" step="10" value="${LAB.state.zoom}"></label><p class="lab-text-preview" style="font-size:${16*LAB.state.zoom/100}px">작은 글자를 읽기 편하게 바꿔 보세요.</p>`;
     $('[data-lab=text-size]',page).oninput=e=>{LAB.state.zoom=Number(e.target.value);$('output',page).textContent=LAB.state.zoom+'%';$('.lab-text-preview',page).style.fontSize=16*LAB.state.zoom/100+'px';emit('lab',{action:'text-size'});};

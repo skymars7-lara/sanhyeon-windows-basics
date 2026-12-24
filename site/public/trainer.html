@@ -384,7 +384,7 @@ input,textarea{font-family:inherit;-webkit-user-select:text;user-select:text}
           <div class="tb-right">
             <span style="font-size:14px">⌃</span>
             <span id="ime" title="한/영 상태">가</span>
-            <svg class="tray-icons" viewBox="0 0 65 18" width="61" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Wi-Fi, 소리, 배터리"><path d="M1 6Q9 -1 17 6M4 9Q9 4 14 9M7 12Q9 10 11 12M9 14v1M23 7h3l5-4v12l-5-4h-3zM34 6q3 3 0 6M37 3q6 6 0 12"/><rect x="45" y="4" width="17" height="10" rx="2"/><path d="M64 7v4M47 9h11" stroke-width="5"/></svg>
+            <button class="sound-tray" aria-label="스피커" title="소리"><svg class="tray-icons" viewBox="0 0 65 18" width="61" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Wi-Fi, 소리, 배터리"><path d="M1 6Q9 -1 17 6M4 9Q9 4 14 9M7 12Q9 10 11 12M9 14v1M23 7h3l5-4v12l-5-4h-3zM34 6q3 3 0 6M37 3q6 6 0 12"/><rect x="45" y="4" width="17" height="10" rx="2"/><path d="M64 7v4M47 9h11" stroke-width="5"/></svg></button>
             <div id="clock"></div>
           </div>
         </div>
@@ -925,7 +925,7 @@ APP.explorer = {
     w.body.innerHTML = `
       <div class="ex-addr">
         <button class="navb" data-nav="back" title="뒤로">←</button><button class="navb" data-nav="fwd" title="앞으로">→</button><button class="navb" data-nav="up" title="위로">↑</button>
-        <div class="crumbs"></div><div class="ex-search">🔍 검색</div>
+        <div class="crumbs"></div><input type="search" class="ex-search" aria-label="현재 폴더 검색" placeholder="🔍 검색" autocomplete="off">
       </div>
       <div class="ex-cmd">
         <button class="cmdb" data-cmd="new"><span class="ic">⊕</span>새로 만들기 ▾</button><span class="cmdsep"></span>
@@ -969,13 +969,19 @@ function renderExplorer(w) {
   const navs = [['pc'], ['desktop'], ['docs'], ['down'], ['pics'], ['trash', 'gap']];
   $('.ex-nav', w.body).innerHTML = navs.map(([id, g]) => `<div class="nv${v.folder === id ? ' on' : ''}${g ? ' gap' : ''}" data-nv="${id}" data-drop="${id}"><span>${NAV_ICON[id]}</span>${ROOTS[id]}</div>`).join('');
   $$('[data-nv]', w.body).forEach(el => el.onclick = () => navigate(v, el.dataset.nv));
-  const items = kids(v.folder);
+  const search=$('.ex-search',w.body);
+  if(search.dataset.folder!==v.folder){search.value='';search.dataset.folder=v.folder;}
+  search.placeholder='🔍 '+f.name+' 검색';
+  search.oninput=()=>{v.sel.clear();renderExplorer(w);};
+  search.onfocus=()=>{if(GAME.step?.title==='시작 메뉴 탐험')panelTip('여기는 파일을 찾는 곳이에요. 앱은 아래 윈도우 로고를 누르고 검색해요.');};
+  const query=search.value.trim().toLowerCase();
+  const items = kids(v.folder).filter(n=>n.name.toLowerCase().includes(query));
   const box = $('.ex-items', w.body);
   box.dataset.drop = v.folder;
   box.innerHTML = items.map(n => {
     const cut = CLIP && CLIP.mode === 'cut' && CLIP.ids.includes(n.id);
     return `<div class="fitem${v.sel.has(n.id) ? ' sel' : ''}${cut ? ' cut' : ''}" data-id="${n.id}" data-icon="${esc(n.name)}" ${n.type === 'folder' ? `data-drop="${n.id}"` : ''}>${nodeIcon(n, 48)}<span class="nm">${esc(n.name)}</span></div>`;
-  }).join('') + (items.length ? '' : `<div class="ex-empty">${v.folder === 'trash' ? '휴지통이 비어 있어요' : '이 폴더는 비어 있습니다.'}</div>`);
+  }).join('') + (items.length ? '' : `<div class="ex-empty">${query ? '검색 결과가 없습니다.' : v.folder === 'trash' ? '휴지통이 비어 있어요' : '이 폴더는 비어 있습니다.'}</div>`);
   $('.ex-status', w.body).innerHTML = `<span>${items.length}개 항목</span><span class="ex-sel">${v.sel.size ? `${v.sel.size}개 항목 선택함` : ''}</span>${v.folder === 'trash' ? '<span style="color:#B8322A">휴지통 안의 파일은 \'복원\'으로 되살릴 수 있어요</span>' : ''}`;
   const tr = $('.ex-tr', w.body);
   tr.innerHTML = v.folder === 'trash' ? '<button class="cmdb" data-tr="restore">↩️ 선택한 항목 복원</button><button class="cmdb" data-tr="empty">🧹 휴지통 비우기</button>' : '';
@@ -3196,19 +3202,19 @@ renderButtons=function(){oldRenderButtons();const b=document.querySelector('#b-h
 <link rel="stylesheet" href="lab-core.css?v=10">
 <link rel="stylesheet" href="lab-browser.css?v=10">
 <link rel="stylesheet" href="lab-services.css?v=10">
-<script src="lab-core.js?v=10"></script>
+<script src="lab-core.js?v=15"></script>
 <script src="lab-browser.js?v=10"></script>
 <script src="lab-services.js?v=10"></script>
 <script src="lab-stages.js?v=10"></script>
 <script>
 </script>
 <link rel="stylesheet" href="coach.css?v=13">
-<script src="coach.js?v=13"></script>
+<script src="coach.js?v=15"></script>
 <script src="capture.js?v=keys5"></script>
 <script src="reviews.js?v=13"></script>
 <script src="practice.js?v=13"></script>
-<link rel="stylesheet" href="workshop.css?v=14">
-<script src="workshop.js?v=14"></script>
+<link rel="stylesheet" href="workshop.css?v=15">
+<script src="workshop.js?v=15"></script>
 <script>
 if(Number.isInteger(selectedStage)&&selectedStage>=0&&selectedStage<STAGES.length)startStage(selectedStage);
 </script>

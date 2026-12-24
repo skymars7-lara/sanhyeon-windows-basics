@@ -21,11 +21,7 @@
 .mini-browser output{margin:0 8px}
 .workshop .avatar{position:absolute;right:12px;top:12px}
 .workshop .light{display:grid;place-content:center;width:85%;height:150px;background:#246cbc;color:white;filter:brightness(15%);font-size:24px}
-.workshop .pointer-track,.workshop .touch-pad,.workshop .scroll-pad{width:min(96%,380px);border-radius:14px;background:#215aab;color:white;text-align:center}
-.workshop .pointer-track{position:relative;height:70px;font-size:32px}
-.pointer-track b,.pointer-track span{position:absolute;left:0;top:8px}
-.pointer-track span{left:89%;color:#ffdb66}
-.workshop .touch-pad{background:#c9d5e3;color:#344c67;padding:60px 0;touch-action:none;border:2px solid #97a7bd}
+.workshop .scroll-pad{width:min(96%,380px);border-radius:14px;background:#215aab;color:white;text-align:center}
 .workshop .scroll-pad{height:170px;overflow:auto;overscroll-behavior:contain}
 .workshop .scroll-pad p{height:167px;display:grid;place-content:center;margin:0}
 @container(width < 480px){.workshop .paper{padding:10px}.workshop .avatar{position:static;justify-self:end}.workshop .paper h2{font-size:16px}.workshop .file-list button{padding:6px}.workshop output{font-size:13px}}
@@ -128,3 +124,55 @@
 
 #screen:has(.lab-boot) #taskbar,.win:has(.lab-boot) .titlebar{display:none}
 #wins:has(.lab-boot){bottom:0}
+
+#screen .lab-start{width:min(97%,828px);height:min(95% - 48px,690px);background:none;border:none;display:flex;gap:4px;box-shadow:none;backdrop-filter:none;padding:0;font:clamp(12px,1.9cqw,15px)/1.4 var(--win);color:#fff}
+.lab-start .start-main,.lab-start aside,.quick-sound{background:radial-gradient(ellipse at 60% 15%,#465974f7,#28374dfc 76%);backdrop-filter:blur(30px);border:1px solid #ffffff24;box-shadow:0 6px 28px #101b3440;border-radius:10px}
+.start-main{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
+.start-main label{background:#1220384d;padding:2vh 6%}
+.start-main input{margin:0;border:1px solid #526073;padding:7px 14px;font-size:14px;border-radius:24px;background:#1f2834;color:white}
+.start-main input::placeholder{color:#b5bfca}
+.start-head,.lab-start .lab-start-bottom{display:flex;align-items:center;justify-content:space-between;padding:1.4vh 7%}
+.start-head button,.start-main .lab-start-bottom button{background:none;border:0;color:white;font:inherit;cursor:pointer;padding:5px 10px}
+.start-main .lab-start-bottom button{font-size:20px}
+.start-main .lab-start-bottom{margin-top:auto;border-top:1px solid #ffffff12;background:#19273e55;color:white;font-size:14px;padding:5px 7%}
+.start-main .lab-start-apps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;padding:0 3%}
+.start-main .lab-start-apps button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:5px;border:0;border-radius:6px;background:transparent;color:white;font:inherit;font-size:clamp(10px,1.65cqw,14px);padding:5px 0;min-width:0}
+.lab-start-apps i{font:normal clamp(20px,4vh,34px)/1 Arial;display:grid;place-items:center;height:clamp(20px,4vh,34px)}
+.lab-start-apps i svg,.lab-start-apps i img{height:100%;width:clamp(20px,4vh,34px)}
+.start-main button:enabled:hover{background:#ffffff20;cursor:pointer}
+.start-main .lab-start-apps p{grid-column:1/-1}
+.start-recent{padding:2vh 7%;overflow:hidden}
+.start-recent div{display:flex;gap:15%;margin:2vh 0 3vh}
+.start-recent small{float:right}
+.lab-start aside{width:24%;text-align:center;padding:4vh 12px}
+.lab-start aside i{display:block;width:30px;height:55px;border:3px solid #101621;border-radius:5px;margin:0 auto 13px;background:linear-gradient(145deg,#1974b4,#20b5ee)}
+.lab-start aside b{display:block}
+.lab-start aside p{text-align:left;margin:3vh 0}
+.lab-start aside small{display:block;margin-top:6vh}
+.lab-start .start-main .lab-power-menu:not([hidden]){background:#293449;bottom:52px;right:8px;z-index:3}
+.lab-start .lab-power-menu button{color:white;background:none}
+@container(max-width:690px){.lab-start aside{display:none}}
+@media(max-height:610px){.start-recent b:last-of-type,.start-recent p,.lab-start aside small{display:none}.start-head,.start-main label{padding:5px 6%}.start-main .lab-start-apps button{padding:1px 0}}
+#screen .sound-tray{border:0;background:transparent;color:#151b24;padding:5px 2px;display:grid;place-items:center;border-radius:5px}
+#screen .sound-tray[data-active]{cursor:pointer;background:#ffffff80;box-shadow:0 0 0 2px #1874d0}
+#screen .sound-tray:hover{background:white}
+#screen .sound-tray .tray-icons{display:block}
+@container(max-width:630px){#screen .sound-tray .tray-icons{width:48px}#screen .tb-center{margin-right:65px}}
+@container(max-width:475px){#screen #clock{display:none}#screen .tb-center{margin-right:0}}
+.quick-sound{position:absolute;bottom:55px;right:8px;z-index:5;color:white;padding:10px;font:15px var(--win)}
+.quick-sound button,.sound-context span{display:block;color:inherit;background:transparent;border:none;border-radius:4px;text-align:left;padding:9px 12px;font:inherit}
+.quick-sound button:hover{background:#ffffff22;cursor:pointer}
+.sound-context span:first-child{border-bottom:1px solid #ffffff30}
+.quick-row{display:flex;align-items:center;gap:10px;padding:10px 9px}
+.quick-row input{width:min(205px,47cqw);accent-color:#65ceff}
+.quick-row div{width:75%;height:4px;background:#8495ac;border-radius:5px}
+#overlay>.dim-exercise{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:0 7px 56px;pointer-events:none}
+.dim-preview{position:absolute;inset:0;background:#000;transition:opacity .13s}
+.dim-exercise output,.fn-board{position:relative;z-index:1;color:white;background:#1d283bef;border:1px solid #ffffff40;border-radius:12px;padding:10px;font-size:15px}
+.fn-board{width:min(100%,890px);pointer-events:auto;display:grid;gap:4px;padding:7px;background:#a6b1c0}
+.fn-board div{display:flex;gap:4px}
+.fn-board button{border:none;min-width:0;padding:0;background:linear-gradient(#363944,#191b23);box-shadow:0 2px 0 #111;color:white;height:clamp(22px,5.2vh,44px);border-radius:4px;font:clamp(9px,1.6cqw,14px) var(--win)}
+.fn-board button[data-hot]{cursor:pointer;background:#dbf2ff;color:#132647;font-weight:700}
+.fn-board button.aim{background:#ffdf54;outline:2px solid #ff8036}
+.fn-board button[aria-pressed=true]{background:#64e5b5}
+.fn-board button[data-hot]:active{transform:translateY(2px)}

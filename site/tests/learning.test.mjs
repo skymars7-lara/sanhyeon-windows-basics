@@ -33,8 +33,8 @@ test('new missions detect actual operations and added stages have working entry 
   assert.equal(mission[7].on('open-win',{app:'explorer'}),true);
   assert.equal(mission[7].on('open-win',{app:'settings'}),false);
   assert.ok(mission.every(q=>!q.review&&q.hint));
-  assert.equal(stages[7].steps.length,35);
-  assert.equal(new Set(stages[7].steps.map(q=>q.id)).size,35);
+  assert.equal(stages[7].steps.length,32);
+  assert.equal(new Set(stages[7].steps.map(q=>q.id)).size,32);
   for(const stage of stages.slice(5)){
     assert.equal(typeof stage.init,'function');assert.ok(stage.steps.length>=3);
     for(const step of stage.steps){assert.ok(step.title&&step.text);assert.ok(step.on||step.check);assert.equal(step.quiz,undefined);}
@@ -96,7 +96,8 @@ test('expanded exercises and 45 mixed questions cover all units',()=>{
   const stages=loadBank();
   const pool=stages.slice(0,-1).map(s=>s.steps.filter(q=>q.review));
   const exam=stages.at(-1).steps;
-  assert.equal(pool.flat().length,143);
+  assert.equal(pool.flat().length,135);
+  assert.ok(stages.flatMap(s=>s.steps).every(q=>!['touch','quiet','wifi','frozen','pack'].includes(q.id)));
   assert.equal(exam.length,45);
   assert.ok(exam.some(q=>q.id==="ports"));
   assert.equal(exam.filter(q=>pool[7].includes(q)).length,6);
@@ -104,7 +105,7 @@ test('expanded exercises and 45 mixed questions cover all units',()=>{
   for(const name of ['휴지통에서 복원','두 창으로 정리하기','학교 아이디 찾기','새로고침으로 공지 확인'])assert.ok(exam.some(q=>q.title===name));
   assert.equal(new Set(exam).size,45);
   pool.forEach((qs,i)=>{
-    assert.equal(qs.length,[16,25,16,20,0,19,12,35][i]);
+    assert.equal(qs.length,[15,25,16,20,0,15,12,32][i]);
     if(i===4)return;
     assert.ok(exam.filter(q=>qs.includes(q)).length>=(i===1?6:1));
   });

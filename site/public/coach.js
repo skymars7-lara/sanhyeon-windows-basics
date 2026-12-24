@@ -114,12 +114,6 @@ function deviceView(view){
   if(!devices.open)devices.showModal();
 }
 $$('[data-view]',devices).forEach(b=>b.onclick=()=>deviceView(b.dataset.view));
-const controls=document.createElement('div');
-controls.className='tools';
-for(const [id,name] of Object.entries({map:'화면 지도',mouse:'마우스',keyboard:'키보드',hands:'손가락'})){
-  const b=document.createElement('button');b.textContent=name;b.onclick=()=>deviceView(id);controls.append(b);
-}
-$('#topbar').insertBefore(controls,$('#topbar [data-act=sheet]'));
 
 const originalButtons=renderButtons;
 renderButtons=function(){
@@ -151,8 +145,9 @@ language.setup=()=>{
 language.learn='오른쪽 아래 <b>가 → A</b>가 보이나요? 이제 영어가 입력돼요. 한/영 키를 다시 누르면 한글로 돌아와요.';
 const baseStep=startStep;
 startStep=function(){
+  $('.sound-tray')?.dispose?.();
   $('.shortcut-board')?.dispose?.();
-  $$('.language-board,.shortcut-board').forEach(el=>el.remove());
+  $$('.language-board,.shortcut-board,.dim-exercise').forEach(el=>el.remove());
   document.querySelectorAll('[data-result-note]').forEach(el=>el.removeAttribute('data-result-note'));
   baseStep();
   const desktop=GAME.stage.id==='lab-screen'&&!GAME.step.review&&!GAME.step.independent;

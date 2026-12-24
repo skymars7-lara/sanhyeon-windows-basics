@@ -47,11 +47,11 @@ function laptop(r,id='parts'){
     <div class="laptop">
       <div class="lid"><button data-part="screen" aria-label="화면"><span class="book-status">▰ 18%</span></button><b>SAMSUNG</b></div>
       <div class="deck"><button data-part="keys" aria-label="키보드">${keys}</button>
-        <button data-part="pad" aria-label="터치패드"></button></div>
+        <div data-part="pad" aria-hidden="true"></div></div>
     </div></div>
     ${id==='parts'?'':sides(GAME.step.review)}
     <output class="book-out" aria-live="polite"></output>`;
-  if(id==='parts')$('output',r).textContent='화면 → 키보드 → 터치패드';
+  if(id==='parts')$('output',r).textContent='화면 → 키보드';
 }
 function sides(test){
   const labels={c:'USB-C',a:'USB-A',audio:'이어폰',sd:'microSD',lan:'랜 포트',hdmi:'HDMI'};
@@ -63,39 +63,23 @@ function sides(test){
   }).join('')+'</div></section>';
   return '<div class="side-pair">'+side('왼쪽',['c','lan','hdmi','a','c'])+side('오른쪽',['sd','audio','a'])+'</div>';
 }
-station(5,'parts','노트북 탐색','노트북 그림에서 화면, 키보드, 터치패드를 차례로 눌러요.','위쪽 화면 → 글자 키 → 아래쪽 네모판','터치패드는 손가락으로 마우스 화살표를 움직이는 곳이에요.',(r,done)=>{
+station(5,'parts','노트북 탐색','노트북 그림에서 화면과 키보드를 차례로 눌러요.','위쪽 화면 → 글자 키','화면으로 내용을 보고 키보드로 글자를 입력해요.',(r,done)=>{
   laptop(r);
-  const steps=['screen','keys','pad'];
+  const steps=['screen','keys'];
   r.onclick=e=>{
     if(e.target.closest('button')?.dataset.part!==steps[0])return;
     e.target.closest('button').disabled=true;
     steps.shift();
-    $('output',r).textContent=steps.length?'다음은 '+(steps.length===2?'키보드':'터치패드')+'예요.':'세 곳을 찾았어요.';
+    $('output',r).textContent=steps.length?'다음은 키보드예요.':'두 곳을 찾았어요.';
     if(!steps.length)done();
   };
 });
 for(const [id,title,goal,hint,learn] of [
  ['charge','배터리가 18%예요','배터리 잔량을 보고 노트북 옆면에 충전기를 연결하세요.','충전기를 선택하고 왼쪽 옆면의 둥글고 납작한 USB-C 단자를 눌러요.','USB-C로 충전 중이에요. 화면의 번개 표시를 확인해요.'],
  ['usb','마우스 연결하기','유선 마우스를 알맞은 단자에 연결하세요.','마우스를 고르고 양쪽 옆면 중 한 곳의 직사각형 USB-A 단자를 눌러요.','모양과 방향을 맞춰요. 들어가지 않을 때는 억지로 밀지 마세요.'],
- ['pack','이동 전 정리','꺼진 노트북에서 연결된 충전기와 마우스를 모두 분리하고 덮개를 닫으세요.','연결 표시가 있는 단자 두 곳을 누른 뒤 화면을 눌러요.','선을 잡아당기지 말고 플러그를 잡아요. 덮개를 닫고 두 손으로 들고 이동해요.']
 ])station(5,id,title,goal,hint,learn,(r,done)=>{
   laptop(r,id);
-  const screen=$('[data-part=screen]',r),out=$('output',r);
-  if(id==='pack'){
-    screen.classList.add('off');
-    screen.textContent='전원 꺼짐 · 덮개 닫기';
-    const plugs=[$('[data-part=charge]',r),$$('[data-part=usb]',r).at(-1)];
-    plugs.forEach((b,i)=>{
-      b.classList.add('connected');
-      $('span',b).textContent=i?'마우스':'충전기';
-      b.onclick=()=>{
-        b.disabled=true;b.classList.remove('connected');
-        $('span',b).textContent=i?'USB-A':'USB-C';
-        out.textContent=plugs.every(p=>p.disabled)?'화면을 눌러 덮개를 닫아요.':(i?'마우스':'충전기')+' 분리 완료';
-      };
-    });
-    screen.onclick=()=>{if(plugs.every(b=>b.disabled)){screen.textContent='덮개 닫힘';done();}else out.textContent='연결된 선부터 분리해요.';};
-  }else{
+  const out=$('output',r);
     out.innerHTML='<button>충전기</button> <button>유선 마우스</button>';
     const plugs=$$('button',out);
     plugs.forEach(b=>b.onclick=()=>plugs.forEach(p=>p.classList.toggle('connected',p===b)));
@@ -105,7 +89,6 @@ for(const [id,title,goal,hint,learn] of [
       port.classList.add('connected');
       $('.book-status',r).textContent=id==='charge'?'⚡ 18% 충전 중':'마우스 연결됨';done();
     };
-  }
 });
 // Front views of the sockets. The positions vary across laptop models.
 const ports=[
@@ -139,31 +122,98 @@ station(5,'ports','노트북 옆면의 단자 6종','단자는 기기를 꽂는 
  }
  ask();
 });
-station(5,'light','화면이 너무 어두워요','화면 밝기를 60% 이상으로 올려요.','해 모양 옆 조절 막대를 오른쪽으로 끌어요. 기종에 따라 Fn과 밝기 키를 함께 눌러요.','배터리가 부족할 때 밝기를 줄이면 전력을 아낄 수 있어요.',(r,done)=>{
-  r.innerHTML='<div class="light">산현중학교</div><label>☀ 밝기 <input type="range" value="15"><output>15%</output></label>';
-  const slider=$('input',r);
-  slider.oninput=()=>{$('.light',r).style.filter='brightness('+slider.value+'%)';$('output',r).textContent=slider.value+'%';if(+slider.value>=60)done();};
-});
-for(const [id,title,initial,check] of [
- ['sound','음소거를 풀고 볼륨을 30 이상으로 올려요.',{muted:true,volume:0},s=>!s.muted&&s.volume>=30],
- ['speaker','헤드폰 대신 노트북 스피커에서 소리가 나게 해요.',{output:'헤드폰',muted:false,volume:50},s=>s.output==='스피커'],
- ['quiet','발표 중 소리가 나요. 볼륨 값은 유지하고 음소거하세요.',{volume:50,muted:false},s=>s.muted&&s.volume===50]
-])lesson(5,id,'소리 설정',title,'설정에서 출력 장치, 음소거, 볼륨 막대를 확인해요.','음소거와 볼륨은 따로 조절해요.',()=>settings('sound',initial),labAction('sound-change',()=>check(LAB.state)));
-const wifi=lesson(5,'wifi','인터넷 연결','Wi-Fi를 켜고 산현중_실습WiFi에 연결하세요.','네트워크 → Wi-Fi 사용 → 연결','모르는 네트워크에 접속하지 말고 선생님이 알려 준 이름을 확인해요.',()=>settings('network',{wifi:false,networkConnected:false}),labAction('network-connect'));
-station(5,'frozen','프로그램이 멈췄어요','앱이 응답할 때까지 잠시 기다렸다가 복구된 글을 저장해요.','여러 번 클릭하지 말고 저장이 활성화될 때까지 기다려요.','계속 멈춰 있으면 선생님께 도움을 요청해요. 강제로 끄면 글이 사라질 수 있어요.',(r,done)=>{
-  r.innerHTML='<h2>메모장 · 응답 없음</h2><progress></progress><button disabled>저장</button>';
-  setTimeout(()=>{if(!r.isConnected)return;$('h2',r).textContent='메모장 · 내 글이 돌아왔어요';$('progress',r).value=1;$('button',r).disabled=false;},1800);
-  $('button',r).onclick=done;
-});
-for(const scroll of [false,true])station(0,scroll?'scroll':'touch',scroll?'두 손가락 스크롤':'터치패드와 포인터',scroll?'아래 안내를 보려면 파란 안내문 위에서 두 손가락으로 스크롤하세요. 마우스 휠도 돼요.':'아래 터치패드 안에서 손가락이나 마우스를 오른쪽으로 움직여 화살표를 별에 맞추세요.','터치패드에서 한 손가락은 화살표 이동, 두 손가락은 화면 이동이에요.','포인터는 가리키는 화살표예요. 글자가 들어갈 곳을 나타내는 깜빡이는 선은 입력 커서예요.',(r,done)=>{
-  if(scroll){
+for(const [unit,id] of [[5,'light'],[3,'fn']]){
+  lesson(unit,id,'화면 밝기 조절','가상 화면을 한 번 더 어둡게 한 다음 밝기를 100%까지 올려요.','아래 자판의 Fn을 켜고 F2로 낮춘 뒤 F3을 여러 번 눌러요. 실제 삼성 노트북에서는 Fn을 누른 채 조절해요.','Fn + F2는 어둡게, Fn + F3은 밝게 해요.',()=>{
+    closeAllWins();
+    const r=document.createElement('div');
+    r.className='dim-exercise';$('#overlay').append(r);
+    const done=()=>emit('brightness-complete');
+    const rows=[['Esc',...Array.from({length:12},(_,i)=>'F'+(i+1)),'Del'].map(k=>[k,k]),...KB_ROWS.map(row=>row.slice())];
+    rows.at(-1).splice(1,0,['Fn','Fn']);
+    const board=rows.map(row=>'<div>'+row.map(([code,key,ko,w])=>{
+      const hot=['Fn','F2','F3'].includes(code);
+      return '<button style="flex:'+(w||1)+'" '+(hot?'data-hot="'+code+'"':'disabled')+'>'+key+(code==='F2'?' ☀−':code==='F3'?' ☀+':ko?' '+ko:'')+'</button>';
+    }).join('')+'</div>').join('');
+    r.innerHTML='<div class="dim-preview"></div><output></output><div class="fn-board">'+board+'</div>';
+    const fn=$('[data-hot=Fn]',r);
+    let value=50,lowered=false,held=false;
+    function paint(){
+      $('.dim-preview',r).style.opacity=1-value/100;
+      $('output',r).textContent='☀ '+value+'%　·　'+(value===100&&lowered?'완료':!held?'Fn을 눌러요':!lowered?'F2로 밝기 낮추기':'F3으로 100%까지 올리기');
+      fn.setAttribute('aria-pressed',held);
+      for(const key of $$('[data-hot]',r))key.classList.toggle('aim',key.dataset.hot===(!held?'Fn':lowered?'F3':'F2'));
+    }
+    for(const key of $$('[data-hot]',r))key.onclick=()=>{
+      if(GAME.done)return;
+      if(key===fn)held=!held;
+      else if(!held)return panelTip('아래쪽 Fn을 먼저 눌러요.');
+      else {
+        const down=key.dataset.hot==='F2';
+        value=Math.max(10,Math.min(100,value+(down?-10:10)));
+        if(down)lowered=true;
+      }
+      paint();
+      if(lowered&&value===100)done();
+    };
+    paint();
+  },t=>t==='brightness-complete');
+}
+function trayPractice(outputTask){
+  closeAllWins();
+  const state=LAB.state;
+  Object.assign(state,{volume:outputTask?50:0,output:outputTask?'헤드폰':'스피커'});
+  const tray=$('.sound-tray'),audio=new Audio('volume-cat.wav');
+  const panel=document.createElement('div');
+  panel.className='quick-sound';panel.hidden=true;
+  $('#overlay').append(panel);
+  tray.hidden=false;
+  tray.dataset.active='yes';
+  const play=()=>{
+    audio.volume=state.volume/100;audio.currentTime=0;
+    audio.play().catch(()=>{if(panel.isConnected)panelTip('확인음을 재생하지 못했어요. Chrome의 소리 권한을 확인해요.');});
+  };
+  tray.onclick=()=>{
+    panel.hidden=false;
+    panel.innerHTML='<div class="quick-row"><span>☀</span><div></div></div><label class="quick-row">🔊<input data-lab="volume" type="range" aria-label="음량" min="0" max="100" value="'+state.volume+'"><output>'+state.volume+'%</output></label><button data-play>▷ 확인음 듣기</button>';
+    const slider=$('input',panel);
+    slider.oninput=()=>{
+      state.volume=Number(slider.value);
+      audio.volume=state.volume/100;
+      $('output',panel).textContent=state.volume+'%';
+    };
+    slider.onchange=()=>{slider.oninput();if(state.volume)play();if(!outputTask&&state.volume>=30)emit('tray-volume');};
+    $('[data-play]',panel).onclick=()=>state.volume?play():panelTip('볼륨 막대를 오른쪽으로 옮겨요.');
+    if(outputTask)panelTip('작업 표시줄의 스피커를 마우스 오른쪽 버튼으로 눌러요.');
+  };
+  tray.oncontextmenu=e=>{
+    e.preventDefault();e.stopPropagation();
+    panel.hidden=false;
+    panel.innerHTML='<div class="sound-context"><span>소리 문제 해결</span><span>⚙　볼륨 믹서 열기</span><button data-lab="sound-settings">⚙　소리 설정</button></div>';
+    $('[data-lab=sound-settings]',panel).onclick=()=>{
+      panel.hidden=true;
+      if(!outputTask)return panelTip('음량 조절은 스피커를 왼쪽 버튼으로 눌러요.');
+      settings('sound',{output:'헤드폰',volume:50});
+      const select=$('[data-lab=output]',WM.active.body);
+      select.onchange=()=>{
+        state.output=select.value;
+        if(state.output==='스피커'){play();emit('tray-speaker');}
+      };
+    };
+  };
+  const outside=e=>{if(!panel.contains(e.target)&&!tray.contains(e.target))panel.hidden=true;};
+  document.addEventListener('pointerdown',outside,true);
+  tray.dispose=()=>{
+    audio.pause();panel.remove();delete tray.dataset.active;
+    tray.onclick=tray.oncontextmenu=tray.dispose=null;
+    document.removeEventListener('pointerdown',outside,true);
+  };
+}
+lesson(5,'sound','작업 표시줄에서 음량 조절','오른쪽 아래 스피커를 눌러 볼륨을 30 이상으로 올려요.','스피커를 왼쪽 클릭하고 음량 막대를 오른쪽으로 끌었다 놓아요. 확인음은 작게 시작해요.','막대를 놓으면 설정한 크기로 산현냥이 소리가 나요.',()=>trayPractice(false),t=>t==='tray-volume');
+lesson(5,'speaker','소리 출력 장치 바꾸기','헤드폰에서 노트북 스피커로 출력을 바꾸세요.','오른쪽 아래 스피커를 오른쪽 클릭 → 소리 설정 → 출력 장치에서 스피커 선택','가상 출력 장치를 바꿨어요. 확인음은 현재 노트북의 실제 출력 장치로 나와요.',()=>trayPractice(true),t=>t==='tray-speaker');
+station(0,'scroll','마우스 휠로 스크롤','파란 안내문 아래쪽에서 준비물을 찾아보세요.','안내문 위에 마우스 화살표를 놓고 가운데 휠을 아래로 굴려요.','긴 내용을 볼 때는 휠로 위아래로 이동해요.',(r,done)=>{
     r.innerHTML='<div class="scroll-pad" tabindex="0"><p>이번 주 수업 안내<br>아래로 내려 보세요 ↓</p><p>준비물 · 노트북과 마우스</p></div>';
     const pad=r.firstElementChild;pad.onscroll=()=>{if(pad.scrollTop+pad.clientHeight>=pad.scrollHeight-10)done();};
-  }else{
-    r.innerHTML='<div class="pointer-track"><b>➤</b><span>★</span></div><div class="touch-pad">터치패드</div>';
-    const pad=r.lastElementChild;
-    pad.onpointermove=e=>{const x=(e.clientX-pad.getBoundingClientRect().left)/pad.clientWidth;$('b',r).style.left=90*x+'%';if(x>.88)done();};
-  }
+
 });
 function typingTask(unit,id,title,text,hint,initial,goal,mode=''){
   station(unit,id,title,text,hint,'필요한 부분만 정확하게 조작했어요.',(r,done)=>{
@@ -219,9 +269,8 @@ station(3,'escape','팝업 닫기','팝업은 화면 위에 뜨는 작은 창이
 for(const [id,keyName,desc,initial,result] of [
  ['caps','Caps Lock','영어가 계속 대문자로 나와요. 소문자 cat을 만드세요.','CAT','cat'],
  ['lang','한/영','한글이 안 나와요. 한글 가를 만드세요.','rk','가'],
- ['fn','Fn','기능 키 잠금이 꺼진 예시 노트북이에요. 화면 밝기를 높이세요.','☀ 30%','☀ 60%']
-])station(3,id,keyName+' 연습',desc,'화면 속 '+keyName+'을 누르고 '+(id==='fn'?'밝기 키를 눌러요. 기종마다 키가 달라요.':id==='lang'?'R, K 순서로 눌러요.':'C, A, T 순서로 눌러요.'),'키보드 상태에 따라 같은 키도 다르게 작동해요.',(r,done)=>{
-  r.innerHTML='<h2>'+initial+'</h2><div><button aria-pressed="false">'+keyName+'</button> '+(id==='fn'?['☀ +']:initial.toUpperCase().split('')).map(k=>'<button>'+k+'</button>').join(' ')+'</div><output>화면 속 키를 사용해요.</output>';
+])station(3,id,keyName+' 연습',desc,'화면 속 '+keyName+'을 누르고 '+(id==='lang'?'R, K 순서로 눌러요.':'C, A, T 순서로 눌러요.'),'키보드 상태에 따라 같은 키도 다르게 작동해요.',(r,done)=>{
+  r.innerHTML='<h2>'+initial+'</h2><div><button aria-pressed="false">'+keyName+'</button> '+(initial.toUpperCase().split('')).map(k=>'<button>'+k+'</button>').join(' ')+'</div><output>화면 속 키를 사용해요.</output>';
   const [toggle,...keys]=$$('button',r);let active=false,index=0;
   toggle.onclick=()=>{active=!active;index=0;toggle.setAttribute('aria-pressed',active);$('h2',r).textContent=active?'…':initial;};
   keys.forEach((key,i)=>key.onclick=()=>{
@@ -371,15 +420,14 @@ for(const [id,title,goal,hint] of [
 lesson(0,'hidden','창이 사라졌어요','최소화된 파일 탐색기를 작업 표시줄에서 찾아 다시 보이게 하세요.','작업 표시줄의 노란 폴더를 눌러요.','최소화한 창은 작업 표시줄에서 다시 열 수 있어요.',()=>{closeAllWins();minWin(openExplorer('docs'));},(t,d)=>t==='restore'&&d.app==='explorer');
 const byId=id=>workshop.find(q=>q.id===id);
 const reviewOf=q=>({...q,review:true,setup(){setupBoard();LAB.reset();q.setup();}});
-const emergencyIDs='charge usb light sound speaker quiet wifi frozen scroll insert replace blank undo caps lang fn backspace delete reopen back find resetZoom smaller search same unzip size lost download profile stranger password check logout hidden'.split(' ');
+const emergencyIDs='charge usb light sound speaker scroll insert replace blank undo caps lang fn backspace delete reopen back find resetZoom smaller search same unzip size lost download profile stranger password check logout hidden'.split(' ');
 const emergency={id:'rescue',name:'컴퓨터 응급실',color:'var(--coral)',init(){LAB.reset();},steps:[]};
 const symptoms=[
- '배터리가 거의 없어요. 충전 표시가 나오게 해요.','마우스가 연결되지 않았어요.','화면이 너무 어두워요. 밝기를 60% 이상으로 맞춰요.',
- '소리가 안 나요. 볼륨을 30 이상으로 맞추고 소리가 나게 해요.','헤드폰을 뺐는데 스피커에서 소리가 안 나요.','수업 중 소리가 나요. 볼륨을 바꾸지 않고 잠시 꺼요.',
- '인터넷이 끊겼어요. 산현중_실습WiFi에 다시 연결해요.','메모장이 멈췄어요. 앱이 돌아오면 내 글을 저장해요.',
+ '배터리가 거의 없어요. 충전 표시가 나오게 해요.','마우스가 연결되지 않았어요.','밝기를 한 번 낮춘 뒤 100%로 올려요.',
+ '소리가 안 나요. 볼륨을 30 이상으로 맞추고 소리가 나게 해요.','헤드폰을 뺐는데 스피커에서 소리가 안 나요.',
  '공지 아래쪽 준비물이 안 보여요. 안내문 끝까지 내려요.','학교 이름에서 한 글자가 빠졌어요. 산현중학교로 고쳐요.',
  '초등학교로 잘못 적었어요. 중학교로 바꿔요.','두 줄 사이에 빈 줄이 생겼어요. 빈 줄만 없애요.','방금 글을 덮어썼어요. 원래 글로 되돌려요.',
- '영어가 자꾸 대문자로 나와요. 화면 속 키로 cat을 입력해요.','가를 입력하려는데 rk로 나와요. 화면 속 키로 해결해요.','밝기 키만 눌러도 화면이 그대로예요. 보조 키와 함께 밝기를 높여요.',
+ '영어가 자꾸 대문자로 나와요. 화면 속 키로 cat을 입력해요.','가를 입력하려는데 rk로 나와요. 화면 속 키로 해결해요.','Fn을 이용해 화면을 어둡게 한 뒤 밝기를 100%로 맞춰요.',
  '글자가 겹쳤어요. 커서 왼쪽 한 글자를 지워요.','커서 오른쪽에 초가 잘못 들어갔어요. 그 글자만 지워요.',
  '자료 탭을 실수로 닫았어요. 다시 열어 주세요.','엉뚱한 페이지로 왔어요. 이전 공지로 돌아가요.','긴 공지에서 컴퓨터실을 찾아 강조해요.',
  '웹페이지가 너무 커졌어요. 원래 크기로 돌려요.','화면이 커서 내용이 안 보여요. 90%로 줄여요.',
@@ -404,9 +452,8 @@ for(const unit of [5,0,3,1,2,6]){
   if(unit===5){
     stage.steps.forEach((q,i)=>q.originalIndex=i);
     stage.steps[0].setup=closeAllWins;
-    const [pack]=guided.splice(guided.findIndex(q=>q.id==='pack'),1);
     stage.steps.unshift(...guided.splice(0,5));
-    guided.push(pack);
+
   }
   stage.steps.splice(stage.steps.findIndex(q=>q.review),0,...guided);
   stage.steps.push(...questions);
@@ -430,17 +477,12 @@ const clean=challenge('임시 파일 정리','다운로드의 임시메모.txt�
  closeAllWins();mk('down',{id:'tmp-note',name:'임시메모.txt'});openExplorer('down',{max:true});
 },()=>N('tmp-note')?.parent==='trash','필요 없는 파일만 골라 정리했어요.');
 const snapImage={...shortcuts[2],title:'발표 화면 캡처',learn:'발표에 필요한 이미지를 가져왔어요.'};
-const network=challenge('배터리와 인터넷','배터리 잔량을 눌러 확인한 다음 학교 Wi-Fi에 연결하세요.','배터리 버튼 → Wi-Fi 사용 → 산현중_실습WiFi 연결',()=>{
- wifi.setup();
- const b=document.createElement('button');b.textContent='▰ 배터리 확인';b.dataset.battery='';b.onclick=()=>{b.textContent='▰ 85% · 충분해요';b.disabled=true;LAB.state.batteryChecked=true;if(LAB.state.networkConnected)emit('battery-ready');};
- WM.active.el.insertBefore(b,WM.active.body);
-},t=>['lab','battery-ready'].includes(t)&&LAB.state.networkConnected&&LAB.state.batteryChecked,'수업 준비를 마쳤어요.');
 const refreshClass=STAGES[5].steps.find(s=>s.refresh);
 const reportStart={...old[0],text:'작업 표시줄에서 <b>파일 탐색기</b>를 열어 발표를 준비해요.',setup:closeAllWins};
 const restorePhoto={...old[8],text:'메모장을 닫고 휴지통에서 발표에 쓸 <b>사진1.jpg</b>를 복원해요.'};
 const finishWindows={...old[9],text:'사용한 가상 창을 모두 닫고 바탕 화면으로 돌아가요.',setup(){closeAllWins();openExplorer('docs');}};
 const useTwo={...splitSteps[1],setup:splitPractice,title:'화면 분할로 발표 장소 확인',text:'자료는 왼쪽, 메모는 오른쪽 절반에 배치한 뒤 발표 장소를 메모하세요.'};
-const opening=[boot,network,openChrome,byId('profile'),refreshClass,getFile,useTwo];
+const opening=[boot,byId('charge'),openChrome,byId('profile'),refreshClass,getFile,useTwo];
 const ending=[snapImage,clean,byId('logout'),finishWindows,old[10]];
 mission.steps=[...opening,...[reportStart,...old.slice(1,8),restorePhoto].map((q,i)=>({...q,legacyIndex:i})),...ending]
  .map(q=>({...q,lv:'real',allowHint:true,independent:true,hint:q.hint||q.text}));

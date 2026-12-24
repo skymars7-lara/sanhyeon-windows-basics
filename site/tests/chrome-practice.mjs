@@ -176,7 +176,8 @@ const button=(label,scope='.workshop')=>async()=>{
 const part=id=>'[data-part='+id+']',f=n=>'.file-list button:nth-child('+n+')';
 const two=flow(f(1),async()=>{const p=await pos(f(3));for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount:1,modifiers:2});});
 const input=v=>()=>fill('.workshop input',v);
-const more='.bar button:last-child',avatar='.avatar',network=flow(lab('wifi'),lab('network-connect'));
+const more='.bar button:last-child',avatar='.avatar';
+const brightness=flow('[data-hot=Fn]','[data-hot=F2]',...Array(5).fill('[data-hot=F3]'),async()=>{if(await js('GAME.done'))throw Error('90 percent passed');},'[data-hot=F3]');
 const cases={
  ports:async()=>{
    for(let i=0;i<6;i++){
@@ -185,12 +186,12 @@ const cases={
      if(await js('GAME.done'))throw Error('premature port pass');
      await click('[data-port='+id+']');
    }
- },hidden:tb('explorer'),boot:lab('power-on'),parts:flow(part('screen'),part('keys'),part('pad')),charge:flow(button('충전기'),part('usb'),async()=>{if(await js('GAME.done'))throw Error('USB-A accepted a charger');},part('charge')),usb:flow(button('유선 마우스'),part('usb')),pack:flow('[data-part=usb].connected','[data-part=charge].connected',part('screen')),light:()=>field('.workshop input',75),
- sound:flow(lab('mute'),()=>field(lab('volume'),45)),speaker:()=>field(lab('output'),'스피커'),quiet:lab('mute'),wifi:network,frozen:flow(()=>wait(1900),button('저장')),
- touch:async()=>{const p=await js("(()=>{const r=document.querySelector('.touch-pad').getBoundingClientRect();return {x:r.right-14,y:r.top+25}})()");await mouse('mouseMoved',p);},scroll:wheel('.scroll-pad',0,220,2),
+ },hidden:tb('explorer'),boot:lab('power-on'),parts:flow(part('screen'),part('keys')),charge:flow(button('충전기'),part('usb'),async()=>{if(await js('GAME.done'))throw Error('USB-A accepted a charger');},part('charge')),usb:flow(button('유선 마우스'),part('usb')),light:brightness,
+ sound:flow('.sound-tray',()=>field('.quick-sound input',20),async()=>{if(await js('GAME.done'))throw Error('low volume passed');},()=>field('.quick-sound input',45)),speaker:flow(()=>right('.sound-tray'),lab('sound-settings'),()=>field(lab('output'),'스피커')),
+ scroll:wheel('.scroll-pad',0,220,2),
  char:()=>select('중'),word:async()=>{const p=await js("(()=>{const e=document.querySelector('.workshop textarea'),r=e.getBoundingClientRect();return {x:r.left+14+parseFloat(getComputedStyle(e).fontSize)*3.3,y:r.top+18};})()");for(const clickCount of [1,2])for(const type of ['mousePressed','mouseReleased'])await mouse(type,p,{button:'left',clickCount});},line:flow(ta,press('a')),shift:flow(ta,end,()=>key('ArrowLeft',8),()=>key('ArrowLeft',8)),
  undo:flow(ta,press('z')),backspace:()=>key('Backspace'),delete:()=>key('Delete'),home:()=>key('Home'),end:()=>key('End'),arrow:()=>key('ArrowRight'),tab:()=>key('Tab'),escape:()=>key('Escape'),
- caps:flow(...['Caps Lock','C','A','T'].map(x=>button(x))),lang:flow(button('한/영'),button('R'),button('K')),fn:flow(button('Fn'),button('☀ +')),
+ caps:flow(...['Caps Lock','C','A','T'].map(x=>button(x))),lang:flow(button('한/영'),button('R'),button('K')),fn:brightness,
  newtab:button('＋'),closeTab:button('×'),reopen:flow(()=>right('.tabs'),button('닫은 탭 다시 열기　Ctrl+Shift+T')),url:()=>submit('.bar input','goedu.kr'),back:button('←'),find:flow(more,button('찾기　Ctrl+F'),()=>fill('.mini-browser section input','컴퓨터실')),
  zoom:flow(more,button('+'),button('+')),smaller:flow(more,button('−'),button('−'),button('−')),resetZoom:flow(more,button('초기화')),
  many:two,zip:flow(two,()=>right(f(1)),button('ZIP 파일로 압축')),unzip:flow(()=>right(f(1)),button('모두 추출'),button('추출')),size:flow(()=>right(f(3)),button('속성')),search:flow(input('소풍'),()=>dbl(f(1))),same:button('새 이름으로 저장'),
@@ -199,7 +200,7 @@ const cases={
 };
 for(const id of ['document','media','other'])cases[id]=flow(()=>right(f(2)),button('속성'));
 for(const [id,value] of Object.entries({insert:'산현중학교',replace:'나는 산현중학교 학생입니다.',blank:'첫 줄\n둘째 줄',address:'cat01@goedu.kr',symbols:'!@#%',brackets:'()_?',capital:'Cat 01',newline:'산현중\n1학년'}))cases[id]=()=>fill(ta,value);
-guides[4]=[cases.boot,flow('[data-battery]',network),tb('chrome'),cases.profile,lab('reload'),'.school-board button',flow(split,memoPlace),...guides[4].slice(0,9),null,flow(file('tmp-note'),()=>key('Delete')),cases.logout,...guides[4].slice(9)];
+guides[4]=[cases.boot,cases.charge,tb('chrome'),cases.profile,lab('reload'),'.school-board button',flow(split,memoPlace),...guides[4].slice(0,9),null,flow(file('tmp-note'),()=>key('Delete')),cases.logout,...guides[4].slice(9)];
 
 let pass=0,failed=0;
 async function wrongAnswers(){

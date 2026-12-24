@@ -9,7 +9,7 @@ export const lessons = [
   },
   {
     "id": 2,
-    "title": "마우스와 터치패드",
+    "title": "마우스 사용하기",
     "group": "첫걸음",
     "desc": "클릭·더블클릭·우클릭·끌어 놓기",
     "badge": "마우스 달인",
